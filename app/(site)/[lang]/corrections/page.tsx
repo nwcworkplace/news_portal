@@ -8,7 +8,7 @@ export default async function CorrectionsPage({ params }: { params: Promise<{ la
   const items = byLang(lang).filter((a) => a.correction);
   return (
     <div className="mx-auto max-w-3xl py-6">
-      <h1 className={cx("border-b-4 border-brand pb-2 text-3xl font-bold", headFont(lang))}>{t(lang).corrections}</h1>
+      <h1 className={cx("border-b border-slate-200 pb-3 text-[2rem] font-bold text-[#D40000]", headFont(lang))}>{t(lang).corrections}</h1>
       <p className="mt-3 text-muted">{lang === "bn" ? "আমাদের প্রকাশিত সব সংশোধনী ও প্রত্যাহারের তালিকা।" : "Every correction and retraction we have published."}</p>
       <ul className="mt-6 divide-y divide-line">
         {items.map((a) => (

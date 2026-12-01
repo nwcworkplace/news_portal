@@ -22,7 +22,7 @@ export default async function InfoPage({ params }: P) {
   if (!p) notFound();
   return (
     <div className="mx-auto max-w-3xl py-8">
-      <h1 className={cx("border-b-4 border-brand pb-2 text-3xl font-bold", headFont(lang))}>{p.title[lang]}</h1>
+      <h1 className={cx("border-b border-slate-200 pb-3 text-[2rem] font-bold text-[#D40000]", headFont(lang))}>{p.title[lang]}</h1>
       <p className="mt-4 text-lg">{p.intro[lang]}</p>
       <ul className="mt-4 list-disc space-y-2 pl-6">{p.points[lang].map((x) => <li key={x}>{x}</li>)}</ul>
       <p className="mt-8 rounded bg-wash p-3 text-sm text-muted">

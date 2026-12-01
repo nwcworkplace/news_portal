@@ -1,5 +1,5 @@
 import "../../globals.css";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Footer, Header, SampleBanner } from "@/components/site/chrome";
 import { isLang, t, type Lang } from "@/lib/i18n";
@@ -11,6 +11,8 @@ export function generateStaticParams() {
 
 type P = { params: Promise<{ lang: string }> };
 
+export const viewport: Viewport = { themeColor: "#D40000", width: "device-width", initialScale: 1 };
+
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { lang } = await params;
   const d = t(lang as Lang);
@@ -21,6 +23,9 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
     alternates: { languages: { "bn-BD": "/", en: "/en", "x-default": "/" } },
     robots: { index: true, follow: true, "max-image-preview": "large" },
     openGraph: { siteName: d.siteName, locale: lang === "bn" ? "bn_BD" : "en_GB", type: "website" },
+    manifest: "/manifest.webmanifest",
+    icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/icon-192.png", sizes: "192x192" }], apple: "/icon-192.png" },
+    appleWebApp: { capable: true, title: "True News", statusBarStyle: "default" },
   };
 }
 

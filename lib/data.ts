@@ -1,4 +1,5 @@
 import type { Lang } from "./i18n";
+import { fillerArticles, moreFillerArticles } from "./filler";
 
 // All content in this file is SAMPLE content for the template. It is not real news.
 
@@ -122,7 +123,7 @@ export type Article = {
 
 const PHOTO = { bn: "ছবি: ট্রু নিউজ (নমুনা)", en: "Photo: True News (sample)" };
 
-export const articles: Article[] = [
+const baseArticles: Article[] = [
   {
     id: 100101, lang: "bn", slug: "coastal-cyclone-shelters", section: "national", counterpart: 200101, breaking: true,
     shoulder: "উপকূলীয় জেলায় প্রস্তুতি",
@@ -457,6 +458,8 @@ export const articles: Article[] = [
     published: "2026-11-30T21:30:00+06:00", tone: ["#2A1F3D", "#5A3F8A"], caption: PHOTO.en,
   },
 ];
+
+export const articles: Article[] = [...baseArticles, ...fillerArticles, ...moreFillerArticles];
 
 export const byLang = (lang: Lang) =>
   articles.filter((a) => a.lang === lang).sort((a, b) => b.published.localeCompare(a.published));

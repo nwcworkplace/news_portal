@@ -27,6 +27,8 @@ export function num(lang: Lang, n: number | string): string {
 }
 
 const TZ = "Asia/Dhaka";
+// ICU prints AM/PM even in Bangla; newsroom style uses the Bangla words.
+const bnPeriod = (lang: Lang, s: string) => (lang === "bn" ? s.replace(/\bAM\b/, "পূর্বাহ্ণ").replace(/\bPM\b/, "অপরাহ্ণ").replace(" এ ", ", ") : s);
 
 export function fmtDateTime(lang: Lang, iso: string): string {
   return new Intl.DateTimeFormat(lang === "bn" ? "bn-BD" : "en-GB", {
@@ -36,7 +38,7 @@ export function fmtDateTime(lang: Lang, iso: string): string {
     year: "numeric",
     hour: "numeric",
     minute: "2-digit",
-  }).format(new Date(iso));
+  }).format(new Date(iso)).replace(/(.*)/, (m) => bnPeriod(lang, m));
 }
 
 export function fmtDate(lang: Lang, iso: string | Date): string {
@@ -54,7 +56,7 @@ export function fmtTime(lang: Lang, iso: string): string {
     timeZone: TZ,
     hour: "numeric",
     minute: "2-digit",
-  }).format(new Date(iso));
+  }).format(new Date(iso)).replace(/(.*)/, (m) => bnPeriod(lang, m));
 }
 
 const BN_MONTHS = ["বৈশাখ", "জ্যৈষ্ঠ", "আষাঢ়", "শ্রাবণ", "ভাদ্র", "আশ্বিন", "কার্তিক", "অগ্রহায়ণ", "পৌষ", "মাঘ", "ফাল্গুন", "চৈত্র"];

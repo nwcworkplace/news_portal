@@ -79,6 +79,15 @@ export const infoPages: InfoPage[] = [
     intro: { bn: "আপনার জেলায় ট্রু নিউজের প্রতিনিধি হতে আবেদন করুন।", en: "Apply to represent True News in your district." },
     points: { bn: ["পরিচয় ও কাজের নমুনা যাচাই করা হয়", "নীতিমালা ও প্রশিক্ষণে সম্মতি দিতে হয়", "প্রেস কার্ড প্রকাশ্যে যাচাইযোগ্য"], en: ["Identity and work samples are verified", "You agree to our standards and training", "Press cards can be verified publicly"] },
   },
+  {
+    slug: "app",
+    title: { bn: "ট্রু নিউজ অ্যাপ", en: "The True News app" },
+    intro: { bn: "অ্যান্ড্রয়েড ও আইফোনের অ্যাপে ব্রেকিং নিউজ, জেলার খবর, ভিডিও ও ই-পেপার। এই ওয়েবসাইটও অ্যাপের মতো ইনস্টল করা যায় (PWA) এবং অফলাইনে সংরক্ষিত খবর পড়া যায়।", en: "Breaking news, district news, video and the e-paper on Android and iPhone. This website also installs like an app (PWA) and opens saved stories offline." },
+    points: {
+      bn: ["গুগল প্লে ও অ্যাপ স্টোর লিংক চালুর সময় যুক্ত হবে।", "ব্রাউজারের মেনু থেকে ‘হোম স্ক্রিনে যোগ করুন’ চাপলে ওয়েবসাইটটি অ্যাপের মতো খুলবে।", "ডেটা সাশ্রয়ী মোড ও ডার্ক মোড আছে।"],
+      en: ["Google Play and App Store links are added at launch.", "Choose ‘Add to home screen’ in your browser to open the site like an app.", "Includes a data saver and dark mode."],
+    },
+  },
 ];
 
 export const findInfoPage = (slug: string) => infoPages.find((p) => p.slug === slug);

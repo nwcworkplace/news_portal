@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { bongabdo, fmtDate, hijri, otherEditionPath, t, type Lang } from "@/lib/i18n";
+import { data } from "@/lib/store/client";
 
 /** Date line: Gregorian, Bangla calendar and Hijri dates, rendered on the client so it never goes stale. */
 export function DateLine({ lang }: { lang: Lang }) {
@@ -96,7 +97,7 @@ export function ShareBar({ lang, title, path }: { lang: Lang; title: string; pat
 
 type SearchItem = { title: string; summary: string; href: string; section: string; district: string; author: string; date: string; tags: string };
 
-export function SearchClient({ lang, items, initial }: { lang: Lang; items: SearchItem[]; initial: string }) {
+export function SearchClient({ lang, items, initial, aliases = {} }: { lang: Lang; items: SearchItem[]; initial: string; aliases?: Record<string, string> }) {
   const [q, setQ] = useState(initial);
   // The page is pre-rendered, so pick up ?q= (e.g. from tag links) in the browser.
   useEffect(() => {
@@ -109,8 +110,13 @@ export function SearchClient({ lang, items, initial }: { lang: Lang; items: Sear
   const results = useMemo(() => {
     const n = norm(q.trim());
     if (!n) return items;
-    return items.filter((i) => norm([i.title, i.summary, i.section, i.district, i.author, i.tags].join(" ")).includes(n));
-  }, [q, items]);
+    // Phonetic search: romanised words ("dhaka", "nirbachon") also match their Bangla spelling.
+    const alt = /[a-z]/.test(n) ? n.split(/\s+/).map((w) => aliases[w] ?? w).join(" ") : n;
+    return items.filter((i) => {
+      const hay = norm([i.title, i.summary, i.section, i.district, i.author, i.tags].join(" "));
+      return hay.includes(n) || (alt !== n && hay.includes(alt));
+    });
+  }, [q, items, aliases]);
   return (
     <div>
       <label htmlFor="site-search" className="sr-only">{d.search}</label>
@@ -120,7 +126,7 @@ export function SearchClient({ lang, items, initial }: { lang: Lang; items: Sear
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder={d.searchPlaceholder}
-        className="w-full rounded border border-line px-4 py-3 text-lg focus:border-ink focus:outline-none"
+        className="w-full rounded border border-slate-300 px-4 py-3 text-lg focus:border-[#D40000] focus:outline-none"
       />
       <p className="mt-2 text-sm text-muted" aria-live="polite">{results.length}</p>
       <ul className="mt-2 divide-y divide-line">
@@ -178,9 +184,15 @@ export function SendNewsForm({ lang, districts }: { lang: Lang; districts: { slu
   return (
     <form
       className="grid gap-4"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        setRef(`TN-TIP-${Math.floor(100000 + Math.random() * 899999)}`);
+        const r = `TN-TIP-${Math.floor(100000 + Math.random() * 899999)}`;
+        const v = (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value ?? "";
+        const files = (document.getElementById("tip-files") as HTMLInputElement | null)?.files?.length ?? 0;
+        const dist = districts.find((d) => d.slug === v("tip-district"))?.name ?? "";
+        // Lands in Admin → Reader submissions. Files would go to quarantine for a malware scan first.
+        await data.create("submissions", { ref: r, district: dist, summary: v("tip-headline"), files, scan: files ? "Quarantined" : "Clean", consent: true, status: "New", details: `${v("tip-details")}\n\nFrom: ${v("tip-name") || "anonymous"} (${v("tip-contact")})` });
+        setRef(r);
       }}
     >
       <p className="rounded bg-wash p-3 text-sm text-muted">{f.notConfidential}</p>
@@ -206,7 +218,20 @@ export function ComplaintForm({ lang }: { lang: Lang }) {
   const [ref, setRef] = useState<string | null>(null);
   if (ref) return <p role="status" className="rounded border border-emerald-700 bg-emerald-50 p-4">{f.cthanks} <b className="font-mono">{ref}</b></p>;
   return (
-    <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); setRef(`TN-C-2026-${Math.floor(1000 + Math.random() * 8999)}`); }}>
+    <form
+      className="grid gap-4"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const r = `TN-C-2026-${Math.floor(1000 + Math.random() * 8999)}`;
+        const v = (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value ?? "";
+        const kinds = ["Factual error", "Right of reply", "Copyright", "Privacy", "Advertising", "Other"];
+        const now = new Date();
+        const story = new URLSearchParams(window.location.search).get("article");
+        // Lands in Admin → Complaints with a 48-hour reply deadline.
+        await data.create("complaints", { ref: r, kind: kinds[f.types.indexOf(v("c-type"))] ?? "Other", story: story ? `#${story}` : v("c-url"), received: now.toISOString().slice(0, 16), due: new Date(now.getTime() + 48 * 3600000).toISOString().slice(0, 16), status: "New", priority: "Normal", details: `${v("c-details")}\n\nContact: ${v("c-contact")}` });
+        setRef(r);
+      }}
+    >
       <label>{f.type}
         <select id="c-type" className={field}>{f.types.map((x) => <option key={x}>{x}</option>)}</select>
       </label>

@@ -11,7 +11,7 @@ export default async function ArchivePage({ params }: { params: Promise<{ lang: 
   }
   return (
     <div className="mx-auto max-w-4xl py-6">
-      <h1 className={cx("border-b-4 border-brand pb-2 text-3xl font-bold", headFont(lang))}>{t(lang).archive}</h1>
+      <h1 className={cx("border-b border-slate-200 pb-3 text-[2rem] font-bold text-[#D40000]", headFont(lang))}>{t(lang).archive}</h1>
       <PhaseNote phase="P2">Date-wise archive with calendar navigation (WEB-12).</PhaseNote>
       {[...groups.entries()].map(([day, items]) => (
         <section key={day} className="mt-6">

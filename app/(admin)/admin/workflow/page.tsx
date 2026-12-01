@@ -1,14 +1,15 @@
 import { WorkflowBoard } from "@/components/admin/panels";
 import { Card, PageHeader, Table } from "@/components/admin/ui";
-import { stories, workflowColumns } from "@/lib/admin-data";
+
+export const metadata = { title: "Approval board" };
 
 export default function WorkflowPage() {
   return (
     <div>
-      <PageHeader title="Approval workflow" phase="P1" ids="EWF-02 · EWF-04 · EWF-08">
-        Stories move left to right. Fact checking and legal review are triggered by flags or story type, so routine stories stay fast. Use the arrows to try it.
+      <PageHeader title="Approval board" phase="P1" ids="EWF-02 · EWF-04 · EWF-08 · §21">
+        Stories move left to right. Fact checking and legal review are triggered by flags or story type, so routine stories stay fast. Moving a card saves it.
       </PageHeader>
-      <WorkflowBoard items={stories} columns={workflowColumns} />
+      <WorkflowBoard />
       <Card title="Who can move a story" className="mt-6">
         <Table head={["Transition", "Allowed roles"]} rows={[
           ["Draft → Submitted", "Author (reporter, correspondent, contributor)"],
