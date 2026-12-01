@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 export type Session = { name: string; role: string };
 const KEY = "tn:session";
-const DEFAULT: Session = { name: "Md.", role: "Editor-in-Chief" };
+const DEFAULT: Session = { name: "Demo Editor", role: "Editor-in-Chief" };
 const subs = new Set<(s: Session) => void>();
 
 export function getSession(): Session {

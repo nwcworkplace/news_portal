@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import { NAV_GROUPS, specialNav, type NavGroup } from "@/lib/admin-nav";
-import { GROUP_ORDER, resources, ROLES, type Rec } from "@/lib/store";
-import { data, resetDemoData, titleOf } from "@/lib/store/client";
+import { GROUP_ORDER, resources, ROLES } from "@/lib/store";
+import { data, resetDemoData } from "@/lib/store/client";
 import { setSession, useSession } from "@/lib/store/session";
 import { Icon } from "./icons";
 import { PhaseBadge, cx } from "./ui";
@@ -54,13 +54,13 @@ function Sidebar({ nav, onNavigate }: { nav: NavGroup[]; onNavigate?: () => void
   const f = filter.trim().toLowerCase();
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-3 px-5 pb-4 pt-5">
-        <span className="grid h-11 w-11 place-items-center rounded-xl bg-red-100 text-[#D40000]"><Icon name="Newspaper" size={22} /></span>
-        <span className="leading-tight">
-          <span className="block text-[1.05rem] font-bold text-slate-900">True News</span>
-          <span className="block text-[0.8rem] text-slate-500">Verify well. Publish better.</span>
+      <Link href="/admin" onClick={onNavigate} className="flex items-center gap-3 px-5 pb-4 pt-5" aria-label="True News newsroom, dashboard">
+        <span className="inline-flex flex-col rounded-sm bg-[#D40000] px-2 py-1.5 font-display leading-[0.85] tracking-tight text-white">
+          <span className="text-[0.95rem] font-light">True</span>
+          <span className="text-[1.1rem] font-extrabold">News.</span>
         </span>
-      </div>
+        <span className="text-[0.95rem] font-semibold text-slate-700">Newsroom CMS</span>
+      </Link>
       <div className="px-4 pb-2">
         <label htmlFor="nav-filter" className="sr-only">Find a page</label>
         <input id="nav-filter" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Find a page…" className="w-full rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-sm placeholder:text-slate-400 focus:border-primary focus:outline-none" />
@@ -106,65 +106,6 @@ function Sidebar({ nav, onNavigate }: { nav: NavGroup[]; onNavigate?: () => void
   );
 }
 
-type Hit = { label: string; sub: string; href: string; icon: string };
-
-function CommandPalette({ nav, onClose }: { nav: NavGroup[]; onClose: () => void }) {
-  const router = useRouter();
-  const [q, setQ] = useState("");
-  const [recs, setRecs] = useState<Hit[]>([]);
-  const [idx, setIdx] = useState(0);
-  const inputRef = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    inputRef.current?.focus();
-    Promise.all(resources.map((r) => data.list(r.key).then((rows: Rec[]) => rows.map((x) => ({ label: titleOf(r.key, x), sub: r.singular, href: r.key === "articles" ? `/admin/articles/${x.id}` : `/admin/${r.key}/${x.id}`, icon: r.icon })))))
-      .then((all) => setRecs(all.flat()))
-      .catch(() => setRecs([]));
-  }, []);
-  const hits = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    const pages: Hit[] = nav.flatMap((g) => g.items.map((i) => ({ label: i.label, sub: g.label, href: i.href, icon: i.icon })));
-    const creates: Hit[] = resources.filter((r) => !r.readonly).map((r) => ({ label: `New ${r.singular.toLowerCase()}`, sub: "Create", href: r.key === "articles" ? "/admin/articles/new" : `/admin/${r.key}?new=1`, icon: "Plus" }));
-    if (!s) return pages.slice(0, 10);
-    const m = (h: Hit) => h.label.toLowerCase().includes(s) || h.sub.toLowerCase().includes(s);
-    return [...pages.filter(m).slice(0, 8), ...creates.filter(m).slice(0, 4), ...recs.filter(m).slice(0, 10)];
-  }, [q, nav, recs]);
-  const go = (h?: Hit) => {
-    if (!h) return;
-    onClose();
-    router.push(h.href);
-  };
-  return (
-    <div className="fixed inset-0 z-50 grid place-items-start bg-slate-900/30 px-4 pt-[12vh] backdrop-blur-sm" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label="Search" className="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center gap-3 border-b border-slate-100 px-4">
-          <Icon name="Search" size={18} className="text-slate-400" />
-          <input ref={inputRef} value={q} onChange={(e) => { setQ(e.target.value); setIdx(0); }}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowDown") { e.preventDefault(); setIdx((i) => Math.min(hits.length - 1, i + 1)); }
-              if (e.key === "ArrowUp") { e.preventDefault(); setIdx((i) => Math.max(0, i - 1)); }
-              if (e.key === "Enter") go(hits[idx]);
-              if (e.key === "Escape") onClose();
-            }}
-            placeholder="Search pages, records, or type “new …”" className="h-14 flex-1 bg-transparent text-[0.95rem] focus:outline-none" aria-label="Search" />
-          <kbd className="rounded-md border border-slate-200 px-1.5 py-0.5 text-xs text-slate-500">Esc</kbd>
-        </div>
-        <ul className="max-h-[50vh] overflow-y-auto p-2">
-          {hits.map((h, i) => (
-            <li key={h.href + h.label + i}>
-              <button type="button" onMouseEnter={() => setIdx(i)} onClick={() => go(h)} className={cx("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm", i === idx ? "bg-primary-soft text-primary-ink" : "text-slate-700")}>
-                <Icon name={h.icon} size={17} className="shrink-0 text-slate-500" />
-                <span className="min-w-0 flex-1 truncate">{h.label}</span>
-                <span className="shrink-0 text-xs text-slate-400">{h.sub}</span>
-              </button>
-            </li>
-          ))}
-          {hits.length === 0 && <li className="px-3 py-6 text-center text-sm text-slate-500">Nothing found. Try another word.</li>}
-        </ul>
-      </div>
-    </div>
-  );
-}
-
 type Note = { text: string; href: string; tone: "bad" | "warn" };
 
 function useNotifications(): Note[] {
@@ -193,21 +134,15 @@ function useNotifications(): Note[] {
 export function Shell({ children }: { children: React.ReactNode }) {
   const nav = useMemo(buildNav, []);
   const session = useSession();
-  const [palette, setPalette] = useState(false);
+  const pathname = usePathname();
   const [mobile, setMobile] = useState(false);
   const [menu, setMenu] = useState<"user" | "bell" | null>(null);
   const notes = useNotifications();
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setPalette((p) => !p);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-  const initials = session.name.replace(/[^A-Za-zঀ-৿ ]/g, "").split(" ").filter(Boolean).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "MD";
+  const crumb = useMemo(() => {
+    for (const g of nav) for (const i of g.items) if (i.href === pathname || (i.href !== "/admin" && pathname.startsWith(i.href + "/"))) return [g.label, i.label];
+    return ["Overview", "Dashboard"];
+  }, [nav, pathname]);
+  const initials = session.name.replace(/[^A-Za-zঀ-৿ ]/g, "").split(" ").filter(Boolean).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "TN";
 
   return (
     <div className="min-h-screen bg-canvas text-slate-900 lg:grid lg:grid-cols-[17.5rem_1fr]">
@@ -224,18 +159,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <div className="min-w-0">
         <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur lg:px-8">
           <button type="button" className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden" onClick={() => setMobile(true)} aria-label="Open menu"><Icon name="Menu" size={20} /></button>
-          <div className="hidden items-center gap-3 md:flex">
-            <span className="text-[#D40000]"><Icon name="Newspaper" size={30} /></span>
-            <span className="leading-tight">
-              <span className="block text-[1.15rem] font-bold text-slate-900">True News Newsroom</span>
-              <span className="block text-sm text-slate-500">Verified news, every day.</span>
-            </span>
-          </div>
-          <button type="button" onClick={() => setPalette(true)} className="ml-auto flex w-full max-w-md items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-left text-sm text-slate-400 hover:border-slate-300 md:ml-8">
-            <Icon name="Search" size={18} />
-            <span className="flex-1 truncate">Search anything… (stories, people, invoices)</span>
-            <kbd className="hidden rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-xs text-slate-500 sm:inline">Ctrl K</kbd>
-          </button>
+          <nav aria-label="Breadcrumb" className="min-w-0 truncate text-sm text-slate-500">
+            {crumb[0]} <span className="mx-1 text-slate-300">/</span> <span className="font-semibold text-slate-900">{crumb[1]}</span>
+          </nav>
+          <span className="ml-auto" />
           <div className="relative">
             <button type="button" onClick={() => setMenu(menu === "bell" ? null : "bell")} className="relative rounded-xl p-2.5 text-slate-600 hover:bg-slate-100" aria-label={`${notes.length} notifications`} aria-expanded={menu === "bell"}>
               <Icon name="Bell" size={20} />
@@ -277,7 +204,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </header>
         <main className="px-4 py-6 lg:px-10 lg:py-8" onClick={() => menu && setMenu(null)}>{children}</main>
       </div>
-      {palette && <CommandPalette nav={nav} onClose={() => setPalette(false)} />}
     </div>
   );
 }

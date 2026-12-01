@@ -1,31 +1,35 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { GROUP_ORDER, ROLES, can, resources } from "@/lib/store";
 import { resetDemoData, useCollection } from "@/lib/store/client";
 import { setSession, useSession } from "@/lib/store/session";
 import { Icon } from "./icons";
-import { Bar, Card, Pill, Stat, Table, btn, cx, input, toneFor } from "./ui";
+import { Card, PageHeader, Pill, Stat, Table, btn, cx, input, toneFor } from "./ui";
 
 // ---------------- Dashboard ----------------
 
-const DESKS = [
-  { name: "National desk", icon: "Newspaper", tone: "text-blue-600", target: 12, note: "12 stories daily" },
-  { name: "Bangladesh desk", icon: "MapPin", tone: "text-emerald-600", target: 20, note: "20 district stories daily" },
-  { name: "Fact Check", icon: "BadgeCheck", tone: "text-red-600", target: 2, note: "2 fact checks daily" },
-  { name: "Studio (TV)", icon: "Film", tone: "text-amber-600", target: 3, note: "3 episodes daily" },
-  { name: "English desk", icon: "Languages", tone: "text-violet-600", target: 8, note: "8 stories daily" },
-  { name: "Economy desk", icon: "LineChart", tone: "text-cyan-600", target: 6, note: "6 stories daily" },
+// Desks and the article sections they own (Bangla edition); the English desk owns every English story.
+const DESKS: { name: string; icon: string; tone: string; match: (r: { edition?: unknown; section?: unknown }) => boolean }[] = [
+  { name: "National & politics", icon: "Newspaper", tone: "text-blue-600", match: (r) => r.edition === "bn" && ["national", "politics", "law-crime"].includes(String(r.section)) },
+  { name: "Bangladesh (districts)", icon: "MapPin", tone: "text-emerald-600", match: (r) => r.edition === "bn" && r.section === "country" },
+  { name: "Economy", icon: "LineChart", tone: "text-cyan-600", match: (r) => r.edition === "bn" && r.section === "economy" },
+  { name: "International & diaspora", icon: "Globe", tone: "text-indigo-600", match: (r) => r.edition === "bn" && ["international", "probash"].includes(String(r.section)) },
+  { name: "Sports & entertainment", icon: "Trophy", tone: "text-amber-600", match: (r) => r.edition === "bn" && ["sports", "entertainment"].includes(String(r.section)) },
+  { name: "Features", icon: "BookOpen", tone: "text-teal-600", match: (r) => r.edition === "bn" && ["education", "health", "technology", "environment"].includes(String(r.section)) },
+  { name: "Opinion", icon: "MessagesSquare", tone: "text-slate-600", match: (r) => r.edition === "bn" && r.section === "opinion" },
+  { name: "Fact Check", icon: "BadgeCheck", tone: "text-red-600", match: (r) => r.edition === "bn" && r.section === "fact-check" },
+  { name: "English edition", icon: "Languages", tone: "text-violet-600", match: (r) => r.edition === "en" },
+];
+const STAGES: [string, RegExp][] = [
+  ["Drafts", /^(Assigned|Draft|Revision required)$/],
+  ["In review", /^(Submitted|Under review|Fact checking|Legal review)$/],
+  ["Ready / scheduled", /^(Approved|Embargoed|Scheduled)$/],
+  ["Published", /^(Published|Updated|Corrected)$/],
 ];
 
-function seeded(a: number, b: number) {
-  const x = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
-  return x - Math.floor(x);
-}
-
 export function Dashboard() {
-  const session = useSession();
   const articles = useCollection("articles");
   const breaking = useCollection("breaking");
   const runs = useCollection("workflow-runs");
@@ -36,9 +40,6 @@ export function Dashboard() {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => setNow(new Date()), []);
 
-  const hour = now ? Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", hour: "numeric", hour12: false }).format(now)) : 12;
-  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
-  const days = useMemo(() => (now ? Array.from({ length: 7 }, (_, i) => new Date(now.getTime() - (6 - i) * 86400000)) : []), [now]);
   const a = articles.rows ?? [];
   const published = a.filter((x) => /Published|Updated|Corrected/.test(String(x.status)));
   const waiting = a.filter((x) => ["Submitted", "Under review", "Fact checking", "Legal review"].includes(String(x.status)));
@@ -48,13 +49,9 @@ export function Dashboard() {
 
   return (
     <div>
-      <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-[2.4rem] font-extrabold leading-tight tracking-tight text-slate-900">{greeting}, {session.name}!</h1>
-          <p className="mt-1 text-lg text-slate-500">Here&apos;s your newsroom overview for today. Small steps, verified facts.</p>
-        </div>
-        <p className="text-lg font-semibold text-slate-700">{now ? now.toLocaleDateString("en-GB", { timeZone: "Asia/Dhaka", weekday: "short", day: "numeric", month: "short" }) : ""}</p>
-      </div>
+      <PageHeader title="Dashboard" phase="P1" ids="EWF-01 · CMS-01">
+        Newsroom overview{now ? ` · ${now.toLocaleDateString("en-GB", { timeZone: "Asia/Dhaka", weekday: "long", day: "numeric", month: "long", year: "numeric" })}` : ""}
+      </PageHeader>
 
       <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <Stat label="Published (all time, demo)" value={String(published.length)} note={`${published.filter((x) => x.edition === "bn").length} বাংলা · ${published.filter((x) => x.edition === "en").length} English`} icon={<Icon name="Newspaper" size={16} className="text-slate-400" />} />
@@ -65,39 +62,24 @@ export function Dashboard() {
       </div>
 
       <div className="grid gap-5 2xl:grid-cols-[1.6fr_1fr]">
-        <Card title="Last 7 days · desk targets">
+        <Card title="Stories by desk and stage" action={<Link href="/admin/workflow" className="text-sm text-primary-ink hover:underline">Approval board</Link>}>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[44rem] border-collapse text-sm">
+            <table className="w-full min-w-[36rem] text-sm">
               <thead>
-                <tr>
-                  <th className="pb-3 text-left font-normal text-slate-500">Desk</th>
-                  {days.map((d, i) => (
-                    <th key={i} className={cx("pb-3 text-center font-normal", i === 6 ? "text-primary-ink" : "text-slate-500")}>
-                      <span className="block font-semibold">{d.toLocaleDateString("en-GB", { timeZone: "Asia/Dhaka", weekday: "short" })}</span>
-                      <span className="text-xs">{d.toLocaleDateString("en-GB", { timeZone: "Asia/Dhaka", day: "numeric" })}</span>
-                    </th>
-                  ))}
+                <tr className="text-left text-slate-500">
+                  <th className="pb-2 font-medium">Desk</th>
+                  {STAGES.map(([l]) => <th key={l} className="pb-2 text-right font-medium">{l}</th>)}
                 </tr>
               </thead>
               <tbody>
-                {DESKS.map((desk, di) => {
-                  const today = Math.min(desk.target, Math.round(desk.target * (0.35 + seeded(di, 99) * 0.6)));
+                {DESKS.map((desk) => {
+                  const rows = a.filter((r) => desk.match(r as { edition?: unknown; section?: unknown }));
                   return (
                     <tr key={desk.name} className="border-t border-slate-100">
-                      <td className="py-3 pr-4">
-                        <span className="flex items-center gap-2"><Icon name={desk.icon} size={17} className={desk.tone} /><b className="font-medium text-slate-900">{desk.name}</b><span className="text-slate-400">· {desk.note}</span></span>
-                        <span className="mt-1 block text-xs font-medium text-slate-500">{today} of {desk.target} today</span>
-                        <span className="mt-1 block w-48"><Bar value={today} max={desk.target} tone={today >= desk.target ? "bg-emerald-500" : "bg-primary"} /></span>
-                      </td>
-                      {days.map((d, i) => {
-                        const met = i === 6 ? today >= desk.target : seeded(di, i) > 0.35;
-                        return (
-                          <td key={i} className="py-3 text-center">
-                            <span title={met ? "Target met" : "Target missed"} className={cx("mx-auto grid h-10 w-10 place-items-center rounded-xl border-2", met ? "border-emerald-500 bg-emerald-500 text-white" : i === 6 ? "border-emerald-200 bg-emerald-50/50" : "border-slate-200 bg-white")}>
-                              {met && <Icon name="Check" size={18} strokeWidth={3} />}
-                            </span>
-                          </td>
-                        );
+                      <td className="py-2.5 pr-4"><span className="flex items-center gap-2"><Icon name={desk.icon} size={16} className={desk.tone} /><span className="font-medium text-slate-900">{desk.name}</span></span></td>
+                      {STAGES.map(([l, re]) => {
+                        const n = rows.filter((r) => re.test(String(r.status))).length;
+                        return <td key={l} className={cx("py-2.5 text-right tabular-nums", n === 0 ? "text-slate-300" : l === "In review" ? "font-semibold text-amber-700" : "text-slate-700")}>{n}</td>;
                       })}
                     </tr>
                   );
@@ -105,6 +87,7 @@ export function Dashboard() {
               </tbody>
             </table>
           </div>
+          <p className="mt-3 text-xs text-slate-500">Counts come from Articles; open a story from the approval board to move it to the next stage.</p>
         </Card>
 
         <div className="grid content-start gap-5">
@@ -233,7 +216,7 @@ export function DeveloperPanel({ sql, resources: meta }: { sql: string; resource
 
 const SETTINGS_KEY = "tn:settings";
 export const DEFAULT_SETTINGS = {
-  siteNameBn: "ট্রু নিউজ", siteNameEn: "True News", tagline: "Verified news, every day.", timezone: "Asia/Dhaka", editor: "[Editor name]", publisher: "[Publisher name]",
+  siteNameBn: "ট্রু নিউজ", siteNameEn: "True News", tagline: "সত্য খবর, যাচাই করা খবর", timezone: "Asia/Dhaka", editor: "[Editor name]", publisher: "[Publisher name]",
   registration: "Application in progress", ga4: "G-XXXXXXX (sample)", gam: "Network 123456 (sample)", maintenance: false,
   features: { liveBlog: true, webPush: true, aiAssist: true, comments: true, memberships: true, paywall: true, jobs: true, classifieds: true, epaper: true, cookieBanner: true },
 };
@@ -291,7 +274,7 @@ export function SettingsPanel() {
         <Card title="Your profile">
           <label className="text-sm font-medium text-slate-700">Display name<input id="profile-name" className={cx(input, "mt-1.5")} value={name} onChange={(e) => setName(e.target.value)} /></label>
           <label className="mt-3 block text-sm font-medium text-slate-700">Role<select id="profile-role" className={cx(input, "mt-1.5")} value={session.role} onChange={(e) => setSession({ name, role: e.target.value })}>{ROLES.map((r) => <option key={r}>{r}</option>)}</select></label>
-          <button type="button" className={cx(btn.primary, "mt-3")} onClick={() => setSession({ ...session, name: name || "Md." })}>Update profile</button>
+          <button type="button" className={cx(btn.primary, "mt-3")} onClick={() => setSession({ ...session, name: name || "Demo Editor" })}>Update profile</button>
         </Card>
         <Card title="Demo data">
           <p className="text-sm text-slate-500">All records live in this browser. Resetting restores the original demo data in every module.</p>

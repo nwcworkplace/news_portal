@@ -60,7 +60,7 @@ export function currentActor(): string {
   } catch {
     /* ignore */
   }
-  return "Md. (Editor-in-Chief)";
+  return "Demo Editor (Editor-in-Chief)";
 }
 
 function logAudit(action: string, resource: string, record: string) {
