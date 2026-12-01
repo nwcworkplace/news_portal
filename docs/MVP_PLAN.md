@@ -3,6 +3,7 @@
 **Status:** Draft v0.2 for review · **Date:** 1 December 2026
 **Scope:** A bilingual (Bangla + English), Bangladesh-focused digital news platform with an in-house 3-in-1 studio (News, Podcast and Talk Show sets).
 **Source:** The *Modern News Portal: Complete Features & Requirements List* (called **"the master list"** below; its modules are cited as **§1–§67**), the True News brand, and the studio floor plan.
+**Companion:** [AUTOMATION_PLAN.md](AUTOMATION_PLAN.md) phases the 72-area *Complete Business Automation Scope* against this plan (backlog IDs `AUT-`).
 
 > **How to read this plan.** [§5](#5-coverage-of-all-67-master-list-modules) gives every one of the 67 modules a phase. [§6–§8](#6-must-have-p1-launch-backlog) turn those decisions into a backlog with IDs, business value, dependencies and effort. [§11](#11-recommended-implementation-order) gives the build order on a calendar. Items the master list includes but this plan advises changing or avoiding are marked ⚠ and explained in [§9](#9-recommended-changes-to-the-master-list).
 
@@ -95,7 +96,7 @@ The master list proposes a four-phase roadmap. This plan keeps its spirit but mo
 | Phase | Estimated effort | Calendar | Notes |
 |---|---|---|---|
 | **P1 Must-have** | About 55–65 developer-weeks, including about 20% for QA and fixes | 16-week build (Sprints 0–7), 2-week soft launch, 1-week buffer. **Public launch target: Wednesday 14 April 2027, Pohela Boishakh (১ বৈশাখ ১৪৩৪)**, if kickoff is Sunday 6 December 2026 | Fits the team above. With only 2 developers, expect about 6 months. |
-| **P2 Should-have** | About 25–30 developer-weeks | Launch + 3 months | Leaves about 40% of capacity for fixes and newsroom requests after launch |
+| **P2 Should-have** | About 25–30 developer-weeks, or about 40–45 with the P2 automation items (`AUT-10`–`AUT-26`) | Launch + 3 months | Leaves about 40% of capacity for fixes and newsroom requests after launch. To keep the automation items inside 3 months, add one automation engineer from launch; otherwise P2 stretches to about 5 months. |
 | **P3 Later** | Sized per item when its trigger fires | Months 4–12+ | Several items (apps, memberships with payments, the election platform) are each 1–3 months of work |
 
 The calendar accounts for Bangladeshi holidays and Ramadan. See [§11](#11-recommended-implementation-order).
@@ -705,6 +706,7 @@ Likelihood (L) and impact (I) are rated H/M/L.
 | 17 | **Data loss or ransomware** | L | H | PITR, object lock, 3-2-1 copies, quarterly drills | Tech lead |
 | 18 | **Key-person dependency** in a small tech team | M | M | Runbooks; infrastructure as code; at least 2 people with production access; shared vault | Tech lead |
 | 19 | **Fake "True News" correspondents** misusing the brand | M | M | Correspondent register (`LEG-12`); digital press cards with public verification (`LEG-13`) | Editor-in-Chief |
+| 20 | **Automated error at scale** (a wrong push alert or social post, an AI-fabricated detail, a duplicate) | M | H | Automation levels capped by risk, push always triggered by a person, AI at L2 only, global emergency stop; see the automation plan's risk register | Editor-in-Chief + tech lead |
 
 ---
 
