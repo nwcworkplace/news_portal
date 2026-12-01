@@ -1,0 +1,27 @@
+{
+  "name": "truenews-portal",
+  "version": "0.1.0",
+  "private": true,
+  "description": "True News (truenews.press) bilingual news platform: website and newsroom system template",
+  "scripts": {
+    "dev": "next dev",
+    "build": "npm run plan:data && next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "plan:data": "node scripts/build-plan-data.mjs"
+  },
+  "dependencies": {
+    "next": "15.5.29",
+    "react": "19.1.10",
+    "react-dom": "19.1.10"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "@types/react": "19.1.17",
+    "@types/react-dom": "19.1.11",
+    "autoprefixer": "10.4.21",
+    "postcss": "8.5.6",
+    "tailwindcss": "3.4.19",
+    "typescript": "5.8.3"
+  }
+}

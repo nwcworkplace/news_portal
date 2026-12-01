@@ -1,0 +1,3265 @@
+{
+ "modules": [
+  {
+   "n": 1,
+   "name": "Homepage and interface",
+   "part": "Part A: Public-facing news portal",
+   "must": "Responsive brand design; header, footer and logo settings; sticky nav; mega menu; breaking ticker and alert banner; main headline, featured, latest, top stories, editor's choice; category and regional blocks; exclusive, investigative and special-coverage slots; video and opinion sections; manual and automatic placement; \"load more\" over paginated URLs; date line (Bangla and English); site-wide emergency announcement",
+   "should": "Trending, most-read, photo-gallery and sponsored sections; recommended articles; dark mode; font-size control; Bangla calendar and Hijri dates; prayer times; currency rates",
+   "later": "Most-shared, most-discussed (needs comments), weather widget, drag-and-drop widgets; (change) popups; (change) infinite scroll"
+  },
+  {
+   "n": 2,
+   "name": "Categories",
+   "part": "Part A: Public-facing news portal",
+   "must": "Admin-managed unlimited categories and subcategories (the 27 listed, per edition); primary + secondary category; descriptions; category SEO; custom URLs; sorting and visibility; tags and hashtags; topics and special collections; automatic related news; category ad targeting",
+   "should": "Category-specific layouts, icons and colours",
+   "later": "Follow or subscribe to categories with an account (push topics arrive in P2 under §15)"
+  },
+  {
+   "n": 3,
+   "name": "Article page",
+   "part": "Part A: Public-facing news portal",
+   "must": "Headline, SEO/social alternative headline, subheadline, summary, featured image with caption and credit, bylines with profile and photo, reporter location, published and updated times, reading time, breadcrumbs, rich body with images, video, audio and social embeds, tables, quotes, source links, tags, related news, sharing (Facebook, WhatsApp, Messenger, Telegram, X, copy link), print stylesheet, correction and update notices, editorial, sponsored and AI disclosures, \"report inaccurate information\"",
+   "should": "Key-takeaways box, chart and infographic embeds, downloadable attachments, previous/next, popular sidebar, reading progress",
+   "later": "Bookmarks, reactions, comments, text-to-speech with speed, full-screen and distraction-free modes, AI summary; (change) reader-facing machine translation; (change) public view counter"
+  },
+  {
+   "n": 4,
+   "name": "Search and archive",
+   "part": "Part A: Public-facing news portal",
+   "must": "Site-wide Bangla and English search; filters by keyword, category, journalist, location, date range and media type; sort by relevance or date; highlighted matches; basic typo tolerance; instant index updates",
+   "should": "Daily, monthly and yearly archive with calendar navigation, topic archive, search analytics",
+   "later": "Autocomplete and suggestions, Bangla phonetic (\"Banglish\") search, voice search, semantic AI search, trending and recent searches"
+  },
+  {
+   "n": 5,
+   "name": "Multilingual",
+   "part": "Part A: Public-facing news portal",
+   "must": "Bangla and English editions with separate homepages and independent editorial teams; language switcher; localised navigation; language-specific URLs; hreflang; links between translated versions; manual translation through the normal workflow; Unicode, Bangla typography and fonts; Bangla and English number formats; language-specific ad targeting",
+   "should": "Translation workflow tooling; language-specific push and newsletters",
+   "later": "AI-assisted translation, more languages (the data model allows them from day one), multilingual text-to-speech; (change) automatic language detection with redirect"
+  },
+  {
+   "n": 6,
+   "name": "Regional news",
+   "part": "Part A: Public-facing news portal",
+   "must": "Pages for all 8 divisions and 64 districts; location tagging and filtering; regional homepage blocks; correspondent profiles; district-restricted correspondent permissions; diaspora/expatriate (প্রবাস) section",
+   "should": "Subscribe to a district through push topics; regional breaking alerts; regional ad packages",
+   "later": "Upazila and union level, interactive news map, location-based recommendations, local events calendar, public announcements, local weather, traffic and transport"
+  },
+  {
+   "n": 7,
+   "name": "Breaking and live",
+   "part": "Part A: Public-facing news portal",
+   "must": "Fast-track breaking publish; two priority levels (Breaking, Developing); auto-expiring banners; site-wide alert; \"developing story\" label",
+   "should": "Live blog (timestamped, pinned, multi-author, auto-refresh, archived after the event); browser push; live video through YouTube Live; live coverage of press conferences and disasters via the live blog",
+   "later": "Live election and sports data, countdowns, event-based subscriptions, app notifications"
+  },
+  {
+   "n": 8,
+   "name": "Special formats",
+   "part": "Part A: Public-facing news portal",
+   "must": "Content types and labels: standard news, feature, investigative, explainer, opinion, editorial, interview/Q&A, fact check, video story, obituary; topic hubs through tags and collections",
+   "should": "Photo stories, timelines, special-coverage hubs (exam results, budget, cyclones), comparison tables, festival and seasonal coverage",
+   "later": "Web stories, interactive infographics and maps, data journalism, election dashboards, sports scoreboards, quizzes, polls, calculators, before/after sliders, microsites, document-based reporting tools"
+  },
+  {
+   "n": 9,
+   "name": "Photo gallery and media library",
+   "part": "Part B: Multimedia and broadcasting",
+   "must": "Multiple uploads; captions, credits and alt text; categories and tags; automatic thumbnails; cropping, focal point and aspect ratios; compression; WebP/AVIF; original storage; licence and source fields; private (draft) and public assets; search and filters; cloud storage; GPS/device EXIF removed, IPTC credit kept",
+   "should": "Galleries with full-screen viewer and slideshow; photojournalist profiles; watermarking own photos; copyright-expiry reminders; duplicate-image detection",
+   "later": "Image version history; C2PA / Content Credentials provenance"
+  },
+  {
+   "n": 10,
+   "name": "Video and True News TV",
+   "part": "Part B: Multimedia and broadcasting",
+   "must": "True News TV hub; YouTube integration with a facade embed; Facebook video embeds; video categories; show playlists for News, Podcast and Talk Show; thumbnails; video results in site search",
+   "should": "Scheduled livestreams through YouTube Live; Bangla and English captions; chapters; video sitemap; sponsored video",
+   "later": "Direct uploads with adaptive streaming; own player (picture-in-picture, speed, resume); pre-, mid- and post-roll ads; automatic transcription; vertical short video; 24/7 channel; programme guide; streaming failover"
+  },
+  {
+   "n": 11,
+   "name": "Audio and podcasts",
+   "part": "Part B: Multimedia and broadcasting",
+   "must": "Podcast episodes published as studio video on show pages",
+   "should": "Podcast series and episodes with audio player and speed control; RSS; Apple Podcasts and Spotify distribution; transcripts; daily audio news briefing from the studio; podcast sponsorship",
+   "later": "Article text-to-speech with natural voices; human-recorded articles; background playback; downloads; listening history; playlists; live internet radio; audio ads; podcast analytics beyond platform statistics"
+  },
+  {
+   "n": 12,
+   "name": "Reader accounts",
+   "part": "Part C: User accounts and audience engagement",
+   "must": "—",
+   "should": "—",
+   "later": "The whole module. Trigger: a membership or personalisation decision"
+  },
+  {
+   "n": 13,
+   "name": "Comments and community",
+   "part": "Part C: User accounts and audience engagement",
+   "must": "Reader feedback and correction forms only",
+   "should": "—",
+   "later": "Comments with pre-moderation and AI-assisted moderation; polls, surveys, quizzes; ask-the-journalist; community guidelines"
+  },
+  {
+   "n": 14,
+   "name": "Citizen journalism",
+   "part": "Part C: User accounts and audience engagement",
+   "must": "\"Send us news\" form with text, photos, video and optional location; copyright and consent declaration; spam protection; private quarantine storage; routing to the right desk; editorial approval before anything is published; \"report misinformation\" routed to the fact-check desk",
+   "should": "Submission status tracking; citizen-contributor registration and verification; duplicate detection; interim confidential channel (Signal + PGP email, with honest guidance)",
+   "later": "Secure whistleblower platform (SecureDrop-style); contributor payments and performance tracking"
+  },
+  {
+   "n": 15,
+   "name": "Notifications",
+   "part": "Part C: User accounts and audience engagement",
+   "must": "On-site breaking banner and emergency announcement",
+   "should": "Web push (breaking, category and district topics, preview, scheduling, frequency limits, silent hours, history, click-through, opt-out); daily email digest",
+   "later": "Android and iOS push; SMS; WhatsApp Business API alerts; journalist alerts; personalised notifications"
+  },
+  {
+   "n": 16,
+   "name": "Social media",
+   "part": "Part C: User accounts and audience engagement",
+   "must": "Share buttons; Open Graph and X cards; custom social headline and image; UTM tracking links; social account security",
+   "should": "Bangla-safe branded news cards and headline posters; platform-specific captions; scheduled posts through a scheduling tool; correction notices for stories already shared; social performance reports",
+   "later": "Automatic posting via APIs with approval workflow and retry; social video publishing automation"
+  },
+  {
+   "n": 17,
+   "name": "Newsletters",
+   "part": "Part C: User accounts and audience engagement",
+   "must": "—",
+   "should": "Daily morning briefing (Bangla and English); breaking email alerts; double opt-in; subscriber management; branded templates; automatic and manual curation; scheduling; open, click, bounce and unsubscribe handling through an email service",
+   "later": "Evening, weekly, category and regional editions; A/B testing; sponsored newsletter ads; newsletter archive; drag-and-drop builder"
+  },
+  {
+   "n": 18,
+   "name": "Roles and permissions",
+   "part": "Part D: Newsroom and CMS",
+   "must": "Custom roles; category and location restrictions; individual overrides; suspension and emergency revocation; complete activity logs. Launch roles: Super Admin, Editor-in-Chief, Executive Editor, News Editor / Shift-in-charge, Desk Editor, Sub-editor, Journalist/Reporter, Correspondent, Contributor, Photojournalist, Video Journalist, Fact Checker, Translator, SEO Manager, Social Media Manager, Advertisement Manager, IT Administrator, Auditor (read-only)",
+   "should": "Temporary access, delegated approval, Managing Director (reporting view)",
+   "later": "Accounts Manager (comes with payments), Moderator (comes with comments)"
+  },
+  {
+   "n": 19,
+   "name": "Journalist dashboard",
+   "part": "Part D: Newsroom and CMS",
+   "must": "\"My work\": drafts, submitted, returned with editorial feedback, published and rejected history; create, autosave, preview and submit; revision requests; personal profile; private source and reference notes; secure evidence uploads",
+   "should": "Assigned stories, deadlines and instructions; assignment calendar; mobile reporting interface with offline drafts; audio upload; editor notifications; personal article statistics",
+   "later": "Voice-to-text; interview and research notebooks; internal messaging; expense and freelance invoice submission"
+  },
+  {
+   "n": 20,
+   "name": "Article editor",
+   "part": "Part D: Newsroom and CMS",
+   "must": "Block editor; headline, subheadline and summary fields; templates per content type; headings, lists, tables, quotes; images; video, audio and social embeds; internal and external links; multiple authors with contribution credits; categories, tags, topics and location; scheduling, embargo and expiry; featured, homepage and breaking selection; related articles; per-article ad switch; SEO and social fields; mobile, tablet and desktop preview; word count; autosave and recovery; revision history, compare and restore; content locking; editorial notes; protected preview links; duplicate as draft; soft delete and restore",
+   "should": "Image galleries; custom blocks (info box, timeline); chart embeds; bulk updates; duplicate-story warning",
+   "later": "Bangla spelling and grammar checking; plagiarism detection; real-time collaborative editing"
+  },
+  {
+   "n": 21,
+   "name": "Approval workflow",
+   "part": "Part D: Newsroom and CMS",
+   "must": "Configurable stages; statuses Draft, Submitted, Under review, Fact checking, Legal review, Revision required, Rejected, Approved, Embargoed, Scheduled, Published, Updated, Corrected, Unpublished, Retracted, Deleted (soft); breaking fast track; mandatory checklists; escalation; complete approval history. Triggered by flags or story type, not required for every story.",
+   "should": "\"Assigned\" status with the assignment board; deadline alerts; assignment transfers",
+   "later": "— (\"Archived\" is a filter on past content, not a workflow state)"
+  },
+  {
+   "n": 22,
+   "name": "Newsroom operations",
+   "part": "Part D: Newsroom and CMS",
+   "must": "Desks and regional bureaus as permission groups",
+   "should": "Assignment board (kanban); daily planning and editorial calendar; upcoming events; story pitch submission and approval; deadlines and reminders; newsroom activity feed; story-duplication warning",
+   "later": "Availability and shift roster; workload and publication targets; staff performance reports; internal messaging and announcements; meeting notes; freelancer contracts and expenses"
+  },
+  {
+   "n": 23,
+   "name": "Homepage and layout",
+   "part": "Part D: Newsroom and CMS",
+   "must": "Slot-based homepage per edition from reusable templates; menu and mega-menu management; header and footer settings; featured pinning; manual and automatic ordering; scheduled changes; live preview; homepage revision history and restore; ad slot placement; emergency homepage mode",
+   "should": "Category layout templates; sidebar management; seasonal and festival themes (21 February, 26 March, Pohela Boishakh, Eid, 16 December)",
+   "later": "Drag-and-drop builder; custom widgets; mobile-specific layouts"
+  },
+  {
+   "n": 24,
+   "name": "AI newsroom assistant",
+   "part": "Part E: Artificial intelligence and automation",
+   "must": "—",
+   "should": "Narrow pilot: headline, summary, SEO metadata, tag and alt-text suggestions; studio video transcription and subtitles. All human-approved and logged.",
+   "later": "Translation; Bangla writing assistant; research, interview and fact-check assistants; trend and content-gap detection; sentiment analysis; comment moderation; chatbot; archive assistant; personalised audio briefings; automatic news cards"
+  },
+  {
+   "n": 25,
+   "name": "AI governance",
+   "part": "Part E: Artificial intelligence and automation",
+   "must": "AI Usage Policy: human approval, disclosure labels, no autonomous publication, approved providers, no confidential material in prompts, provider data-retention terms",
+   "should": "Prompt and activity logging (with sensitive-data limits); per-journalist access; usage limits; cost monitoring; output approval workflow; AI-image labelling",
+   "later": "Political-bias monitoring; chatbot answers linked to source articles; refusal to invent missing information"
+  },
+  {
+   "n": 26,
+   "name": "Agency and RSS",
+   "part": "Part E: Artificial intelligence and automation",
+   "must": "Public RSS feeds out",
+   "should": "Internal feed reader: licensed agency feeds and government press releases (PID, ministries, ISPR) into drafts only, with attribution; import history and failure alerts",
+   "later": "Content syndication API; private partner feeds; update synchronisation; syndication rights management"
+  },
+  {
+   "n": 27,
+   "name": "Automated distribution",
+   "part": "Part E: Artificial intelligence and automation",
+   "must": "Publish once, then homepage, category, archive, related articles, sitemaps and cache update automatically; scheduled publication and removal; image optimisation; automatic backups; failure monitoring, retry and rollback",
+   "should": "Automatically prepared push, newsletter and social drafts; workflow reminders",
+   "later": "Automated report generation; full multi-channel orchestration"
+  },
+  {
+   "n": 28,
+   "name": "Advertisement management",
+   "part": "Part F: Advertising, monetisation and business",
+   "must": "Header/leaderboard, homepage, sidebar, in-article, in-feed and mobile anchor slots; Google Ad Manager + AdSense; third-party tags; direct campaigns through Ad Manager (dates, rotation, priority, impression and click goals, device, region, category and edition targeting, frequency capping, reporting); brand-safety categories; per-story ad switch-off; consent; ads.txt",
+   "should": "Sponsored articles and video; native ads; newsletter and podcast ads; takeovers; event sponsorship banners",
+   "later": "Header bidding; pre-roll in an own player; app ads and app-ads.txt; classified ads; in-house advertiser billing"
+  },
+  {
+   "n": 29,
+   "name": "Advertiser portal",
+   "part": "Part F: Advertising, monetisation and business",
+   "must": "Advertise page, media kit, rate card and enquiry form",
+   "should": "—",
+   "later": "Self-service portal: booking, payment, live dashboards, invoices, support tickets"
+  },
+  {
+   "n": 30,
+   "name": "Membership",
+   "part": "Part F: Advertising, monetisation and business",
+   "must": "—",
+   "should": "—",
+   "later": "The whole module. Trigger: a loyal audience plus a payment-gateway agreement"
+  },
+  {
+   "n": 31,
+   "name": "Payments and finance",
+   "part": "Part F: Advertising, monetisation and business",
+   "must": "Ad invoicing, VAT and tax handled in accounting software outside the platform",
+   "should": "Start merchant onboarding with local gateways if memberships are planned",
+   "later": "bKash, Nagad, Rocket, SSLCommerz, cards, refunds, invoices, reconciliation, accounting integration"
+  },
+  {
+   "n": 32,
+   "name": "Other revenue",
+   "part": "Part F: Advertising, monetisation and business",
+   "must": "Display advertising",
+   "should": "Sponsored news; podcast, video and newsletter sponsorship; commercial studio production services",
+   "later": "Membership, donations, syndication, jobs, classifieds, directory, events, e-paper, research reports, affiliate, e-commerce, archive licensing, training"
+  },
+  {
+   "n": 33,
+   "name": "Advanced SEO",
+   "part": "Part G: SEO and marketing",
+   "must": "Custom title and meta description; ID + ASCII slugs; canonicals; heading checks; alt text; Open Graph and social metadata; category, tag, author and location SEO; pagination; index/noindex; sitemaps (index, Google News, image); robots.txt; 301 and 410; 404 monitoring; HTTPS; server rendering; hreflang; breadcrumbs; Core Web Vitals; schema: NewsArticle, NewsMediaOrganization, Person, BreadcrumbList, VideoObject, ImageObject, ClaimReview, WebSite",
+   "should": "Video sitemap; LiveBlogPosting; podcast metadata; internal-link suggestions; broken-link detection; automatic SEO issue detection",
+   "later": "Event schema; subscription/paywall markup; (change) Bangla-script URLs"
+  },
+  {
+   "n": 34,
+   "name": "Google News and Discover",
+   "part": "Part G: SEO and marketing",
+   "must": "Every item in the module (they are policies plus P1 technical features)",
+   "should": "Discover and News performance-monitoring routine",
+   "later": "—"
+  },
+  {
+   "n": 35,
+   "name": "Digital marketing",
+   "part": "Part G: SEO and marketing",
+   "must": "GA4; Google Tag Manager with restricted publish rights; UTM conventions; pixels only with consent",
+   "should": "UTM generator; newsletter acquisition campaigns; landing pages built as CMS pages; conversion tracking",
+   "later": "Referral programme; remarketing; headline, layout and offer A/B testing; growth dashboards"
+  },
+  {
+   "n": 36,
+   "name": "Executive dashboard",
+   "part": "Part H: Super admin and management",
+   "must": "Counters on the CMS home: published today, scheduled, pending, rejected, breaking status",
+   "should": "Management dashboard in Looker Studio (traffic, sources, districts, devices, Ad Manager revenue, subscribers) with scheduled email reports",
+   "later": "In-platform executive dashboard with finance, AI cost, storage and exports"
+  },
+  {
+   "n": 37,
+   "name": "Website configuration",
+   "part": "Part H: Super admin and management",
+   "must": "Name, description, logo, favicon; header and footer; social links; language, timezone and date formats; default image and SEO; ads and analytics settings; maintenance mode; cache purge; feature toggles; email settings",
+   "should": "Integration health monitoring; SMS and push settings (when those features arrive)",
+   "later": "Payment and API configuration screens; (change) colours and fonts kept as code tokens; (change) no custom code injection"
+  },
+  {
+   "n": 38,
+   "name": "Static pages",
+   "part": "Part H: Super admin and management",
+   "must": "About, Contact, Our Team, Editor's and Publisher Information, Ownership, Advertise, Media Kit, Editorial Policy, Code of Ethics, Fact-Checking Policy, Correction Policy, AI Usage Policy, Privacy, Cookie Policy, Terms, Copyright Policy, Complaints Procedure, Right of Reply, Accessibility Statement, Become a Correspondent. All with revisions, approval, custom URLs, SEO, forms and scheduling.",
+   "should": "Careers, Partner With Us, Press Releases, FAQ, Support Centre",
+   "later": "Comment Policy, Community Guidelines, Subscription & Refund Policy (with their modules)"
+  },
+  {
+   "n": 39,
+   "name": "True News Fact Check",
+   "part": "Part I: Fact-checking and accountability",
+   "must": "Fact-check section and homepage; fact-check article type (claim, claim source, rating on the 7-level scale, methodology, evidence links); Fact Checker approval stage; ClaimReview markup; archive; sharing cards; reader claim submission; right of reply",
+   "should": "Searchable claim database; fact-check assignment tracking; viral-claim monitoring routine; image and video verification checklist and tools; expert consultation records; appeal and review process; fact-check push topic",
+   "later": "AI-generated media detection assistance (supporting evidence only); IFCN signatory application once there is a track record"
+  },
+  {
+   "n": 40,
+   "name": "Transparency and trust",
+   "part": "Part I: Fact-checking and accountability",
+   "must": "Named bylines and journalist profiles; publisher identity; ownership disclosure; editorial independence statement; conflict-of-interest policy; news, opinion, analysis and sponsored labels; source attribution; corrections register; retraction notices; public update notes; right of reply; complaints contact; standards documentation; anonymous-source policy",
+   "should": "Funding transparency; complaint statistics; methodology boxes on investigations; alignment with Trust Project indicators",
+   "later": "C2PA / Content Credentials; IPTC trust metadata; publisher identity verification; journalist qualification pages"
+  },
+  {
+   "n": 41,
+   "name": "Audience analytics",
+   "part": "Part J: Analytics",
+   "must": "GA4: real-time, users, sessions, page views, engagement, geography, device, browser, OS, traffic sources, most-read, bot filtering; Search Console",
+   "should": "Scroll depth and completion; Discover and News reports; real-time editorial dashboard; search-term reports",
+   "later": "Heatmaps; reader journeys; conversion funnels"
+  },
+  {
+   "n": 42,
+   "name": "Editorial analytics",
+   "part": "Part J: Analytics",
+   "must": "Workflow events captured in the audit log, so the data exists from day one",
+   "should": "Monthly editorial report (submitted, approved, rejection rate, time to publish, corrections) paired with quality notes",
+   "later": "Full journalist performance analytics and targets"
+  },
+  {
+   "n": 43,
+   "name": "Android and iOS apps",
+   "part": "Part K: Mobile",
+   "must": "—",
+   "should": "—",
+   "later": "Android first, then iOS. Trigger: PWA installs and returning mobile readers justify the cost"
+  },
+  {
+   "n": 44,
+   "name": "Progressive Web App",
+   "part": "Part K: Mobile",
+   "must": "Offline fallback page",
+   "should": "Install prompt; service-worker caching; offline reading of recent articles; low-data mode; web push",
+   "later": "Background sync"
+  },
+  {
+   "n": 45,
+   "name": "Cybersecurity",
+   "part": "Part L: Security, privacy and compliance",
+   "must": "Staff sign-in through company SSO with enforced 2-step verification (passkeys where supported); password policy; secure hashing; brute-force limits; session timeout and forced logout; RBAC; restricted admin; suspension and emergency revocation; HTTPS, WAF, DDoS protection; input validation and output encoding; CSRF; secure API authentication and rate limits; secure uploads with malware scanning; security headers and CSP; dependency scanning and patching; bot protection and CAPTCHA on public forms; secrets vault; database and storage encryption; encrypted backups; private database; restricted server access; central logs and alerts; DR procedures; pre-launch penetration test; incident response",
+   "should": "Suspicious-login and new-device alerts; intrusion detection; monthly access reviews; newsroom security training",
+   "later": "Annual penetration-test cycle; bug bounty"
+  },
+  {
+   "n": 46,
+   "name": "Audit logging",
+   "part": "Part L: Security, privacy and compliance",
+   "must": "Staff logins and failed logins; article creation, edits, publication and deletion; approvals; permission and configuration changes; uploads; API activity; tamper-resistant storage; search and filter; export; retention policy",
+   "should": "Alerts on suspicious activity",
+   "later": "Financial, AI and reader-account logs (with those modules)"
+  },
+  {
+   "n": 47,
+   "name": "Privacy and legal",
+   "part": "Part L: Security, privacy and compliance",
+   "must": "Privacy and cookie policies; analytics and marketing consent; data access, export and deletion process; retention policy; data-breach workflow; intake and case log for copyright, content removal, defamation and right of reply; rules protecting children's and victims' identities; redaction guidance; confidential-source protection; embargo; legal hold; correspondent accreditation records; registration documents and renewal reminders; policy version tracking",
+   "should": "Consent-history reporting; automated data expiry",
+   "later": "Email and SMS consent at scale (with accounts and SMS)"
+  },
+  {
+   "n": 48,
+   "name": "Performance",
+   "part": "Part M: Performance and infrastructure",
+   "must": "CDN; server rendering; incremental regeneration; full-page caching with automatic purge; image pipeline; lazy loading; prioritised main image; code splitting; font subsetting; compression; HTTP/2–3; database indexing and query tuning; background jobs; asynchronous integrations; third-party and ad script control; real-user monitoring; Core Web Vitals targets (LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1)",
+   "should": "Redis cache where measured as needed; low-bandwidth mode",
+   "later": "Text-only fallback; distributed caching; horizontal autoscaling beyond the managed platform"
+  },
+  {
+   "n": 49,
+   "name": "Hosting",
+   "part": "Part M: Performance and infrastructure",
+   "must": "Managed cloud; separate database; object storage; CDN media delivery; dev, CI test, staging and production environments; automated zero-downtime deploys with rollback; resource, database, bandwidth, storage and error monitoring; DNS and SSL renewal monitoring; failure alerts; high-traffic playbook",
+   "should": "Public status page; cloud cost alerts",
+   "later": "Database read replicas and automatic failover; container orchestration"
+  },
+  {
+   "n": 50,
+   "name": "Backup and DR",
+   "part": "Part M: Performance and infrastructure",
+   "must": "Daily backups + point-in-time recovery; media, configuration and code backups; encrypted, immutable off-site copies; retention; single-article restore (from revisions); full restore; verification; DR drills; failure alerts; RTO and RPO; emergency publication fallback",
+   "should": "Backup status visible to admins",
+   "later": "Restricted backup download"
+  },
+  {
+   "n": 51,
+   "name": "Accessibility",
+   "part": "Part N: Accessibility",
+   "must": "WCAG 2.2 AA: screen readers; keyboard; visible focus; contrast; alt text; accessible forms, menus, errors and staff login; semantic HTML; heading order; skip link; reduced motion; touch targets; zoom; no autoplay audio; pausable ticker; labelled ads; testing with Bangla screen readers; feedback form",
+   "should": "Captions and transcripts (with video and podcast features); accessible charts",
+   "later": "Accessibility testing dashboard"
+  },
+  {
+   "n": 52,
+   "name": "APIs and integrations",
+   "part": "Part O: Integration and development",
+   "must": "GA4, Search Console, Tag Manager, AdSense, Ad Manager, CDN/WAF, YouTube, transactional email, cloud storage; internal content API with keys and rate limits",
+   "should": "Push provider; newsletter email service; weather and currency data; webhook signing and retries",
+   "later": "WhatsApp Business; SMS gateway; payment gateways; AI providers; sports, financial and map data; accounting; news-agency APIs"
+  },
+  {
+   "n": 53,
+   "name": "Architecture",
+   "part": "Part O: Integration and development",
+   "must": "Modular monolith on the §3 baseline",
+   "should": "Redis; Server-Sent Events for live blogs",
+   "later": "Dedicated search engine; hardened mobile API; separate services only where load demands"
+  },
+  {
+   "n": 54,
+   "name": "Database modules",
+   "part": "Part O: Integration and development",
+   "must": "Articles, translation links, revisions, approvals, sources, authors, staff, roles, departments and bureaus, categories, tags and topics, locations, media, videos and shows, fact-check claims and evidence, submissions, complaints and legal cases, copyright records, audit logs, settings",
+   "should": "Live events and updates, galleries, podcasts, push and newsletter subscribers, assignments",
+   "later": "Readers, preferences, bookmarks, history, comments, reactions, polls, memberships, transactions, invoices, refunds, donations, support tickets, AI usage"
+  },
+  {
+   "n": 55,
+   "name": "Testing and QA",
+   "part": "Part O: Integration and development",
+   "must": "Unit, integration, API and end-to-end tests of critical journeys; UAT with the newsroom; responsive and cross-browser testing (including the Facebook in-app browser); Bangla font and language testing; search; workflow and permission tests; ads; SEO and structured data; accessibility; security and penetration testing; load and stress tests; database recovery; automated regression; rollback; DR simulation; third-party failure tests; bug tracking; release approval",
+   "should": "Notification and newsletter testing",
+   "later": "Payment and mobile-app testing"
+  },
+  {
+   "n": 56,
+   "name": "E-paper",
+   "part": "Part P: Business expansion",
+   "must": "—",
+   "should": "—",
+   "later": "Only if a print edition exists (D8)"
+  },
+  {
+   "n": 57,
+   "name": "Jobs portal",
+   "part": "Part P: Business expansion",
+   "must": "—",
+   "should": "—",
+   "later": "A business case plus listing-moderation staff"
+  },
+  {
+   "n": 58,
+   "name": "Classifieds and directory",
+   "part": "Part P: Business expansion",
+   "must": "—",
+   "should": "—",
+   "later": "Same trigger; fraud reporting and listing verification are mandatory"
+  },
+  {
+   "n": 59,
+   "name": "Elections",
+   "part": "Part P: Business expansion",
+   "must": "Election fact checks through §39",
+   "should": "Election topic hub; live blog on election days",
+   "later": "Full election platform. Start about 3 months before any national or local election."
+  },
+  {
+   "n": 60,
+   "name": "Sports",
+   "part": "Part P: Business expansion",
+   "must": "Sports category and video",
+   "should": "Live blog for big matches",
+   "later": "Licensed live scores and data. Start about 6 weeks before a major series or tournament."
+  },
+  {
+   "n": 61,
+   "name": "Business and finance",
+   "part": "Part P: Business expansion",
+   "must": "Economy and business categories",
+   "should": "Bangladesh Bank exchange-rate and gold-price widgets with source and timestamp",
+   "later": "Authorised DSE/CSE data; commodity, fuel and inflation data; economic calendar"
+  },
+  {
+   "n": 62,
+   "name": "Education",
+   "part": "Part P: Business expansion",
+   "must": "Education category",
+   "should": "Exam-results and admissions hubs (SSC/HSC result days are big traffic spikes)",
+   "later": "Education portal, university directory, reminders"
+  },
+  {
+   "n": 63,
+   "name": "Events",
+   "part": "Part P: Business expansion",
+   "must": "—",
+   "should": "—",
+   "later": "The first True News-owned event"
+  },
+  {
+   "n": 64,
+   "name": "Support and complaints",
+   "part": "Part P: Business expansion",
+   "must": "Complaint form; categories; case log with owner and response deadline (shared inbox or a CMS collection)",
+   "should": "Response templates; escalation; routing of reader enquiries",
+   "later": "Full ticketing system; live chat; AI chatbot; satisfaction ratings"
+  },
+  {
+   "n": 65,
+   "name": "HR and journalist administration",
+   "part": "Part P: Business expansion",
+   "must": "Staff and correspondent register (identity, district, contract on file); onboarding; offboarding with immediate access revocation",
+   "should": "Digital press cards with a public validity check (no private data exposed)",
+   "later": "Attendance, shifts, leave, payroll, appraisals (through an HR SaaS)"
+  },
+  {
+   "n": 66,
+   "name": "Multi-brand expansion",
+   "part": "Part P: Business expansion",
+   "must": "— (brand settings kept in one place so a second site stays possible)",
+   "should": "—",
+   "later": "The whole module"
+  },
+  {
+   "n": 67,
+   "name": "Developer delivery",
+   "part": "Part Q: Ownership and handover",
+   "must": "Signed before kickoff: the company owns the repositories, cloud, domain and DNS, Ad Manager/AdSense, Search Console, and YouTube and Facebook assets; IP assignment; delivery of source code, schema, migrations, documentation, design files, manuals, test and security reports; SLA, warranty and exit procedure",
+   "should": "Handover checklist carried out at the end of P1",
+   "later": "App-store account ownership (with the apps)"
+  }
+ ],
+ "automationAreas": [
+  {
+   "n": 1,
+   "name": "Lifecycle and levels",
+   "part": "Foundation: Lifecycle and automation levels",
+   "must": "Five levels with a maximum per type of action; automation registry (AUT-01); lifecycle stages 4–5 (verification, publication) native in the CMS",
+   "should": "Stages 1–3 and 6: discovery, collection, light AI processing, distribution",
+   "later": "Stages 7–10 at full scope: audience management, revenue, intelligence, continuous improvement"
+  },
+  {
+   "n": 2,
+   "name": "News discovery",
+   "part": "Part A: News collection and research",
+   "must": "— (the newsroom monitors sources by hand)",
+   "should": "Curated monitoring of about 20 sources: PID, key ministries, Bangladesh Bank, BMD weather and cyclone warnings, education boards, licensed agency feeds. RSS where offered, polite change detection where not; a leads inbox (AUT-13)",
+   "later": "Social trend monitoring through permitted APIs; coverage-gap analysis from RSS, never by scraping competitors' articles (change); court notices; licensed sports and market feeds; regional lead detection"
+  },
+  {
+   "n": 3,
+   "name": "Collection and processing",
+   "part": "Part A: News collection and research",
+   "must": "—",
+   "should": "Licensed feeds and government releases into drafts (AGG-01); press-release email intake with PDF text extraction (AUT-14); source URL and time recorded; language detection; duplicate detection; routing to desks; editor alerts; Bangla OCR of scanned notices with human checks (AUT-15)",
+   "later": "Spreadsheet extraction; extraction of people, organisations and dates; grouping sources by event; detecting stories that need updates; AI drafts from source material (AUT-30)"
+  },
+  {
+   "n": 4,
+   "name": "Trend and opportunity detection",
+   "part": "Part A: News collection and research",
+   "must": "—",
+   "should": "Search Console and site-search reports, including top and unsuccessful queries",
+   "later": "Trending topics, search-interest growth, coverage gaps, AI topic and follow-up suggestions (AUT-35)"
+  },
+  {
+   "n": 5,
+   "name": "News event calendar",
+   "part": "Part A: News collection and research",
+   "must": "—",
+   "should": "Calendar seeded with national holidays and observances, exam and admission schedules, budget and parliament sessions and major fixtures, creating assignments and reminders automatically (AUT-16)",
+   "later": "Events detected automatically from monitored sources"
+  },
+  {
+   "n": 6,
+   "name": "Article preparation",
+   "part": "Part B: AI-powered newsroom",
+   "must": "—",
+   "should": "Pilot (AI-01 through AUT-20): headline, subheadline, summary, key points, SEO metadata and readability suggestions; Bangla and English proofreading suggestions evaluated on real copy",
+   "later": "Source-grounded drafts, explainers, timelines, FAQs, long-form structures, article comparison (AUT-30) (change)"
+  },
+  {
+   "n": 7,
+   "name": "Fact-checking assistance",
+   "part": "Part B: AI-powered newsroom",
+   "must": "Rule-based checks in the publish gate: missing attribution, rights, sensitivity flags, embargo (EWF-03, EWF-08)",
+   "should": "A verification checklist per story; quotes matched against studio transcripts",
+   "later": "Claim extraction and cross-source comparison, evidence reports, image provenance and manipulation flags, AI-media detection as supporting evidence only (AUT-32)"
+  },
+  {
+   "n": 8,
+   "name": "Classification and enrichment",
+   "part": "Part B: AI-powered newsroom",
+   "must": "Reading time, language, content type, required location, related articles by tag (CMS-01, CMS-03)",
+   "should": "AI suggestions for category, tags, location, people and organisations (L2)",
+   "later": "Urgency and sensitivity scoring, target audience, homepage-placement and topic-collection suggestions (AUT-33)"
+  },
+  {
+   "n": 9,
+   "name": "Multilingual workflow",
+   "part": "Part B: AI-powered newsroom",
+   "must": "Counterpart linking and hreflang (LNG-02, SEO-05)",
+   "should": "Translation tasks (EWF-13); a Bangla–English glossary of names, ministries and terms; a \"counterpart may be outdated\" flag when the other edition changes; correction-sync reminders",
+   "later": "AI translation drafts with translation-editor approval; translated metadata, captions and notifications (AUT-31)"
+  },
+  {
+   "n": 10,
+   "name": "Journalist assignment",
+   "part": "Part C: Journalist and editorial management",
+   "must": "—",
+   "should": "Rule-based routing: district → correspondent, category → desk, breaking → duty editor, translation → translator; deadline reminders and escalation (AUT-17)",
+   "later": "Routing that considers availability and workload (needs roster data)"
+  },
+  {
+   "n": 11,
+   "name": "Editorial workflow",
+   "part": "Part C: Journalist and editorial management",
+   "must": "Stage transitions, mandatory checklists, blocking incomplete stories, returning stories with feedback, legal routing, scheduling, revision and approval history (EWF-02–EWF-08)",
+   "should": "Submission notifications, overdue escalation, processing-time reports (EWF-11, ANL-04)",
+   "later": "Productivity analytics paired with quality data (ANL-06)"
+  },
+  {
+   "n": 12,
+   "name": "Publication scheduling",
+   "part": "Part C: Journalist and editorial management",
+   "must": "Scheduled and embargoed publishing, expiry, emergency notices, failure alerts, retries without duplicates (CMS-10, PLT-06, WEB-10, AUT-02)",
+   "should": "Recurring data reports from approved templates (currency, prayer times)",
+   "later": "Publication-time suggestions after 3+ months of data, never delaying breaking or public-safety news (change)"
+  },
+  {
+   "n": 13,
+   "name": "Updating and correction",
+   "part": "Part C: Journalist and editorial management",
+   "must": "Correction notices, preserved versions, public corrections register (EWF-06)",
+   "should": "Broken source-link detection; correction sync between editions; correction follow-up posts on social media rather than silent edits (AUT-18, AUT-19) (change)",
+   "later": "Watching original sources for changes; outdated statistics and deadlines; telling subscribers about significant corrections"
+  },
+  {
+   "n": 14,
+   "name": "Image processing",
+   "part": "Part D: Images, graphics, video and audio",
+   "must": "Thumbnails, resizing, cropping, compression, WebP/AVIF, credits preserved, GPS data stripped, cloud storage, publishing blocked without usage rights (PLT-03, CMS-05, SEC-05, LEG-08)",
+   "should": "Duplicate detection, licence-expiry reminders, watermarking, alt-text suggestions, social image variants, low-bandwidth versions (MED-06, AUT-19)",
+   "later": "Image suggestions from the library; archiving by retention policy"
+  },
+  {
+   "n": 15,
+   "name": "Social news cards",
+   "part": "Part D: Images, graphics, video and audio",
+   "must": "—",
+   "should": "Template cards with Bangla-safe rendering: breaking, article, quote, fact-check rating, daily roundup (SEO-08)",
+   "later": "Election, sports, weather and finance cards fed by data; YouTube thumbnails, covers and stories"
+  },
+  {
+   "n": 16,
+   "name": "Video production assistance",
+   "part": "Part D: Images, graphics, video and audio",
+   "must": "—",
+   "should": "Transcripts, subtitles, titles, descriptions and chapters as suggestions (AI-01, MED-05)",
+   "later": "Vertical clips, resizing, branded intros and lower thirds from templates, article-to-script, teleprompter scripts (AUT-34)"
+  },
+  {
+   "n": 17,
+   "name": "Audio and podcasts",
+   "part": "Part D: Images, graphics, video and audio",
+   "must": "—",
+   "should": "Podcast RSS and distribution, transcripts, descriptions (MED-04)",
+   "later": "Narrated articles and briefings in clearly disclosed synthetic voices, loudness normalisation, audio-ad insertion (AUT-34)"
+  },
+  {
+   "n": 18,
+   "name": "Homepage management",
+   "part": "Part E: Website and CMS",
+   "must": "Rule-based blocks with manual pin and override; breaking banner, expiry, emergency layout; latest, category and district blocks; ads by Ad Manager rules (CMS-06, WEB-02, WEB-10, REV-01)",
+   "should": "Trending and most-read; scheduled festival themes and special-event sections (WEB-11, CMS-15)",
+   "later": "Personalised sections (with reader accounts)"
+  },
+  {
+   "n": 19,
+   "name": "Content quality maintenance",
+   "part": "Part E: Website and CMS",
+   "must": "Publish gate blocks stories without image, summary, tags or author (EWF-03)",
+   "should": "Nightly scan for broken links and images, empty categories, orphaned articles and outdated static pages, creating tasks for owners (AUT-19)",
+   "later": "Automatic fixes for safe formatting issues"
+  },
+  {
+   "n": 20,
+   "name": "Search and archive",
+   "part": "Part E: Website and CMS",
+   "must": "Indexing on publication, updates on correction, removal of retracted content (LNG-08, EWF-07)",
+   "should": "Date archives; unsuccessful-search reports (WEB-12, ANL-05)",
+   "later": "Synonyms and \"Banglish\" handling; trending searches (LNG-09)"
+  },
+  {
+   "n": 21,
+   "name": "SEO automation",
+   "part": "Part F: SEO and organic traffic",
+   "must": "Slugs, canonicals, structured data, News, XML and image sitemaps, Open Graph, hreflang, redirects on URL change (SEO-01–SEO-05, CMS-11)",
+   "should": "Title and description suggestions, internal-link suggestions, broken links, crawl monitoring, video sitemap, SEO reports (SEO-09, AI-01)",
+   "later": "Keyword analysis"
+  },
+  {
+   "n": 22,
+   "name": "Google News and Discover maintenance",
+   "part": "Part F: SEO and organic traffic",
+   "must": "Accurate dates, author and publisher data, News sitemap, image-size checks in the publish gate",
+   "should": "Search Console reports, indexing-error alerts, detection of pages losing search traffic",
+   "later": "Suggestions for updating older articles"
+  },
+  {
+   "n": 23,
+   "name": "Publish once, distribute everywhere",
+   "part": "Part G: Social media and digital marketing",
+   "must": "Website, RSS and sitemaps update on publication",
+   "should": "Distribution engine (AUT-18): Facebook Page and Telegram through their APIs, other platforms through a scheduling tool, email and push queues, UTM on every link",
+   "later": "Instagram, TikTok, YouTube and app distribution as API access is approved"
+  },
+  {
+   "n": 24,
+   "name": "Social media management",
+   "part": "Part G: Social media and digital marketing",
+   "must": "Sharing metadata and custom social images (SEO-02)",
+   "should": "Caption suggestions, UTM, scheduling, duplicate prevention, character and image limits, failed-post retries and alerts, prepared correction posts; posting at L3 first (AUT-18) (change)",
+   "later": "Best-time suggestions, evergreen resharing, consolidated reports"
+  },
+  {
+   "n": 25,
+   "name": "Digital marketing campaigns",
+   "part": "Part G: Social media and digital marketing",
+   "must": "—",
+   "should": "UTM generator and campaign tracking (ANL-01)",
+   "later": "Segmentation, landing pages from templates, A/B tests; automatic pausing allowed, automatic budget increases never (AUT-43)"
+  },
+  {
+   "n": 26,
+   "name": "Newsletter management",
+   "part": "Part G: Social media and digital marketing",
+   "must": "—",
+   "should": "Verification, welcome email, rule-based article selection, scheduling, unsubscribes and bounces through the email service (ENG-02)",
+   "later": "Personalised and district editions, AI subject lines, re-engagement campaigns"
+  },
+  {
+   "n": 27,
+   "name": "Notifications and alerts",
+   "part": "Part G: Social media and digital marketing",
+   "must": "—",
+   "should": "Push triggered by a person, with topics, frequency caps, quiet hours and duplicate prevention (change); staff notifications; BMD weather-warning alerts prepared for editor approval (ENG-01, EWF-11, AUT-26)",
+   "later": "Personalised notifications; payment and subscription notices"
+  },
+  {
+   "n": 28,
+   "name": "Reader onboarding",
+   "part": "Part H: Readers and customers",
+   "must": "—",
+   "should": "—",
+   "later": "With reader accounts (USR-01, AUT-36)"
+  },
+  {
+   "n": 29,
+   "name": "Personalised delivery",
+   "part": "Part H: Readers and customers",
+   "must": "—",
+   "should": "—",
+   "later": "With reader accounts and consent (USR-02, AUT-36)"
+  },
+  {
+   "n": 30,
+   "name": "Comment moderation",
+   "part": "Part H: Readers and customers",
+   "must": "Spam protection on public forms (SEC-03)",
+   "should": "—",
+   "later": "With comments (ENG-06, AUT-37)"
+  },
+  {
+   "n": 31,
+   "name": "Customer service and AI support",
+   "part": "Part H: Readers and customers",
+   "must": "Complaint form with reference number and case log (LEG-04)",
+   "should": "Automatic acknowledgement, routing by type, deadline reminders and escalation (AUT-23)",
+   "later": "Chatbot on an approved knowledge base with human escalation; ticketing and satisfaction surveys (AUT-38)"
+  },
+  {
+   "n": 32,
+   "name": "Citizen journalism processing",
+   "part": "Part H: Readers and customers",
+   "must": "Acknowledgement, malware scan, consent and copyright check, quarantine, routing (SUB-01)",
+   "should": "Duplicate detection, status tracking, contributor records (ENG-04)",
+   "later": "Contributor payment requests (with finance automation). Whistleblower material stays outside all automation."
+  },
+  {
+   "n": 33,
+   "name": "Advertiser CRM",
+   "part": "Part I: Advertising and sales",
+   "must": "Enquiry form (REV-03)",
+   "should": "Hosted CRM: lead creation, acknowledgement with the media kit, owner assignment, follow-up reminders, pipeline report (AUT-22)",
+   "later": "Lead scoring; proposals, quotations and contracts from templates; commission calculation (AUT-42)"
+  },
+  {
+   "n": 34,
+   "name": "Ad booking and activation",
+   "part": "Part I: Advertising and sales",
+   "must": "Ad Manager handles activation, rotation, targeting, frequency caps, impression tracking and automatic stop (REV-01)",
+   "should": "Creative-spec and prohibited-ad checklist for manual review",
+   "later": "Self-service booking with payment (REV-08)"
+  },
+  {
+   "n": 35,
+   "name": "Ad revenue optimisation",
+   "part": "Part I: Advertising and sales",
+   "must": "Ad Manager reporting, with AdSense backfill as the fallback",
+   "should": "Daily revenue summary and under-delivery alerts (AUT-21)",
+   "later": "Pricing and placement recommendations; header bidding"
+  },
+  {
+   "n": 36,
+   "name": "Sponsored content",
+   "part": "Part I: Advertising and sales",
+   "must": "Labelling rules (LEG-11)",
+   "should": "Labels enforced by the content type, exclusion from the News sitemap, scheduling, deliverable tracking (REV-04)",
+   "later": "Quotations and invoices generated automatically"
+  },
+  {
+   "n": 37,
+   "name": "Subscription lifecycle",
+   "part": "Part J: Subscriptions and memberships",
+   "must": "—",
+   "should": "—",
+   "later": "With memberships (REV-07, AUT-36)"
+  },
+  {
+   "n": 38,
+   "name": "Customer retention",
+   "part": "Part J: Subscriptions and memberships",
+   "must": "—",
+   "should": "—",
+   "later": "With memberships (AUT-36)"
+  },
+  {
+   "n": 39,
+   "name": "Billing and invoicing",
+   "part": "Part K: Finance and accounting",
+   "must": "Invoices issued from accounting software, outside the platform",
+   "should": "Invoice drafts in the accounting software from Ad Manager and direct bookings",
+   "later": "Automatic invoices once the VAT format (Mushak-6.3) and reconciliation are proven (AUT-39) (change)"
+  },
+  {
+   "n": 40,
+   "name": "Payments and reconciliation",
+   "part": "Part K: Finance and accounting",
+   "must": "—",
+   "should": "—",
+   "later": "bKash, Nagad, card and gateway reconciliation (AUT-39)"
+  },
+  {
+   "n": 41,
+   "name": "Expense management",
+   "part": "Part K: Finance and accounting",
+   "must": "—",
+   "should": "—",
+   "later": "Expense claims through accounting or expense software (AUT-39)"
+  },
+  {
+   "n": 42,
+   "name": "Financial reporting",
+   "part": "Part K: Finance and accounting",
+   "must": "—",
+   "should": "Cloud and AI cost report (OPS-06, AUT-11)",
+   "later": "Management accounts, forecasts, anomaly alerts (AUT-39, AUT-45)"
+  },
+  {
+   "n": 43,
+   "name": "Procurement and vendors",
+   "part": "Part K: Finance and accounting",
+   "must": "Renewal calendar for domain, hosting, SSL and licences (AUT-03)",
+   "should": "—",
+   "later": "Purchase requests, approvals and supplier tracking (AUT-40)"
+  },
+  {
+   "n": 44,
+   "name": "Recruitment",
+   "part": "Part L: HR and journalist administration",
+   "must": "—",
+   "should": "—",
+   "later": "Job posting and applicant tracking through an HR service; decisions stay with people (AUT-41)"
+  },
+  {
+   "n": 45,
+   "name": "Onboarding",
+   "part": "Part L: HR and journalist administration",
+   "must": "Onboarding checklist with role-based CMS access (LEG-12, EWF-01)",
+   "should": "CMS access granted from SSO groups; training and policy reminders (AUT-24)",
+   "later": "ID and press-card drafts from HR records"
+  },
+  {
+   "n": 46,
+   "name": "Attendance and workforce",
+   "part": "Part L: HR and journalist administration",
+   "must": "—",
+   "should": "—",
+   "later": "Rosters and leave through an HR service, with monitoring kept proportionate (AUT-41) (change)"
+  },
+  {
+   "n": 47,
+   "name": "Payroll and commissions",
+   "part": "Part L: HR and journalist administration",
+   "must": "—",
+   "should": "Monthly contributor payment report from bylines, for finance approval (AUT-25)",
+   "later": "Payroll prepared in payroll software and approved before payment (AUT-41)"
+  },
+  {
+   "n": 48,
+   "name": "Journalist performance",
+   "part": "Part L: HR and journalist administration",
+   "must": "Workflow data captured in the audit log",
+   "should": "Editorial report paired with quality notes (ANL-04)",
+   "later": "Full performance analytics; decisions stay with management (ANL-06) (change)"
+  },
+  {
+   "n": 49,
+   "name": "Compliance and training",
+   "part": "Part L: HR and journalist administration",
+   "must": "Policy acknowledgements at onboarding; contract and press-card expiry dates in the compliance calendar (AUT-03)",
+   "should": "Training assignments and reminders (AUT-24)",
+   "later": "Integration with a learning-management system"
+  },
+  {
+   "n": 50,
+   "name": "Offboarding",
+   "part": "Part L: HR and journalist administration",
+   "must": "Same-day access revocation (LEG-12)",
+   "should": "Deprovisioning checklist started automatically by a change in HR status: sessions, API keys, social admin roles, press cards (AUT-24)",
+   "later": "Trigger from the HR system; records archiving"
+  },
+  {
+   "n": 51,
+   "name": "Legal risk screening",
+   "part": "Part M: Legal, compliance and risk",
+   "must": "Rule-based flags routed to review: sensitivity flags, missing rights, missing sponsored label, embargo (EWF-08, EWF-03)",
+   "should": "Alerts on sensitive terms from the style glossary (EWF-14)",
+   "later": "AI-assisted risk flagging; flags only, never decisions"
+  },
+  {
+   "n": 52,
+   "name": "Complaints and corrections",
+   "part": "Part M: Legal, compliance and risk",
+   "must": "Reference numbers, case log, correction notices (LEG-04, EWF-06)",
+   "should": "Acknowledgements, deadlines, escalation, correction sync across platforms (AUT-23, AUT-18)",
+   "later": "Complaint analytics"
+  },
+  {
+   "n": 53,
+   "name": "Corporate compliance",
+   "part": "Part M: Legal, compliance and risk",
+   "must": "Compliance calendar: registration follow-ups, trade licence renewal, monthly VAT return, domain, SSL, insurance, contracts, policy reviews (AUT-03)",
+   "should": "—",
+   "later": "Audit checklists and tracking of corrective actions"
+  },
+  {
+   "n": 54,
+   "name": "Website and server monitoring",
+   "part": "Part N: IT, security and infrastructure",
+   "must": "Uptime, errors, database, storage, jobs, integrations, alerts (PLT-04)",
+   "should": "Status page, cost alerts (OPS-06)",
+   "later": "Automatic scaling beyond the managed platform"
+  },
+  {
+   "n": 55,
+   "name": "Cybersecurity",
+   "part": "Part N: IT, security and infrastructure",
+   "must": "Rate limits, step-up verification, WAF and DDoS rules, upload quarantine, dependency alerts, certificate renewal (SEC-01–SEC-07)",
+   "should": "Suspicious-login and unusual-activity alerts (SEC-12)",
+   "later": "Automated credential rotation"
+  },
+  {
+   "n": 56,
+   "name": "Backup and recovery",
+   "part": "Part N: IT, security and infrastructure",
+   "must": "Database, media, configuration and code backups; encryption; off-site copies; failure alerts; restore drills (OPS-01–OPS-04)",
+   "should": "Nightly export of automation workflows to Git (AUT-10)",
+   "later": "Automatic failover of supported services"
+  },
+  {
+   "n": 57,
+   "name": "Software development",
+   "part": "Part N: IT, security and infrastructure",
+   "must": "Tests, scans, builds, staging deploys, rollback (PLT-01, QA-01, SEC-07)",
+   "should": "Errors turned into tickets automatically; release notes",
+   "later": "Detection of performance regressions"
+  },
+  {
+   "n": 58,
+   "name": "Executive reporting",
+   "part": "Part O: Management and business intelligence",
+   "must": "Newsroom counters on the CMS home (ANL-03)",
+   "should": "Morning newsroom briefing; midday and evening management summaries (AUT-21)",
+   "later": "A consolidated report that includes finance, HR and CRM"
+  },
+  {
+   "n": 59,
+   "name": "Forecasting and recommendations",
+   "part": "Part O: Management and business intelligence",
+   "must": "—",
+   "should": "—",
+   "later": "After 6–12 months of clean data, with predictions labelled as predictions (AUT-45)"
+  },
+  {
+   "n": 60,
+   "name": "KPI monitoring",
+   "part": "Part O: Management and business intelligence",
+   "must": "—",
+   "should": "Editorial, SEO and IT targets with alerts (AUT-21)",
+   "later": "All departments (AUT-45)"
+  },
+  {
+   "n": 61,
+   "name": "Internal tasks and communication",
+   "part": "Part O: Management and business intelligence",
+   "must": "—",
+   "should": "Tasks created from system events: failures, quality scans, complaints",
+   "later": "Meeting transcription with consent, and action tracking (AUT-47)"
+  },
+  {
+   "n": 62,
+   "name": "E-paper",
+   "part": "Part P: Additional revenue modules",
+   "must": "—",
+   "should": "—",
+   "later": "With the e-paper module (AUT-48)"
+  },
+  {
+   "n": 63,
+   "name": "Jobs portal",
+   "part": "Part P: Additional revenue modules",
+   "must": "—",
+   "should": "—",
+   "later": "With the jobs module (AUT-48)"
+  },
+  {
+   "n": 64,
+   "name": "Events",
+   "part": "Part P: Additional revenue modules",
+   "must": "—",
+   "should": "—",
+   "later": "With the events module (AUT-48)"
+  },
+  {
+   "n": 65,
+   "name": "Classifieds and directory",
+   "part": "Part P: Additional revenue modules",
+   "must": "—",
+   "should": "—",
+   "later": "With the classifieds module (AUT-48)"
+  },
+  {
+   "n": 66,
+   "name": "Live data",
+   "part": "Part P: Additional revenue modules",
+   "must": "—",
+   "should": "Currency, gold price and prayer times with source, timestamp, validation and fallback (WEB-15)",
+   "later": "Cricket, football, elections, markets, fuel and economic indicators (AUT-44)"
+  },
+  {
+   "n": 67,
+   "name": "AI workforce (20 roles)",
+   "part": "Part Q: AI agents",
+   "must": "—",
+   "should": "No autonomous agents. Four narrow assist steps in the pilot (editorial suggestions, transcription, social copy, alt text), all through the AI gateway (change)",
+   "later": "Specialist roles as constrained workflow steps with narrow tools, never with publish, spend or delete permissions (AUT-46)"
+  },
+  {
+   "n": 68,
+   "name": "Automation builder",
+   "part": "Part R: Automation management",
+   "must": "Native job settings in the CMS",
+   "should": "n8n as the visual builder for cross-system workflows (AUT-10) (change)",
+   "later": "—"
+  },
+  {
+   "n": 69,
+   "name": "Monitoring and failure management",
+   "part": "Part R: Automation management",
+   "must": "Job heartbeats, retries without duplicates, alerts (AUT-02)",
+   "should": "n8n error workflows, global emergency stop, spending caps, credential-expiry alerts (AUT-10, AUT-11)",
+   "later": "Fallbacks to alternative providers"
+  },
+  {
+   "n": 70,
+   "name": "Rules and permissions",
+   "part": "Part R: Automation management",
+   "must": "Control table adopted with the adjustments in §3 (AUT-01) (change)",
+   "should": "—",
+   "later": "—"
+  },
+  {
+   "n": 71,
+   "name": "Technology stack",
+   "part": "Part S: Technology architecture",
+   "must": "PostgreSQL job queue, S3-compatible storage, CDN/WAF, monitoring (the MVP baseline)",
+   "should": "n8n; the AI gateway; speech-to-text and text-to-speech tested on Bangla; HTML-based card rendering; email and push services; a hosted CRM; Looker Studio",
+   "later": "Redis queues, OpenSearch, Grafana/Prometheus, accounting and HR integrations, FFmpeg pipelines"
+  },
+  {
+   "n": 72,
+   "name": "System architecture",
+   "part": "Part S: Technology architecture",
+   "must": "The core application owns publishing, permissions and authentication",
+   "should": "The hub is connected through outbox events and a restricted service account (AUT-12)",
+   "later": "The six-system set completed with a bought CRM and ERP (change)"
+  }
+ ],
+ "backlog": [
+  {
+   "id": "PRJ-01",
+   "phase": "P1",
+   "area": "Project governance, legal, compliance and trust",
+   "feature": "Ownership and delivery terms signed before any build work: every repository, cloud, domain/DNS, Ad Manager, Search Console and social account belongs to True News; IP assignment; full deliverables list; SLA, warranty and exit procedure",
+   "source": "§67",
+   "value": "H · X",
+   "depends": "D9",
+   "effort": "ops",
+   "trigger": ""
+  },
+  {
+   "id": "LEG-01",
+   "phase": "P1",
+   "area": "Project governance, legal, compliance and trust",
+   "feature": "Online news portal registration filed with the Ministry of Information and Broadcasting under the National Online Mass Media Policy (as amended). Receipt kept on file; registration number shown in the footer and masthead once issued.",
+   "source": "§47",
+   "value": "H · X",
+   "depends": "LEG-02",
+   "effort": "ext (months)",
+   "trigger": ""
+  },
+  {
+   "id": "LEG-02",
+   "phase": "P1",
+   "area": "Project governance, legal, compliance and trust",
+   "feature": "Business foundations: company and trade licence, TIN, VAT BIN, bank account; publisher and editor formally named",
+   "source": "§47, 31",
+   "value": "H · X",
+   "depends": "—",
+   "effort": "ext",
+   "trigger": ""
+  },
+  {
+   "id": "LEG-03",
+   "phase": "P1",
+   "area": "Project governance, legal, compliance and trust",
+   "feature": "Standards package, published in both languages: Editorial Policy, Code of Ethics (aligned with the Bangladesh Press Council Code of Conduct), Fact-Checking Policy with the 7-level rating scale, AI Usage Policy (human approval, disclosure, no autonomous publication, approved providers), conflict-of-interest, anonymous-source and editorial-independence statements",
+   "source": "§25, 38, 40",
+   "value": "H · T",
+   "depends": "—",
+   "effort": "ops",
+   "trigger": ""
+  },
+  {
+   "id": "LEG-04",
+   "phase": "P1",
+   "area": "Project governance, legal, compliance and trust",
+   "feature": "Corrections, right of reply and complaints: policies, a public complaint form with categories, and an internal case log with an owner, a response deadline (for example, acknowledgement within 48 h) and outcome. Covers defamation, copyright and content-removal claims.",
+   "source": "§40, 47, 64",
+   "value": "H · T, X",
+   "depends": "EWF-06",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "LEG-05",
+   "phase": "P1",
+   "area": "Project governance, legal, compliance and trust",
+   "feature": "Pre-publication legal checklist and review triggers covering: defamation (Penal Code ss. 499–502); contempt and sub judice; the Children Act 2013 (no identification of children in cases); the Nari O Shishu Nirjatan Daman Ain 2000, s. 14 (no identification of victims); the cyber-security law in force (the Cyber Security Act 2023 was replaced by an ordinance in 2025, so counsel must confirm current provisions); the Official Secrets Act 1923; communal and religious sensitivity; Election Commission media guidance",
+   "source": "§47",
+   "value": "H · X",
+   "depends": "—",
+   "effort": "ops",
+   "trigger": ""
+  },
+  {
+   "id": "LEG-06",
+   "phase": "P1",
+   "area": "Project governance, legal, compliance and trust",
+   "feature": "Privacy, cookies and consent: policies, and a Google-certified CMP for EEA, UK and Swiss visitors. The UK/EU Bangladeshi diaspora is large, and Google requires a certified CMP to serve ads to these regions. Consent mode wired into analytics, Tag Manager and ads.",
+   "source": "§47, 28, 35",
+   "value": "H · X, R",
+   "depends": "—",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "LEG-07",
+   "phase": "P1",
+   "area": "Project governance, legal, compliance and trust",
+   "feature": "Terms, copyright policy, syndication terms, masthead (editor, publisher, address, contact, registration status) and ownership disclosure",
+   "source": "§38, 40",
+   "value": "H · T, X",
+   "depends": "—",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "LEG-08",
+   "phase": "P1",
+   "area": "Project governance, legal, compliance and trust",
+   "feature": "Rights register: source, licence and expiry stored on every media asset. Policy: no lifting social-media photos or videos without permission and credit. Takedown procedure under the Copyright Act 2023.",
+   "source": "§9, 47",
+   "value": "M · X",
+   "depends": "CMS-05",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "LEG-09",
+   "phase": "P1",
+   "area": "Project governance, legal, compliance and trust",
+   "feature": "Data protection baseline: data inventory, vendor DPAs, retention schedule, data access/export/deletion process, breach workflow. Built to a GDPR-style baseline because Bangladesh's data-protection framework is still changing.",
+   "source": "§47",
+   "value": "M · X",
+   "depends": "—",
+   "effort": "ops",
+   "trigger": ""
+  },
+  {
+   "id": "LEG-10",
+   "phase": "P1",
+   "area": "Project governance, legal, compliance and trust",
+   "feature": "Government and legal request log: intake, mandatory counsel review, and a decision log for takedown and blocking requests and court notices, with one accountable owner; legal hold on affected content",
+   "source": "§47",
+   "value": "H · X",
+   "depends": "EWF-07, SEC-06",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "LEG-11",
+   "phase": "P1",
+   "area": "Project governance, legal, compliance and trust",
+   "feature": "Advertising and sponsored-content standards: mandatory labels (\"বিজ্ঞাপন\" / \"Sponsored\"); no gambling, betting, adult or scam ads; political ads disclosed",
+   "source": "§28, 40",
+   "value": "M · T, X",
+   "depends": "REV-02",
+   "effort": "ops",
+   "trigger": ""
+  },
+  {
+   "id": "LEG-12",
+   "phase": "P1",
+   "area": "Project governance, legal, compliance and trust",
+   "feature": "Staff and correspondent register: identity, district, role and contract on file; accreditation records; onboarding checklist; offboarding that revokes all access the same day",
+   "source": "§47, 65, 45",
+   "value": "H · X, T",
+   "depends": "EWF-01",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "SEC-01",
+   "phase": "P1",
+   "area": "Security",
+   "feature": "Staff identity: sign-in through company SSO (Google Workspace or Microsoft 365) with enforced 2-step verification (passkeys or security keys for editors and admins); password policy; brute-force limits; session timeout; forced logout; emergency revocation",
+   "source": "§45",
+   "value": "H · X",
+   "depends": "PLT-01",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "SEC-02",
+   "phase": "P1",
+   "area": "Security",
+   "feature": "Isolated CMS: separate host (such as cms.truenews.press), noindex, behind zero-trust identity access. Not an IP allowlist, because district correspondents work from changing mobile networks.",
+   "source": "§45",
+   "value": "H · X",
+   "depends": "SEC-01",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "SEC-03",
+   "phase": "P1",
+   "area": "Security",
+   "feature": "Edge protection: WAF with the OWASP ruleset, DDoS mitigation, bot management, rate limits, and CAPTCHA (or equivalent) on public forms; a documented \"under attack\" mode",
+   "source": "§45",
+   "value": "H · X",
+   "depends": "PLT-02",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "SEC-04",
+   "phase": "P1",
+   "area": "Security",
+   "feature": "Secure-by-default application: HTTPS + HSTS, CSP, frame-ancestors, secure cookies, CSRF protection, server-side validation, output encoding, authenticated and rate-limited internal API. OWASP ASVS Level 2 controls for the CMS.",
+   "source": "§45, 52",
+   "value": "H · X",
+   "depends": "—",
+   "effort": "M",
+   "trigger": ""
+  },
+  {
+   "id": "SEC-05",
+   "phase": "P1",
+   "area": "Security",
+   "feature": "Upload hardening: MIME and extension checks, size limits, SVG blocked or sanitised, images re-encoded, GPS/device EXIF stripped (IPTC credit kept), malware scan, quarantine bucket for reader submissions",
+   "source": "§9, 14, 45",
+   "value": "H · X",
+   "depends": "CMS-05",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "SEC-06",
+   "phase": "P1",
+   "area": "Security",
+   "feature": "Tamper-resistant audit log: logins and failures, role, permission and configuration changes, every create/edit (with diff)/publish/unpublish/delete, approvals, uploads, API calls. Searchable, exportable, copied off-platform, kept for at least 2 years (evidence in defamation and legal disputes).",
+   "source": "§46",
+   "value": "H · X",
+   "depends": "EWF-02",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "SEC-07",
+   "phase": "P1",
+   "area": "Security",
+   "feature": "Supply chain: dependency and secret scanning in CI, lockfiles, patch SLA (critical within 72 h), least-privilege service keys, secrets in a vault",
+   "source": "§45",
+   "value": "H · X",
+   "depends": "PLT-01",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "SEC-08",
+   "phase": "P1",
+   "area": "Security",
+   "feature": "Domain, DNS and email hardening: registrar lock and MFA, DNSSEC, CAA, SPF/DKIM/DMARC (move to p=reject after monitoring) so nobody can send email as \"True News\"; SSL renewal monitoring",
+   "source": "§45, 49",
+   "value": "H · X, T",
+   "depends": "—",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "SEC-09",
+   "phase": "P1",
+   "area": "Security",
+   "feature": "Social account security for Facebook, YouTube, X, TikTok, Instagram, Threads, LinkedIn, Telegram and WhatsApp Channel: company-owned business accounts, security keys or MFA, named admin roster with at least 2 owners, quarterly review. Hijacked news pages are a common attack in Bangladesh.",
+   "source": "§16, 45",
+   "value": "H · X, A",
+   "depends": "—",
+   "effort": "ops",
+   "trigger": ""
+  },
+  {
+   "id": "SEC-10",
+   "phase": "P1",
+   "area": "Security",
+   "feature": "Pre-launch penetration test (authentication, CMS, uploads, permissions, preview links, forms). All critical and high findings fixed. security.txt published.",
+   "source": "§45, 55",
+   "value": "H · X",
+   "depends": "Sprints 1–6",
+   "effort": "S (+ ext)",
+   "trigger": ""
+  },
+  {
+   "id": "SEC-11",
+   "phase": "P1",
+   "area": "Security",
+   "feature": "Incident response runbook: defacement, account takeover, DDoS, data leak, false or hacked post. Contact tree includes the Editor-in-Chief and counsel. Tested once in a tabletop exercise.",
+   "source": "§45",
+   "value": "H · X",
+   "depends": "OPS-05",
+   "effort": "ops",
+   "trigger": ""
+  },
+  {
+   "id": "PLT-01",
+   "phase": "P1",
+   "area": "Platform, performance, backups and operations",
+   "feature": "Environments: dev, CI test, staging and production; CI/CD with automated tests and preview builds; zero-downtime deploys; one-click rollback; staging password-protected and noindex",
+   "source": "§49",
+   "value": "H · E, X",
+   "depends": "D1",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "PLT-02",
+   "phase": "P1",
+   "area": "Platform, performance, backups and operations",
+   "feature": "CDN and caching: full-page edge caching; on-demand revalidation on publish, update or unpublish (live within 60 s); stale-if-error, so readers still get cached pages if the origin or CMS goes down",
+   "source": "§27, 48",
+   "value": "H · A, X",
+   "depends": "PLT-01",
+   "effort": "M",
+   "trigger": ""
+  },
+  {
+   "id": "PLT-03",
+   "phase": "P1",
+   "area": "Platform, performance, backups and operations",
+   "feature": "Media pipeline: object storage, responsive AVIF/WebP, lazy loading, prioritised main image, originals of at least 1200 px kept (Discover)",
+   "source": "§9, 48",
+   "value": "H · A",
+   "depends": "PLT-01",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "PLT-04",
+   "phase": "P1",
+   "area": "Platform, performance, backups and operations",
+   "feature": "Observability: external uptime checks (including from South Asia), error tracking, structured logs, on-call alerts; monitoring of resources, database, bandwidth, storage and certificates",
+   "source": "§49",
+   "value": "H · X",
+   "depends": "PLT-01",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "PLT-05",
+   "phase": "P1",
+   "area": "Platform, performance, backups and operations",
+   "feature": "Load and stress test at 10× the expected peak, simulating Bangladeshi spike events: SSC/HSC results, the budget, cyclones, cricket, elections",
+   "source": "§48, 55",
+   "value": "H · A, X",
+   "depends": "PLT-02",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "PLT-06",
+   "phase": "P1",
+   "area": "Platform, performance, backups and operations",
+   "feature": "Background jobs: scheduled publication and expiry, sitemap regeneration, revalidation retries, with failure alerts. Scheduled publishing must never fail silently.",
+   "source": "§27, 48",
+   "value": "H · E, X",
+   "depends": "PLT-01",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "OPS-01",
+   "phase": "P1",
+   "area": "Platform, performance, backups and operations",
+   "feature": "Database backups: managed PostgreSQL with point-in-time recovery (RPO ≤ 15 min), daily snapshots kept 35 days, monthly snapshots kept 12 months, failure alerts",
+   "source": "§50",
+   "value": "H · X",
+   "depends": "PLT-01",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "OPS-02",
+   "phase": "P1",
+   "area": "Platform, performance, backups and operations",
+   "feature": "Media backups: versioning, object lock (immutable, protects against ransomware), replication to a second region or provider",
+   "source": "§50",
+   "value": "H · X",
+   "depends": "PLT-03",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "OPS-03",
+   "phase": "P1",
+   "area": "Platform, performance, backups and operations",
+   "feature": "3-2-1 copies: a weekly encrypted export (database dump, media manifest, configuration) to a separate cloud account with separate credentials; recovery keys held offline by 2 named custodians",
+   "source": "§50",
+   "value": "H · X",
+   "depends": "OPS-01, OPS-02",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "OPS-04",
+   "phase": "P1",
+   "area": "Platform, performance, backups and operations",
+   "feature": "Restore drill: full restore into a clean environment before launch, plus a single-article restore; measured against RTO ≤ 4 h; repeated quarterly and recorded",
+   "source": "§50, 55",
+   "value": "H · X",
+   "depends": "OPS-01–03",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "OPS-05",
+   "phase": "P1",
+   "area": "Platform, performance, backups and operations",
+   "feature": "Runbooks and on-call: deploy and rollback, cache purge, spike handling, a \"CMS down: publish a statement\" fallback, emergency homepage mode, and an escalation matrix (tech → shift-in-charge → Editor-in-Chief → counsel); named rota for the launch month",
+   "source": "§49, 50",
+   "value": "H · X, E",
+   "depends": "PLT-04",
+   "effort": "ops",
+   "trigger": ""
+  },
+  {
+   "id": "QA-01",
+   "phase": "P1",
+   "area": "Platform, performance, backups and operations",
+   "feature": "Test strategy and automation: unit, integration and API tests; end-to-end tests for critical journeys (submit → approve → publish, breaking, correction, unpublish/410, fact check, permissions); cross-browser matrix including the Facebook in-app browser; bug tracker; release approval",
+   "source": "§55",
+   "value": "H · X, E",
+   "depends": "PLT-01",
+   "effort": "M",
+   "trigger": ""
+  },
+  {
+   "id": "CMS-01",
+   "phase": "P1",
+   "area": "CMS and content model",
+   "feature": "Article model: edition (bn/en); headline; alternative SEO/social headline; subheadline; summary; structured body blocks; featured media (caption, credit, alt); multiple bylines with contribution credits (named staff or generic: \"নিজস্ব প্রতিবেদক\" / Staff Correspondent, \"জেলা প্রতিনিধি\" / District Correspondent); reporter location; primary + secondary category; tags; topics; location; content type (news, feature, investigative, explainer, opinion, editorial, interview, fact check, video story, obituary, sponsored); flags (breaking, exclusive, AI-assisted); sources; SEO and social fields; counterpart link",
+   "source": "§3, 8, 20, 54",
+   "value": "H · E, A",
+   "depends": "D2",
+   "effort": "M",
+   "trigger": ""
+  },
+  {
+   "id": "CMS-02",
+   "phase": "P1",
+   "area": "CMS and content model",
+   "feature": "Block editor: headings, lists, tables, quotes and pull-quotes; images; YouTube, Facebook, X, Instagram and TikTok embeds; audio; internal and external links; related-story block; info box. Pasted Word and Google Docs content is cleaned.",
+   "source": "§20",
+   "value": "H · E",
+   "depends": "CMS-01",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "CMS-03",
+   "phase": "P1",
+   "area": "CMS and content model",
+   "feature": "Taxonomies: admin-managed unlimited categories and subcategories per edition (seeded with the master list's 27), with descriptions, SEO fields, custom URLs, order and visibility; tags and hashtags; topics and special collections; locations: 8 divisions → 64 districts (upazilas later). Controlled vocabularies stop duplicates such as \"চট্টগ্রাম\" vs \"চট্রগ্রাম\".",
+   "source": "§2, 6",
+   "value": "H · A, E",
+   "depends": "CMS-01, LNG-06",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "CMS-04",
+   "phase": "P1",
+   "area": "CMS and content model",
+   "feature": "Author and correspondent profiles: photo, bio in both languages, role, district, social links; columnist profiles with an opinion disclaimer",
+   "source": "§3, 6, 40",
+   "value": "M · T, A",
+   "depends": "CMS-01",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "CMS-05",
+   "phase": "P1",
+   "area": "CMS and content model",
+   "feature": "Media library: multiple uploads, automatic thumbnails, crop, focal point and aspect ratios, required caption, credit and alt text, rights fields (LEG-08), private and public assets, search and reuse",
+   "source": "§9",
+   "value": "H · E",
+   "depends": "PLT-03, SEC-05",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "CMS-06",
+   "phase": "P1",
+   "area": "CMS and content model",
+   "feature": "Homepage and section curation: slot-based templates per edition (lead, featured, top stories, editor's choice, category, regional, video and opinion blocks); manual pinning with automatic fallback; scheduled changes; live preview; homepage revision history and restore; menu and mega-menu management",
+   "source": "§1, 23",
+   "value": "H · A",
+   "depends": "CMS-01",
+   "effort": "M",
+   "trigger": ""
+  },
+  {
+   "id": "CMS-07",
+   "phase": "P1",
+   "area": "CMS and content model",
+   "feature": "Preview on real templates (mobile, tablet, desktop) and protected, time-limited preview links",
+   "source": "§20",
+   "value": "M · E",
+   "depends": "WEB-04",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "CMS-08",
+   "phase": "P1",
+   "area": "CMS and content model",
+   "feature": "Revisions: full history, compare, restore, autosave and recovery; duplicate as draft; soft delete and restore",
+   "source": "§20",
+   "value": "H · E, X",
+   "depends": "CMS-01",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "CMS-09",
+   "phase": "P1",
+   "area": "CMS and content model",
+   "feature": "Content locking so two sub-editors cannot overwrite each other",
+   "source": "§20",
+   "value": "M · E",
+   "depends": "CMS-01",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "CMS-10",
+   "phase": "P1",
+   "area": "CMS and content model",
+   "feature": "Scheduling, embargo and expiry, shown in Asia/Dhaka time (UTC+6, no DST) and stored in UTC. Expiry covers breaking banners and sponsored placements.",
+   "source": "§20, 27",
+   "value": "M · E",
+   "depends": "CMS-01, PLT-06",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "CMS-11",
+   "phase": "P1",
+   "area": "CMS and content model",
+   "feature": "Redirect manager: automatic 301 on slug or category change; manual redirects; 410 Gone for content removed for legal reasons; 404 monitoring",
+   "source": "§33",
+   "value": "H · A, X",
+   "depends": "LNG-07",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "SITE-01",
+   "phase": "P1",
+   "area": "CMS and content model",
+   "feature": "Site configuration panel: name, description, logo, favicon; header, footer and social links; language, timezone and date formats; default image and SEO; ads and analytics IDs; maintenance mode; cache purge; feature toggles. Restricted to Super Admin and IT Admin, with every change in the audit log.",
+   "source": "§37",
+   "value": "M · E",
+   "depends": "SEC-06",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "EWF-01",
+   "phase": "P1",
+   "area": "Editorial workflow and journalist tools",
+   "feature": "Roles and permissions: custom roles; category and location restrictions (for example, a correspondent edits only their own drafts in their own district); individual overrides; suspension. Launch roles are listed under §18 in §5. Super Admin and IT Admin cannot publish by default.",
+   "source": "§18",
+   "value": "H · E, X",
+   "depends": "SEC-01",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "EWF-02",
+   "phase": "P1",
+   "area": "Editorial workflow and journalist tools",
+   "feature": "Configurable workflow: Draft → Submitted → Under review (sub-editor) → Fact checking → Legal review → Approved → Embargoed/Scheduled → Published → Updated/Corrected → Unpublished/Retracted, plus Revision required, Rejected, and soft Deleted. The italic stages are triggered by sensitivity flags or content type (investigative, fact check, claims-heavy), so routine stories stay fast. Editor-in-Chief sign-off is required only for flagged stories. Every transition is logged.",
+   "source": "§21",
+   "value": "H · E, X",
+   "depends": "EWF-01",
+   "effort": "M",
+   "trigger": ""
+  },
+  {
+   "id": "EWF-03",
+   "phase": "P1",
+   "area": "Editorial workflow and journalist tools",
+   "feature": "Mandatory publish checklist enforced by the CMS: headline length, summary, category, location (required for regional stories), featured image with credit and alt, internal source note, labels (opinion, sponsored, AI-assisted), sensitivity flags reviewed",
+   "source": "§21, 40",
+   "value": "H · T, X",
+   "depends": "EWF-02",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "EWF-04",
+   "phase": "P1",
+   "area": "Editorial workflow and journalist tools",
+   "feature": "Breaking fast track: the shift-in-charge publishes a short alert with a ticker and banner (Breaking or Developing) in under 2 minutes; it is queued automatically for a full edit within 30 minutes",
+   "source": "§7, 21",
+   "value": "H · A",
+   "depends": "EWF-02, WEB-03",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "EWF-05",
+   "phase": "P1",
+   "area": "Editorial workflow and journalist tools",
+   "feature": "Editorial notes and feedback on stories (internal, @mentions), and a revision request that returns the story to the reporter with instructions",
+   "source": "§19, 20",
+   "value": "M · E",
+   "depends": "CMS-01",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "EWF-06",
+   "phase": "P1",
+   "area": "Editorial workflow and journalist tools",
+   "feature": "Updates, corrections and retractions: an \"Updated\" note and timestamp; correction notices appended to the story; formal retraction notices; a public corrections register page",
+   "source": "§21, 40",
+   "value": "H · T",
+   "depends": "EWF-02",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "EWF-07",
+   "phase": "P1",
+   "area": "Editorial workflow and journalist tools",
+   "feature": "Unpublish and takedown with reason codes (legal order, factual error, rights claim). The content is kept internally under legal hold; the public URL returns 410 or a notice page; the action is logged.",
+   "source": "§21, 47",
+   "value": "H · X",
+   "depends": "EWF-02, CMS-11",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "EWF-08",
+   "phase": "P1",
+   "area": "Editorial workflow and journalist tools",
+   "feature": "Sensitivity flags that route to legal or senior review: minors, sexual-violence victims, court matters, communal or religious content, national security, unverified viral claims, elections",
+   "source": "§21, 47",
+   "value": "H · X",
+   "depends": "EWF-02, LEG-05",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "EWF-09",
+   "phase": "P1",
+   "area": "Editorial workflow and journalist tools",
+   "feature": "\"My work\" journalist dashboard: my drafts, submitted, returned with feedback, published and rejected; private source and reference notes; secure evidence uploads (private assets)",
+   "source": "§19",
+   "value": "M · E",
+   "depends": "EWF-02",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "ANL-03",
+   "phase": "P1",
+   "area": "Editorial workflow and journalist tools",
+   "feature": "Newsroom counters on the CMS home: published today, scheduled, pending approval, rejected, active breaking items",
+   "source": "§36",
+   "value": "M · E",
+   "depends": "EWF-02",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "FCK-01",
+   "phase": "P1",
+   "area": "Fact Check and reader submissions",
+   "feature": "Fact-check article type: claim, where and when it circulated, claim source, rating (True, Mostly true, Partly true, Misleading, False, Unverified, Satire), methodology, evidence links, right-of-reply note; Fact Checker + News Editor approval; ClaimReview markup (Google no longer shows it as a Search rich result, but fact-check aggregators still read it); rating badge on sharing cards",
+   "source": "§39",
+   "value": "H · T, A",
+   "depends": "EWF-02, SEO-03",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "FCK-02",
+   "phase": "P1",
+   "area": "Fact Check and reader submissions",
+   "feature": "Fact Check section: a dedicated homepage and archive, filters by rating and topic, a \"submit a claim / report misinformation\" form feeding the fact-check desk queue",
+   "source": "§39, 14",
+   "value": "H · T, A",
+   "depends": "FCK-01, SUB-01",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "SUB-01",
+   "phase": "P1",
+   "area": "Fact Check and reader submissions",
+   "feature": "\"Send us news\" form: text, photos and video, optional location, copyright and consent declaration, CAPTCHA; files go to private quarantine storage with a malware scan; routed to the right desk. The form says clearly that it is not a confidential channel.",
+   "source": "§14",
+   "value": "M · A, T",
+   "depends": "SEC-05",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "LNG-01",
+   "phase": "P1",
+   "area": "Bilingual and Bangla-language foundations",
+   "feature": "Two editions on one domain: Bangla at the root, English at /en/, each with its own homepage, categories and menus (D2, D3)",
+   "source": "§5",
+   "value": "H · A",
+   "depends": "D2",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "LNG-02",
+   "phase": "P1",
+   "area": "Bilingual and Bangla-language foundations",
+   "feature": "Independent editorial per edition, with an optional counterpart link (BN↔EN) that drives the language switcher and hreflang. Translation goes through the normal workflow, and machine translation is never published automatically.",
+   "source": "§5",
+   "value": "H · T, A",
+   "depends": "CMS-01",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "LNG-03",
+   "phase": "P1",
+   "area": "Bilingual and Bangla-language foundations",
+   "feature": "Full UI localisation: navigation, labels, dates, forms, errors and static pages in both languages",
+   "source": "§5",
+   "value": "H · A",
+   "depends": "LNG-01",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "LNG-04",
+   "phase": "P1",
+   "area": "Bilingual and Bangla-language foundations",
+   "feature": "Bangla typography: Unicode only; OFL web fonts (such as Noto Serif Bengali, Noto Sans Bengali, Hind Siliguri), self-hosted and subset, font-display: swap; body text at least 17 px, line-height at least 1.6. Conjunct (যুক্তাক্ষর) QA on Android Chrome, Samsung Internet, iOS Safari, the Facebook and Messenger in-app browsers, and Windows Chrome.",
+   "source": "§5",
+   "value": "H · A, T",
+   "depends": "WEB-01",
+   "effort": "M",
+   "trigger": ""
+  },
+  {
+   "id": "LNG-05",
+   "phase": "P1",
+   "area": "Bilingual and Bangla-language foundations",
+   "feature": "Bangla numerals (০–৯), Bangla month and weekday names, BST timestamps and relative times (\"৫ মিনিট আগে\") in the Bangla edition; English formats in the English edition; date line with Bangla and English dates",
+   "source": "§1, 5",
+   "value": "M · A",
+   "depends": "LNG-03",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "LNG-06",
+   "phase": "P1",
+   "area": "Bilingual and Bangla-language foundations",
+   "feature": "Text hygiene on save: Unicode NFC normalisation; fixes for legacy sequences (য়, ড়, ঢ়, khanda-ta); stray zero-width characters removed; Bijoy/SutonnyMJ (ANSI) → Unicode converter on paste. Text that skips this step breaks search, duplicate detection and screen readers.",
+   "source": "§5, 20",
+   "value": "H · E, A",
+   "depends": "CMS-02",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "LNG-07",
+   "phase": "P1",
+   "area": "Bilingual and Bangla-language foundations",
+   "feature": "URLs: a stable numeric ID plus a short ASCII slug, for example /bangladesh/123456/dhaka-metro-rail-fare. Readable when shared on WhatsApp and Facebook, and unaffected by headline edits.",
+   "source": "§33",
+   "value": "M · A",
+   "depends": "CMS-01",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "LNG-08",
+   "phase": "P1",
+   "area": "Bilingual and Bangla-language foundations",
+   "feature": "Bangla-aware search: normalised, numeral-folded index (PostgreSQL full-text + trigram for typo tolerance); filters by edition, category, journalist, location, date range and media type; highlighted matches",
+   "source": "§4",
+   "value": "H · A",
+   "depends": "LNG-06",
+   "effort": "M",
+   "trigger": ""
+  },
+  {
+   "id": "WEB-01",
+   "phase": "P1",
+   "area": "Reader-facing website",
+   "feature": "Design system from the brand: tokens for True News red, charcoal and white, and components for cards, ticker, video tiles and ad slots; mobile-first. Lock the brand red at about #DD0000: white text on it passes WCAG 4.5:1, while pure #FF0000 fails at 4.0:1.",
+   "source": "§1, 51",
+   "value": "H · T, A",
+   "depends": "—",
+   "effort": "M",
+   "trigger": ""
+  },
+  {
+   "id": "WEB-02",
+   "phase": "P1",
+   "area": "Reader-facing website",
+   "feature": "Homepage per edition: main headline, featured, latest, top stories, editor's choice, category and regional blocks, exclusive and investigative strips, special coverage, True News TV strip, opinion, Fact Check strip; \"load more\" over crawlable paginated URLs",
+   "source": "§1",
+   "value": "H · A, R",
+   "depends": "CMS-06",
+   "effort": "M",
+   "trigger": ""
+  },
+  {
+   "id": "WEB-03",
+   "phase": "P1",
+   "area": "Reader-facing website",
+   "feature": "Breaking ticker and alert banner with priority level, automatic expiry and a visible pause control (WCAG 2.2.2)",
+   "source": "§1, 7",
+   "value": "H · A",
+   "depends": "CMS-01",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "WEB-04",
+   "phase": "P1",
+   "area": "Reader-facing website",
+   "feature": "Article page: every Must item listed for §3 in §5, including share buttons (Facebook, WhatsApp, Messenger, Telegram, X, copy link), print stylesheet, disclosure labels, correction notices and \"report inaccurate information\" (feeds LEG-04)",
+   "source": "§3, 40",
+   "value": "H · A, T, R",
+   "depends": "CMS-01",
+   "effort": "M",
+   "trigger": ""
+  },
+  {
+   "id": "WEB-05",
+   "phase": "P1",
+   "area": "Reader-facing website",
+   "feature": "Listing pages: category and subcategory, tag/topic, division and district, author, latest (সর্বশেষ), and the প্রবাস (diaspora) section, all with crawlable pagination",
+   "source": "§2, 6",
+   "value": "H · A",
+   "depends": "CMS-03, CMS-04",
+   "effort": "M",
+   "trigger": ""
+  },
+  {
+   "id": "WEB-06",
+   "phase": "P1",
+   "area": "Reader-facing website",
+   "feature": "Search results page with filters (see LNG-08)",
+   "source": "§4",
+   "value": "M · A",
+   "depends": "LNG-08",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "WEB-07",
+   "phase": "P1",
+   "area": "Reader-facing website",
+   "feature": "Static pages in both languages, covering the full Must list under §38 in §5, plus Contact and Become a Correspondent forms",
+   "source": "§38",
+   "value": "H · T, X, R",
+   "depends": "LEG-03–07",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "WEB-08",
+   "phase": "P1",
+   "area": "Reader-facing website",
+   "feature": "Error handling: 404 with search and latest stories; 410 for removed content; offline fallback page; 5xx served from CDN cache where possible",
+   "source": "§33, 44",
+   "value": "M · A",
+   "depends": "PLT-02",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "WEB-09",
+   "phase": "P1",
+   "area": "Reader-facing website",
+   "feature": "Performance budget on a mid-range Android phone over 4G: LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1 at p75; first-party JS on article pages kept to about 150 KB compressed or less; enforced in CI",
+   "source": "§48",
+   "value": "H · A, R",
+   "depends": "PLT-02, PLT-03",
+   "effort": "M",
+   "trigger": ""
+  },
+  {
+   "id": "WEB-10",
+   "phase": "P1",
+   "area": "Reader-facing website",
+   "feature": "Emergency announcement and emergency homepage mode: a site-wide notice, plus a lightweight homepage for disasters, attacks or national emergencies that switches on in one click and is also used during DDoS",
+   "source": "§1, 23, 50",
+   "value": "H · A, X",
+   "depends": "CMS-06",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "MED-01",
+   "phase": "P1",
+   "area": "Studio: True News TV",
+   "feature": "True News TV hub: video content type, YouTube-first with a facade embed (no player JS until tapped), Facebook video embeds, categories, thumbnails, transcript field, related articles, VideoObject data",
+   "source": "§10",
+   "value": "H · A, R, T",
+   "depends": "CMS-01",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "MED-02",
+   "phase": "P1",
+   "area": "Studio: True News TV",
+   "feature": "Show pages for the three studio formats: News bulletin (single presenter), Podcast (2–4 people) and Talk Show (3–6 people), each with description, hosts, guests, an episode playlist and links to related coverage",
+   "source": "§10, 11",
+   "value": "M · A, R",
+   "depends": "MED-01",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "SEO-01",
+   "phase": "P1",
+   "area": "SEO and Google News / Discover readiness",
+   "feature": "Crawlable foundations: server-rendered HTML, canonicals, pagination, breadcrumbs, max-image-preview:large, robots.txt, index/noindex controls; staging and the CMS blocked",
+   "source": "§33, 34",
+   "value": "H · A",
+   "depends": "WEB-02, WEB-04, WEB-05",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "SEO-02",
+   "phase": "P1",
+   "area": "SEO and Google News / Discover readiness",
+   "feature": "Metadata: title and description templates with editorial overrides; Open Graph and X cards; custom social headline and image; OG image at least 1200 px, compressed to about 300 KB or less so WhatsApp shows previews; Meta domain verification; checked in the Facebook Sharing Debugger",
+   "source": "§16, 33",
+   "value": "H · A",
+   "depends": "CMS-01, PLT-03",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "SEO-03",
+   "phase": "P1",
+   "area": "SEO and Google News / Discover readiness",
+   "feature": "Structured data (JSON-LD): NewsArticle (author Person, accurate datePublished and dateModified), NewsMediaOrganization (logo, publishingPrinciples, corrections, ethics and ownership policy links), BreadcrumbList, VideoObject, ImageObject, ClaimReview, WebSite",
+   "source": "§33, 34",
+   "value": "H · A, T",
+   "depends": "WEB-04, CMS-04, LEG-03",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "SEO-04",
+   "phase": "P1",
+   "area": "SEO and Google News / Discover readiness",
+   "feature": "Sitemaps: a sitemap index, monthly article sitemaps, a Google News sitemap (last 48 h, ≤ 1,000 URLs, old entries dropped automatically) and image entries, regenerated on publish",
+   "source": "§33, 34",
+   "value": "H · A",
+   "depends": "PLT-06",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "SEO-05",
+   "phase": "P1",
+   "area": "SEO and Google News / Discover readiness",
+   "feature": "hreflang (bn-BD, en, x-default) only between real counterparts, plus edition alternates for homepages and categories",
+   "source": "§5, 33",
+   "value": "M · A",
+   "depends": "LNG-02",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "SEO-06",
+   "phase": "P1",
+   "area": "SEO and Google News / Discover readiness",
+   "feature": "RSS feeds per edition, category and district",
+   "source": "§26",
+   "value": "M · A",
+   "depends": "WEB-05",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "SEO-07",
+   "phase": "P1",
+   "area": "SEO and Google News / Discover readiness",
+   "feature": "Search Console, Bing Webmaster Tools and Google News Publisher Center set up; indexing and coverage monitored after launch. Article dates are never changed artificially.",
+   "source": "§34, 35",
+   "value": "H · A",
+   "depends": "SEO-01–04",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "A11Y-01",
+   "phase": "P1",
+   "area": "Accessibility",
+   "feature": "WCAG 2.2 AA is the acceptance standard for every template and the staff login: semantic HTML, landmarks, heading order, skip link, visible focus, keyboard use, accessible forms, menus and errors",
+   "source": "§51",
+   "value": "H · T, X",
+   "depends": "WEB-01",
+   "effort": "M",
+   "trigger": ""
+  },
+  {
+   "id": "A11Y-02",
+   "phase": "P1",
+   "area": "Accessibility",
+   "feature": "Language markup: lang=\"bn\" or lang=\"en\" per edition, plus lang on embedded quotes in the other language, so screen readers switch voice",
+   "source": "§51",
+   "value": "M · T",
+   "depends": "LNG-01",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "A11Y-03",
+   "phase": "P1",
+   "area": "Accessibility",
+   "feature": "No auto-rotating carousels. Ticker and motion can be paused; prefers-reduced-motion respected; no autoplay audio",
+   "source": "§51",
+   "value": "M · T",
+   "depends": "WEB-01",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "A11Y-04",
+   "phase": "P1",
+   "area": "Accessibility",
+   "feature": "Alt text required in the CMS (with a \"decorative\" option); no text burned into news images; ads labelled as ads",
+   "source": "§51",
+   "value": "M · T, A",
+   "depends": "CMS-05",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "A11Y-05",
+   "phase": "P1",
+   "area": "Accessibility",
+   "feature": "Text resizes to 200% without loss; contrast checked for all tokens; touch targets at least 24×24 CSS px; built-in font-size controls arrive in P2",
+   "source": "§51",
+   "value": "M · T",
+   "depends": "WEB-01",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "A11Y-06",
+   "phase": "P1",
+   "area": "Accessibility",
+   "feature": "Testing: axe in CI on core templates; manual pass with TalkBack (Android, Bangla voice) and NVDA or VoiceOver; Accessibility Statement and feedback form published",
+   "source": "§51, 55",
+   "value": "M · T, X",
+   "depends": "A11Y-01",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "REV-01",
+   "phase": "P1",
+   "area": "Revenue and analytics",
+   "feature": "Ad inventory: header/leaderboard, homepage, sidebar, in-article, in-feed and mobile anchor slots, each with reserved space (no layout shift) and lazy-loaded below the fold. Google Ad Manager with AdSense backfill. Key-values for edition, category, district and content type, so direct campaigns can use date ranges, rotation, priority, impression or click goals, device and region targeting, frequency caps and reporting without a custom ad server.",
+   "source": "§28",
+   "value": "H · R",
+   "depends": "WEB-01, LEG-06",
+   "effort": "M",
+   "trigger": ""
+  },
+  {
+   "id": "REV-02",
+   "phase": "P1",
+   "area": "Revenue and analytics",
+   "feature": "Brand safety: ads.txt; blocked categories (gambling and betting, adult, scams, misleading health); political ads labelled; per-story ad switch-off (disasters, deaths, sensitive stories)",
+   "source": "§28",
+   "value": "H · R, X",
+   "depends": "REV-01",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "REV-03",
+   "phase": "P1",
+   "area": "Revenue and analytics",
+   "feature": "Advertise page, media kit, rate card and enquiry form",
+   "source": "§29",
+   "value": "M · R",
+   "depends": "WEB-07",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "ANL-01",
+   "phase": "P1",
+   "area": "Revenue and analytics",
+   "feature": "Analytics: GA4 through Google Tag Manager (publish rights limited to 2 named people), consent mode, custom dimensions (edition, category, author, content type, district, show), UTM conventions for social",
+   "source": "§35, 41",
+   "value": "H · R, A, E",
+   "depends": "LEG-06",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "ANL-02",
+   "phase": "P1",
+   "area": "Revenue and analytics",
+   "feature": "Real-user Core Web Vitals monitoring and Search Console reports",
+   "source": "§41, 48",
+   "value": "M · A",
+   "depends": "PLT-04",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "ENG-01",
+   "phase": "P2",
+   "area": "ENG",
+   "feature": "Web push: opt-in shown only after engagement (not on the first page view); topics per edition, category and district; preview, scheduling, frequency limits, silent hours, history, click-through tracking",
+   "source": "§6, 15, 44",
+   "value": "H · A",
+   "depends": "PLT-06, LEG-06",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "ENG-02",
+   "phase": "P2",
+   "area": "ENG",
+   "feature": "Newsletters: daily morning briefing (Bangla and English), breaking email alerts, double opt-in, automatic and manual curation, branded templates, open/click/bounce/unsubscribe handling through an email service",
+   "source": "§17",
+   "value": "H · A, R",
+   "depends": "SEC-08, SEO-06, LEG-09",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "ENG-03",
+   "phase": "P2",
+   "area": "ENG",
+   "feature": "Social workflow: WhatsApp Channel and Telegram; platform-specific captions field; scheduled posts through a scheduling tool; correction notices for stories already shared; social performance report",
+   "source": "§16",
+   "value": "M · A",
+   "depends": "ANL-01",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "ENG-04",
+   "phase": "P2",
+   "area": "ENG",
+   "feature": "Contributor programme: citizen-contributor registration and verification, submission status tracking, duplicate detection",
+   "source": "§14",
+   "value": "M · T, A",
+   "depends": "SUB-01",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "ENG-05",
+   "phase": "P2",
+   "area": "ENG",
+   "feature": "Interim confidential tip channel: a Signal number and PGP email run by the investigations editor, with an honest guidance page. Replaced later by a secure platform (SEC-14).",
+   "source": "§14",
+   "value": "M · T",
+   "depends": "—",
+   "effort": "ops",
+   "trigger": ""
+  },
+  {
+   "id": "CMS-12",
+   "phase": "P2",
+   "area": "CMS",
+   "feature": "Live blog: timestamped, pinned and multi-author updates; auto-refresh (SSE or polling); \"developing\" status; archived after the event; LiveBlogPosting data. Used for elections, the budget, cricket, cyclones, exam results and press conferences.",
+   "source": "§7, 8",
+   "value": "H · A",
+   "depends": "CMS-02, PLT-02",
+   "effort": "M",
+   "trigger": ""
+  },
+  {
+   "id": "CMS-13",
+   "phase": "P2",
+   "area": "CMS",
+   "feature": "Galleries and photo stories: full-screen viewer, swipe-friendly, ad slots between images, photojournalist credits",
+   "source": "§8, 9",
+   "value": "M · A, R",
+   "depends": "CMS-05",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "CMS-14",
+   "phase": "P2",
+   "area": "CMS",
+   "feature": "Editor extras: custom blocks (timeline, info box, comparison table), chart and infographic embeds, downloadable attachments, bulk updates, duplicate-story warning",
+   "source": "§8, 20",
+   "value": "M · E",
+   "depends": "CMS-02",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "CMS-15",
+   "phase": "P2",
+   "area": "CMS",
+   "feature": "Layout and theme management: category layout templates, sidebar management, category icons and colours, seasonal and festival themes (21 February, 26 March, Pohela Boishakh, Eid, 16 December)",
+   "source": "§2, 23",
+   "value": "M · A, T",
+   "depends": "CMS-06",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "MED-03",
+   "phase": "P2",
+   "area": "MED",
+   "feature": "Live stream page (YouTube Live) for bulletins and breaking coverage, with an \"upcoming\" state",
+   "source": "§7, 10",
+   "value": "M · A",
+   "depends": "MED-01",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "MED-04",
+   "phase": "P2",
+   "area": "MED",
+   "feature": "Podcasts: series and episodes with an audio player and speed control, RSS for Apple Podcasts and Spotify, transcripts, a daily audio briefing from the studio",
+   "source": "§11",
+   "value": "M · A, R",
+   "depends": "MED-02",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "MED-05",
+   "phase": "P2",
+   "area": "MED",
+   "feature": "Bangla and English captions, chapters, and a video sitemap",
+   "source": "§10, 33, 51",
+   "value": "M · T, A",
+   "depends": "MED-01",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "MED-06",
+   "phase": "P2",
+   "area": "MED",
+   "feature": "Media-library extras: watermarking own photos, copyright-expiry reminders, duplicate-image detection",
+   "source": "§9",
+   "value": "M · X",
+   "depends": "CMS-05",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "WEB-11",
+   "phase": "P2",
+   "area": "WEB",
+   "feature": "Most-read, trending and recommended blocks per edition",
+   "source": "§1, 3",
+   "value": "M · A",
+   "depends": "ANL-01",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "WEB-12",
+   "phase": "P2",
+   "area": "WEB",
+   "feature": "Archive (আর্কাইভ): daily, monthly and yearly with calendar navigation; topic archive",
+   "source": "§4",
+   "value": "M · A",
+   "depends": "WEB-05",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "WEB-13",
+   "phase": "P2",
+   "area": "WEB",
+   "feature": "PWA: install prompt, service-worker caching, offline reading of recent articles, low-data mode",
+   "source": "§44, 48",
+   "value": "M · A",
+   "depends": "WEB-09",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "WEB-14",
+   "phase": "P2",
+   "area": "WEB",
+   "feature": "Reader comfort: dark mode, font-size control, reading progress, key-takeaways box, previous/next",
+   "source": "§1, 3",
+   "value": "L–M · A",
+   "depends": "WEB-01",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "WEB-15",
+   "phase": "P2",
+   "area": "WEB",
+   "feature": "Utility widgets: Bangla calendar (বঙ্গাব্দ) and Hijri dates, prayer times by district, Bangladesh Bank exchange rates, gold price, each with source and timestamp",
+   "source": "§1, 61",
+   "value": "L–M · A",
+   "depends": "WEB-02",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "WEB-16",
+   "phase": "P2",
+   "area": "WEB",
+   "feature": "Topic and special-coverage hubs: exam results, budget, elections, cyclones, cricket, with deliberate internal linking",
+   "source": "§8, 59, 62",
+   "value": "M · A",
+   "depends": "CMS-03",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "SEO-08",
+   "phase": "P2",
+   "area": "SEO",
+   "feature": "Bangla-safe branded news cards and headline posters. The renderer must handle complex-script shaping (HarfBuzz or browser-based), because some lightweight OG-image tools render Bangla conjuncts incorrectly.",
+   "source": "§16",
+   "value": "M · A",
+   "depends": "SEO-02, LNG-04",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "SEO-09",
+   "phase": "P2",
+   "area": "SEO",
+   "feature": "SEO tooling: internal-link suggestions, broken-link detection, automatic SEO issue checks, podcast metadata, Discover/News monitoring routine",
+   "source": "§33, 34",
+   "value": "M · A",
+   "depends": "SEO-01",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "EWF-10",
+   "phase": "P2",
+   "area": "EWF",
+   "feature": "Assignment desk: \"Assigned\" status, kanban board, daily planning and editorial calendar, upcoming events, pitch submission and approval, deadlines, transfers, activity feed",
+   "source": "§21, 22",
+   "value": "M · E",
+   "depends": "EWF-02",
+   "effort": "M",
+   "trigger": ""
+  },
+  {
+   "id": "EWF-11",
+   "phase": "P2",
+   "area": "EWF",
+   "feature": "Notifications and reminders (email or chat): new submissions, legal flags, approaching deadlines and embargoes, revision requests",
+   "source": "§19, 21",
+   "value": "M · E",
+   "depends": "EWF-02",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "EWF-12",
+   "phase": "P2",
+   "area": "EWF",
+   "feature": "Mobile filing for correspondents: mobile-optimised filing, in-browser image compression, resumable uploads, offline drafts, audio upload. This is what lets coverage scale across all 64 districts.",
+   "source": "§19",
+   "value": "H · E, A",
+   "depends": "EWF-01, CMS-05",
+   "effort": "M",
+   "trigger": ""
+  },
+  {
+   "id": "EWF-13",
+   "phase": "P2",
+   "area": "EWF",
+   "feature": "Translation workflow: \"create counterpart\" action, translator assignment, side-by-side view, \"translated from\" disclosure",
+   "source": "§5",
+   "value": "M · E, A",
+   "depends": "LNG-02",
+   "effort": "M",
+   "trigger": ""
+  },
+  {
+   "id": "EWF-14",
+   "phase": "P2",
+   "area": "EWF",
+   "feature": "Style lint: Bangla Academy standard spellings, banned or sensitive terms, headline length, consistent number formats",
+   "source": "§20",
+   "value": "M · T, E",
+   "depends": "LNG-06",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "EWF-15",
+   "phase": "P2",
+   "area": "EWF",
+   "feature": "Permission extras: temporary access, delegated approval, Managing Director reporting role",
+   "source": "§18",
+   "value": "M · E",
+   "depends": "EWF-01",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "FCK-03",
+   "phase": "P2",
+   "area": "FCK",
+   "feature": "Fact-check operations: searchable claim database, assignment tracking, viral-claim monitoring routine, image and video verification checklist (reverse image search and similar tools), expert consultation records, appeal process, fact-check push topic",
+   "source": "§39",
+   "value": "H · T",
+   "depends": "FCK-02",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "AI-01",
+   "phase": "P2",
+   "area": "AI",
+   "feature": "AI pilot under governance: headline, summary, SEO metadata, tag and alt-text suggestions; transcription and subtitles for studio video. Human-approved; prompts and outputs logged; per-user access; usage and cost limits; \"AI-assisted\" label where used.",
+   "source": "§24, 25",
+   "value": "M · E",
+   "depends": "LEG-03",
+   "effort": "M",
+   "trigger": ""
+  },
+  {
+   "id": "AGG-01",
+   "phase": "P2",
+   "area": "AGG",
+   "feature": "Internal feed reader: licensed agency feeds and government press releases (PID, ministries, ISPR) imported into drafts only, with attribution, import history and failure alerts",
+   "source": "§26",
+   "value": "M · E",
+   "depends": "EWF-02",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "REV-04",
+   "phase": "P2",
+   "area": "REV",
+   "feature": "Sponsored content and native ads: labelled content type, sponsor logo, excluded from the Google News sitemap, rel=\"sponsored\" links",
+   "source": "§28, 32",
+   "value": "H · R",
+   "depends": "LEG-11",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "REV-05",
+   "phase": "P2",
+   "area": "REV",
+   "feature": "Studio commercial packages: sponsored podcast and talk show episodes, presenter-read spots, sponsored video, studio rental and production services, rate card",
+   "source": "§10, 11, 32",
+   "value": "H · R",
+   "depends": "MED-02",
+   "effort": "ops",
+   "trigger": ""
+  },
+  {
+   "id": "REV-06",
+   "phase": "P2",
+   "area": "REV",
+   "feature": "Newsletter and podcast sponsorship slots; takeover and event-banner creatives through Ad Manager",
+   "source": "§28",
+   "value": "M · R",
+   "depends": "ENG-02, MED-04",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "ANL-04",
+   "phase": "P2",
+   "area": "ANL",
+   "feature": "Management dashboard in Looker Studio (traffic, sources, districts, devices, Ad Manager revenue, push and newsletter subscribers) with scheduled email reports, plus a monthly editorial report drawn from the audit log and paired with quality notes",
+   "source": "§36, 42",
+   "value": "M · E",
+   "depends": "ANL-01, SEC-06",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "ANL-05",
+   "phase": "P2",
+   "area": "ANL",
+   "feature": "Deeper audience analytics: scroll depth and completion, real-time editorial view, search-term reports",
+   "source": "§41",
+   "value": "M · E, A",
+   "depends": "ANL-01",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "SEC-12",
+   "phase": "P2",
+   "area": "SEC",
+   "feature": "Defacement and integrity monitoring; suspicious-login and new-device alerts",
+   "source": "§45, 46",
+   "value": "M · X",
+   "depends": "PLT-04",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "SEC-13",
+   "phase": "P2",
+   "area": "SEC",
+   "feature": "Monthly access reviews and newsroom security training (phishing, SIM-swap, social account hygiene)",
+   "source": "§45",
+   "value": "M · X",
+   "depends": "SEC-01",
+   "effort": "ops",
+   "trigger": ""
+  },
+  {
+   "id": "OPS-06",
+   "phase": "P2",
+   "area": "OPS",
+   "feature": "Public status page and cloud cost alerts",
+   "source": "§49",
+   "value": "M · X",
+   "depends": "PLT-04",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "LEG-13",
+   "phase": "P2",
+   "area": "LEG",
+   "feature": "Digital press cards with a public validity check that exposes no private data. Fake-journalist misuse of press cards is a known reputational risk in Bangladesh.",
+   "source": "§65",
+   "value": "M · T, X",
+   "depends": "LEG-12",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "USR-01",
+   "phase": "P3",
+   "area": "USR",
+   "feature": "Reader accounts: email, phone OTP through a local SMS gateway, Google and social sign-in, profile, saved articles, history, preferences, device and session management, data download and account deletion",
+   "source": "§12",
+   "value": "M · A, R",
+   "depends": "LEG-09, SEC-04",
+   "effort": "L",
+   "trigger": "A membership or personalisation business case is approved"
+  },
+  {
+   "id": "USR-02",
+   "phase": "P3",
+   "area": "USR",
+   "feature": "Personalisation: follow categories, journalists, topics and districts; personalised feed and notifications",
+   "source": "§12, 15",
+   "value": "M · A",
+   "depends": "USR-01, ANL-01",
+   "effort": "L",
+   "trigger": "There are enough returning readers to personalise for"
+  },
+  {
+   "id": "ENG-06",
+   "phase": "P3",
+   "area": "ENG",
+   "feature": "Comments and community: nested replies, reactions, moderation dashboard, AI-assisted moderation, appeals, community guidelines, polls, surveys, quizzes, ask-the-journalist",
+   "source": "§13",
+   "value": "L · A (high risk)",
+   "depends": "USR-01, LEG-05",
+   "effort": "L",
+   "trigger": "Moderation staff are hired"
+  },
+  {
+   "id": "REV-07",
+   "phase": "P3",
+   "area": "REV",
+   "feature": "Memberships, paywall models, donations; payments via bKash, Nagad, Rocket, SSLCommerz and cards; invoices, refunds, reconciliation, accounting integration",
+   "source": "§30, 31",
+   "value": "M · R",
+   "depends": "USR-01, merchant agreements",
+   "effort": "XL",
+   "trigger": "The loyal audience and newsletter show willingness to pay"
+  },
+  {
+   "id": "REV-08",
+   "phase": "P3",
+   "area": "REV",
+   "feature": "Advertiser self-service portal; header bidding; video pre-, mid- and post-roll; app ads and app-ads.txt",
+   "source": "§28, 29",
+   "value": "M · R",
+   "depends": "REV-01",
+   "effort": "L–XL",
+   "trigger": "Direct sales volume outgrows manual handling"
+  },
+  {
+   "id": "APP-01",
+   "phase": "P3",
+   "area": "APP",
+   "feature": "Android app first, then iOS: push, offline reading, audio and video, deep links, crash reporting, remote config",
+   "source": "§43",
+   "value": "M · A",
+   "depends": "Stable API, ENG-01",
+   "effort": "XL",
+   "trigger": "PWA installs and returning mobile readers justify it"
+  },
+  {
+   "id": "MED-07",
+   "phase": "P3",
+   "area": "MED",
+   "feature": "Own video platform: direct uploads, adaptive streaming, own player (picture-in-picture, speed, resume), 24/7 channel, programme guide, failover, vertical short video; live radio; article text-to-speech",
+   "source": "§3, 10, 11",
+   "value": "M · A, R",
+   "depends": "MED-01",
+   "effort": "XL",
+   "trigger": "Video becomes a major revenue line, or YouTube becomes a constraint"
+  },
+  {
+   "id": "AI-02",
+   "phase": "P3",
+   "area": "AI",
+   "feature": "Wider AI under the same governance: translation draft, Bangla writing assistant, research, interview and fact-check assistants, trend and content-gap detection, chatbot and archive assistant (answers must link to source articles), semantic search, personalised audio briefings",
+   "source": "§4, 24, 25",
+   "value": "M · E, A",
+   "depends": "AI-01",
+   "effort": "L",
+   "trigger": "The pilot meets quality and cost targets"
+  },
+  {
+   "id": "LNG-09",
+   "phase": "P3",
+   "area": "LNG",
+   "feature": "Advanced search: Bengali-analyser search engine, phonetic and \"Banglish\" queries (\"dhaka\" → \"ঢাকা\"), autocomplete, voice search",
+   "source": "§4",
+   "value": "M · A",
+   "depends": "LNG-08",
+   "effort": "L",
+   "trigger": "Search usage or the zero-result rate justifies it"
+  },
+  {
+   "id": "DAT-01",
+   "phase": "P3",
+   "area": "DAT",
+   "feature": "Election platform: candidates, parties, constituencies and maps, attributed live results (preliminary vs official), historical data",
+   "source": "§59",
+   "value": "H (event) · A, T",
+   "depends": "CMS-12, PLT-05",
+   "effort": "L",
+   "trigger": "About 3 months before any national or local election"
+  },
+  {
+   "id": "DAT-02",
+   "phase": "P3",
+   "area": "DAT",
+   "feature": "Sports centre: licensed live scores, fixtures, standings, team and player profiles",
+   "source": "§60",
+   "value": "H (seasonal) · A, R",
+   "depends": "Data contract",
+   "effort": "L",
+   "trigger": "About 6 weeks before a major Bangladesh series or tournament"
+  },
+  {
+   "id": "DAT-03",
+   "phase": "P3",
+   "area": "DAT",
+   "feature": "Market and economic data: authorised DSE/CSE data, commodities, fuel, inflation, economic calendar; local weather and traffic",
+   "source": "§6, 61",
+   "value": "L–M · A",
+   "depends": "Data licences",
+   "effort": "M",
+   "trigger": "Business desk or advertiser demand"
+  },
+  {
+   "id": "INT-01",
+   "phase": "P3",
+   "area": "INT",
+   "feature": "Interactive journalism: web stories, interactive maps (including a Bangladesh news map), data visualisations, quizzes, calculators, before/after sliders, microsites",
+   "source": "§6, 8",
+   "value": "M · A",
+   "depends": "—",
+   "effort": "L",
+   "trigger": "A data desk exists"
+  },
+  {
+   "id": "SEC-14",
+   "phase": "P3",
+   "area": "SEC",
+   "feature": "Secure whistleblower platform (SecureDrop-style)",
+   "source": "§14",
+   "value": "M · T",
+   "depends": "—",
+   "effort": "M",
+   "trigger": "The investigations desk is established"
+  },
+  {
+   "id": "SEC-15",
+   "phase": "P3",
+   "area": "SEC",
+   "feature": "Annual penetration-test cycle; bug bounty",
+   "source": "§45",
+   "value": "L · X",
+   "depends": "SEC-10",
+   "effort": "S",
+   "trigger": "6 months after launch"
+  },
+  {
+   "id": "LEG-14",
+   "phase": "P3",
+   "area": "LEG",
+   "feature": "Transparency report; IFCN signatory application; C2PA / Content Credentials and IPTC trust metadata",
+   "source": "§39, 40",
+   "value": "M · T",
+   "depends": "LEG-10, FCK-03",
+   "effort": "M",
+   "trigger": "12 months of records"
+  },
+  {
+   "id": "ANL-06",
+   "phase": "P3",
+   "area": "ANL",
+   "feature": "Heatmaps, reader journeys, funnels, A/B testing (headlines, layouts, offers), full journalist performance analytics paired with quality metrics",
+   "source": "§35, 41, 42",
+   "value": "M · E, R",
+   "depends": "ANL-04",
+   "effort": "M",
+   "trigger": "Data volume and team capacity allow"
+  },
+  {
+   "id": "BIZ-01",
+   "phase": "P3",
+   "area": "BIZ",
+   "feature": "Expansion portals: e-paper, jobs, classifieds and directory, education portal, events, full support desk, HR suite, multi-brand",
+   "source": "§56–58, 62–66",
+   "value": "Varies",
+   "depends": "Per module",
+   "effort": "L–XL each",
+   "trigger": "Each has its own business case (see §5)"
+  },
+  {
+   "id": "AUT-01",
+   "phase": "P1",
+   "area": "Automation",
+   "feature": "Automation registry and levels policy. Every automation, including native ones (scheduled publishing, image processing, sitemaps, backups), is recorded with the fields in §10: ID, owner, trigger, level, approval, status, off switch and more. The adjusted control table in §3 is adopted as policy.",
+   "source": "Scope §1, 70",
+   "value": "H · X, E",
+   "depends": "—",
+   "effort": "XS (ops)",
+   "trigger": ""
+  },
+  {
+   "id": "AUT-02",
+   "phase": "P1",
+   "area": "Automation",
+   "feature": "Job heartbeats and duplicate prevention. Every scheduled or background job reports a heartbeat, and a missed run alerts on-call within 15 minutes. Every action that publishes, posts or notifies carries an idempotency key, so a retry never creates a duplicate article, post or alert.",
+   "source": "Scope §12, 69",
+   "value": "H · X",
+   "depends": "PLT-04, PLT-06",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "AUT-03",
+   "phase": "P1",
+   "area": "Automation",
+   "feature": "Compliance and renewal calendar with named owners and automatic reminders: registration follow-ups, trade licence renewal, monthly VAT return, domain, SSL, hosting, insurance, contracts, press cards and policy reviews. Dates come from counsel and the accountant.",
+   "source": "Scope §43, 49, 53",
+   "value": "M · X",
+   "depends": "LEG-01, LEG-02, LEG-12",
+   "effort": "XS (ops)",
+   "trigger": ""
+  },
+  {
+   "id": "AUT-10",
+   "phase": "P2",
+   "area": "Automation",
+   "feature": "Automation hub (n8n), secured. Self-hosted on its own host behind zero-trust access; encrypted credentials; least-privilege tokens; a CMS service account that can create drafts, tasks and suggestions but cannot publish, approve, spend or delete; an error workflow that alerts on-call; nightly export of workflows to the company Git repository",
+   "source": "Scope §68, 69, 71, 72",
+   "value": "H · E, X",
+   "depends": "SEC-02, AUT-01",
+   "effort": "M",
+   "trigger": ""
+  },
+  {
+   "id": "AUT-11",
+   "phase": "P2",
+   "area": "Automation",
+   "feature": "Global emergency stop and budgets. One switch pauses every outbound automation (social, push, email, CRM sequences). Per-workflow and monthly spending caps for AI and paid APIs, with alerts at 50%, 80% and 100%. Execution limits.",
+   "source": "Scope §69",
+   "value": "H · X",
+   "depends": "AUT-10",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "AUT-12",
+   "phase": "P2",
+   "area": "Automation",
+   "feature": "CMS event outbox: published, updated, corrected and unpublished events sent as signed webhooks with idempotency keys, built on the \"content changed\" event from PLT-02 and PLT-06",
+   "source": "Scope §27, 72",
+   "value": "H · E",
+   "depends": "PLT-06, AUT-02",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "AUT-13",
+   "phase": "P2",
+   "area": "Automation",
+   "feature": "Source monitoring and leads inbox. About 20 curated sources at first: PID, key ministries, Bangladesh Bank, BMD warnings, education boards, licensed agencies. RSS where offered; polite, rate-limited change detection where not. Source URL and time recorded, duplicates merged, leads routed to desks. Leads never publish automatically. Extends AGG-01.",
+   "source": "Scope §2, 3",
+   "value": "H · A, E",
+   "depends": "AUT-10, AGG-01",
+   "effort": "M",
+   "trigger": ""
+  },
+  {
+   "id": "AUT-14",
+   "phase": "P2",
+   "area": "Automation",
+   "feature": "Press-release email intake: a dedicated address; automatic acknowledgement; text extracted from digital PDFs and attached to a lead; spam and malware filtering; routing to the right desk",
+   "source": "Scope §3",
+   "value": "M · E",
+   "depends": "AUT-13",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "AUT-15",
+   "phase": "P2",
+   "area": "Automation",
+   "feature": "Bangla OCR assist for scanned notices: OCR text shown beside the original scan; every name, number and date checked by a person before use. OCR quality is tested on real notices first.",
+   "source": "Scope §3",
+   "value": "M · E",
+   "depends": "AUT-13, AUT-20",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "AUT-16",
+   "phase": "P2",
+   "area": "Automation",
+   "feature": "Newsroom event calendar seeded with national holidays and observances, exam and admission schedules, budget and parliament sessions and major fixtures. It creates assignments and reminders a set number of days ahead.",
+   "source": "Scope §5",
+   "value": "M · E, A",
+   "depends": "EWF-10",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "AUT-17",
+   "phase": "P2",
+   "area": "Automation",
+   "feature": "Routing and escalation rules: district → correspondent, category → desk, breaking → duty editor, translation → translator; deadline reminders; overdue escalation to the senior editor",
+   "source": "Scope §10, 11",
+   "value": "M · E",
+   "depends": "EWF-10, EWF-11, LEG-12",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "AUT-18",
+   "phase": "P2",
+   "area": "Automation",
+   "feature": "Distribution engine. On publication it prepares channel-specific posts with UTM links. It posts to the Facebook Page and Telegram through their APIs and to other platforms through a scheduling tool. WhatsApp Channel posts stay manual unless an official posting API becomes available. It queues newsletter items and push candidates, prevents duplicates, retries failures with alerts, and prepares correction follow-up posts. Runs at L3, with the social editor approving the queue; standard posts may move to L4 after 8 clean weeks.",
+   "source": "Scope §13, 23, 24, 27",
+   "value": "H · A, E",
+   "depends": "AUT-12, ENG-01–03, SEO-08",
+   "effort": "M",
+   "trigger": ""
+  },
+  {
+   "id": "AUT-19",
+   "phase": "P2",
+   "area": "Automation",
+   "feature": "Nightly quality scan: broken links and images, missing alt text, empty categories, orphaned articles, outdated static pages and expiring image licences become tasks for their owners. Only safe formatting fixes are automatic.",
+   "source": "Scope §13, 14, 19",
+   "value": "M · T, A",
+   "depends": "SEO-09, LEG-08",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "AUT-20",
+   "phase": "P2",
+   "area": "Automation",
+   "feature": "AI gateway. Every AI call goes through one internal service: approved providers only (no training on True News data, limited retention); personal data redacted; prompts and outputs logged with restricted access; per-user access and cost caps. Confidential tips and unpublished investigations are blocked. Serves the AI-01 pilot.",
+   "source": "Scope §25, 67, 71",
+   "value": "H · X, E",
+   "depends": "AUT-11, LEG-03",
+   "effort": "M",
+   "trigger": ""
+  },
+  {
+   "id": "AUT-21",
+   "phase": "P2",
+   "area": "Automation",
+   "feature": "Briefings and summaries: a 6 AM newsroom briefing (overnight leads, today's calendar, pending approvals, failed automations) and midday and 10 PM management summaries (traffic, publishing, Ad Manager revenue, incidents), with editorial, SEO and IT targets flagged. Observed figures are kept separate from estimates.",
+   "source": "Scope §35, 58, 60",
+   "value": "M · E",
+   "depends": "ANL-04, AUT-13",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "AUT-22",
+   "phase": "P2",
+   "area": "Automation",
+   "feature": "Advertiser CRM (hosted): website enquiries become leads; acknowledgement with the media kit; owner assignment; follow-up reminders; pipeline report",
+   "source": "Scope §33",
+   "value": "M · R",
+   "depends": "REV-03, AUT-10",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "AUT-23",
+   "phase": "P2",
+   "area": "Automation",
+   "feature": "Complaint and support routing: acknowledgement with a reference number; routing by type (correction → editorial, copyright → legal, advertising → CRM); response-deadline reminders and escalation",
+   "source": "Scope §31, 52",
+   "value": "M · T, X",
+   "depends": "LEG-04, AUT-10",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "AUT-24",
+   "phase": "P2",
+   "area": "Automation",
+   "feature": "Staff lifecycle automation: CMS roles granted from SSO groups; a change in HR status starts a same-day deprovisioning checklist (sessions, API keys, social admin roles, press cards); training and policy-acknowledgement reminders",
+   "source": "Scope §45, 49, 50",
+   "value": "H · X",
+   "depends": "SEC-01, LEG-12, LEG-13",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "AUT-25",
+   "phase": "P2",
+   "area": "Automation",
+   "feature": "Contributor payment report: a monthly list of published items per correspondent and freelancer, taken from bylines, for finance to approve and pay. Payment itself stays manual.",
+   "source": "Scope §47",
+   "value": "M · E",
+   "depends": "CMS-04",
+   "effort": "XS",
+   "trigger": ""
+  },
+  {
+   "id": "AUT-26",
+   "phase": "P2",
+   "area": "Automation",
+   "feature": "Weather and cyclone warning alerts: BMD warnings detected by monitoring become a prepared alert and a live-blog template; an editor approves before any push",
+   "source": "Scope §27, 66",
+   "value": "H · A, T",
+   "depends": "AUT-13, ENG-01, CMS-12",
+   "effort": "S",
+   "trigger": ""
+  },
+  {
+   "id": "AUT-30",
+   "phase": "P3",
+   "area": "Automation",
+   "feature": "AI drafts from source material: grounded only in official, licensed or True News material; every claim linked to a source; quotes checked against transcripts; labelled; never published without editorial approval",
+   "source": "Scope §6",
+   "value": "M · E",
+   "depends": "AUT-20, AI-01",
+   "effort": "L",
+   "trigger": "The pilot shows high acceptance and no fabricated-claim incidents for 8 weeks"
+  },
+  {
+   "id": "AUT-31",
+   "phase": "P3",
+   "area": "Automation",
+   "feature": "AI translation drafts using the Bangla–English glossary; translated metadata, captions and notifications; translation-editor approval",
+   "source": "Scope §9",
+   "value": "H · E, A",
+   "depends": "EWF-13, AUT-20",
+   "effort": "M",
+   "trigger": "Pilot quality targets are met (delivered as part of AI-02)"
+  },
+  {
+   "id": "AUT-32",
+   "phase": "P3",
+   "area": "Automation",
+   "feature": "Fact-check assistance: claim extraction, cross-source comparison, checklists and evidence reports, image provenance and manipulation flags, AI-media detection as supporting evidence only",
+   "source": "Scope §7",
+   "value": "M · T",
+   "depends": "FCK-03, AUT-20",
+   "effort": "L",
+   "trigger": "The fact-check desk has a steady weekly output"
+  },
+  {
+   "id": "AUT-33",
+   "phase": "P3",
+   "area": "Automation",
+   "feature": "Enrichment and recommendations: extraction of people and organisations, urgency and sensitivity scores, homepage and publication-time suggestions",
+   "source": "Scope §8, 12, 18",
+   "value": "M · E",
+   "depends": "AUT-20, ANL-05",
+   "effort": "M",
+   "trigger": "3+ months of performance data"
+  },
+  {
+   "id": "AUT-34",
+   "phase": "P3",
+   "area": "Automation",
+   "feature": "Video and audio production: vertical clips, resizing, branded intros and lower thirds from templates, article-to-script, narrated briefings in disclosed synthetic voices, loudness normalisation, audio-ad insertion",
+   "source": "Scope §16, 17",
+   "value": "M · A, R",
+   "depends": "MED-04, AUT-20",
+   "effort": "L",
+   "trigger": "Studio output and video revenue justify it"
+  },
+  {
+   "id": "AUT-35",
+   "phase": "P3",
+   "area": "Automation",
+   "feature": "Trend and opportunity detection through permitted APIs: search and social trends, coverage gaps, follow-up and explainer suggestions",
+   "source": "Scope §4",
+   "value": "M · A",
+   "depends": "AUT-13, ANL-05",
+   "effort": "M",
+   "trigger": "API access and budget are agreed"
+  },
+  {
+   "id": "AUT-36",
+   "phase": "P3",
+   "area": "Automation",
+   "feature": "Reader lifecycle: onboarding, personalisation, re-engagement, subscription lifecycle and retention",
+   "source": "Scope §28, 29, 37, 38",
+   "value": "M · A, R",
+   "depends": "USR-01, REV-07",
+   "effort": "L",
+   "trigger": "Reader accounts and memberships exist"
+  },
+  {
+   "id": "AUT-37",
+   "phase": "P3",
+   "area": "Automation",
+   "feature": "Comment moderation automation",
+   "source": "Scope §30",
+   "value": "L · X",
+   "depends": "ENG-06",
+   "effort": "M",
+   "trigger": "Comments exist"
+  },
+  {
+   "id": "AUT-38",
+   "phase": "P3",
+   "area": "Automation",
+   "feature": "Support chatbot on an approved knowledge base with human escalation; ticketing and satisfaction surveys",
+   "source": "Scope §31",
+   "value": "M · E",
+   "depends": "AUT-23, AUT-20",
+   "effort": "M",
+   "trigger": "Support volume justifies it"
+  },
+  {
+   "id": "AUT-39",
+   "phase": "P3",
+   "area": "Automation",
+   "feature": "Finance automation through accounting software: VAT invoices (Mushak-6.3), payment-gateway reconciliation (bKash, Nagad, cards), expense claims, management accounts. Transfers, refunds and tax filings stay approval-based.",
+   "source": "Scope §39, 40, 41, 42",
+   "value": "M · R, X",
+   "depends": "REV-07, AUT-10",
+   "effort": "L",
+   "trigger": "Membership payments or direct ad volume make manual work costly"
+  },
+  {
+   "id": "AUT-40",
+   "phase": "P3",
+   "area": "Automation",
+   "feature": "Procurement and vendor workflows",
+   "source": "Scope §43",
+   "value": "L · E",
+   "depends": "AUT-39",
+   "effort": "M",
+   "trigger": "Purchase volume justifies it"
+  },
+  {
+   "id": "AUT-41",
+   "phase": "P3",
+   "area": "Automation",
+   "feature": "HR and payroll through an HR service: job posting and applicant tracking, rosters, leave, payroll preparation. Hiring, discipline and pay decisions stay with people.",
+   "source": "Scope §44, 46, 47",
+   "value": "M · E",
+   "depends": "AUT-24",
+   "effort": "L",
+   "trigger": "Staff and correspondent numbers outgrow spreadsheets"
+  },
+  {
+   "id": "AUT-42",
+   "phase": "P3",
+   "area": "Automation",
+   "feature": "Ad sales automation: proposals, quotations and contracts from templates, lead scoring, commission calculation",
+   "source": "Scope §33, 34, 35",
+   "value": "M · R",
+   "depends": "AUT-22",
+   "effort": "M",
+   "trigger": "A sales team of 2 or more"
+  },
+  {
+   "id": "AUT-43",
+   "phase": "P3",
+   "area": "Automation",
+   "feature": "Marketing automation: segmentation, landing pages from templates, A/B tests, automatic pausing (never automatic budget increases)",
+   "source": "Scope §25",
+   "value": "M · A",
+   "depends": "ANL-06",
+   "effort": "M",
+   "trigger": "A paid marketing budget exists"
+  },
+  {
+   "id": "AUT-44",
+   "phase": "P3",
+   "area": "Automation",
+   "feature": "Live data feeds with source, timestamp, validation and fallback: cricket, football, elections, markets, fuel, economic indicators",
+   "source": "Scope §66",
+   "value": "H (event) · A",
+   "depends": "DAT-01–03",
+   "effort": "M per feed",
+   "trigger": "The same triggers as the data products"
+  },
+  {
+   "id": "AUT-45",
+   "phase": "P3",
+   "area": "Automation",
+   "feature": "Forecasting and department-wide KPIs: traffic, revenue, cash flow, capacity, with predictions labelled as such",
+   "source": "Scope §59, 60",
+   "value": "M · E",
+   "depends": "AUT-21",
+   "effort": "M",
+   "trigger": "6–12 months of clean data"
+  },
+  {
+   "id": "AUT-46",
+   "phase": "P3",
+   "area": "Automation",
+   "feature": "Specialist AI roles (Scout, Research, Writer, Fact-check, Translator and others) as constrained workflow steps with narrow tools, never with publish, spend or delete permissions",
+   "source": "Scope §67",
+   "value": "M · E",
+   "depends": "AUT-30–32",
+   "effort": "L",
+   "trigger": "Individual AI steps are proven in production"
+  },
+  {
+   "id": "AUT-47",
+   "phase": "P3",
+   "area": "Automation",
+   "feature": "Meeting transcription with consent, and action tracking",
+   "source": "Scope §61",
+   "value": "L · E",
+   "depends": "AUT-20",
+   "effort": "S",
+   "trigger": "Requested by management"
+  },
+  {
+   "id": "AUT-48",
+   "phase": "P3",
+   "area": "Automation",
+   "feature": "Automations for the expansion modules: e-paper, jobs, events, classifieds",
+   "source": "Scope §62, 63, 64, 65",
+   "value": "Varies",
+   "depends": "BIZ-01",
+   "effort": "Varies",
+   "trigger": "Each module launches"
+  }
+ ]
+}
