@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+html { -webkit-text-size-adjust: 100%; }
+body { @apply bg-white text-ink antialiased; }
+:lang(bn) body, body:lang(bn) { line-height: 1.7; }
+:focus-visible { outline: 2px solid #B00000; outline-offset: 2px; }
+mark { background: #FCEBEB; color: inherit; padding: 0 2px; }
+
+.skip-link { position: absolute; left: -999px; top: 0; z-index: 50; background: #1E1818; color: #fff; padding: .5rem 1rem; }
+.skip-link:focus { left: .5rem; top: .5rem; }
+
+.ticker-track { animation: ticker 45s linear infinite; }
+.ticker-track.paused, .ticker-track:hover, .ticker-track:focus-within { animation-play-state: paused; }
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; } }
+
+.news-body p { margin: 0 0 1.15em; font-size: 1.125rem; line-height: 1.8; }
+.scroll-x { overflow-x: auto; scrollbar-width: none; }
+.scroll-x::-webkit-scrollbar { display: none; }
