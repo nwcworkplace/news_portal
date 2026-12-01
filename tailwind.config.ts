@@ -9,6 +9,9 @@ export default {
       colors: {
         brand: { DEFAULT: "#D40000", ink: "#B00000", deep: "#8E0000", soft: "#FCEBEB" },
         ink: { DEFAULT: "#1E1818", soft: "#3A3232" },
+        primary: { DEFAULT: "#2563EB", ink: "#1D4ED8", soft: "#DBEAFE" },
+        mint: { DEFAULT: "#16A34A", soft: "#DCFCE7" },
+        canvas: "#F5F7FB",
         muted: "#615757",
         wash: "#F7F2F2",
         line: "#E6DCDC",

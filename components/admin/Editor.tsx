@@ -40,7 +40,7 @@ const AI_SUGGESTIONS: Record<"bn" | "en", string[]> = {
 // Rough heuristic: Bijoy/SutonnyMJ ANSI text shows up as Latin gibberish with these patterns.
 const looksLikeBijoy = (s: string) => /[A-Za-z]{3,}/.test(s) && /(Avgvi|Kiv|n‡q|†_‡K|Ges|wQj|Rb¨)/.test(s);
 
-export function Editor({ initial, sections, districts }: { initial: EditorInitial; sections: { slug: string; name: string }[]; districts: { slug: string; name: string }[] }) {
+export function Editor({ initial, sections, districts, initialStatus, onPersist }: { initial: EditorInitial; sections: { slug: string; name: string }[]; districts: { slug: string; name: string }[]; initialStatus?: string; onPersist?: (status: string, values: Record<string, unknown>) => void }) {
   const [s, setS] = useState(initial);
   const [blocks, setBlocks] = useState<Block[]>(initial.body.length ? initial.body.map((text) => ({ kind: "paragraph", text })) : [{ kind: "paragraph", text: "" }]);
   const [image, setImage] = useState({ chosen: Boolean(initial.id), credit: initial.id ? "ছবি: ট্রু নিউজ" : "", alt: initial.id ? initial.title : "" });
@@ -48,7 +48,7 @@ export function Editor({ initial, sections, districts }: { initial: EditorInitia
   const [flags, setFlags] = useState<Record<string, boolean>>({});
   const [opts, setOpts] = useState({ breaking: Boolean(initial.breaking), exclusive: false, ai: false, ads: true, publishAt: "", embargo: "", expire: "" });
   const [role, setRole] = useState<Role>("Reporter");
-  const [status, setStatus] = useState<Status>(initial.id ? "Published" : "Draft");
+  const [status, setStatus] = useState<Status>((initialStatus as Status) || (initial.id ? "Published" : "Draft"));
   const [history, setHistory] = useState<string[]>(initial.id ? ["Published by Shift-in-charge"] : ["Draft created"]);
   const [notice, setNotice] = useState<string | null>(null);
   const [ai, setAi] = useState<string[] | null>(null);
@@ -73,6 +73,12 @@ export function Editor({ initial, sections, districts }: { initial: EditorInitia
 
   const move = (to: Status, who = role) => {
     setStatus(to);
+    onPersist?.(to, {
+      title: s.title, edition: s.edition, section: s.section, type: s.type, author: s.byline, district: s.district, summary: s.summary,
+      priority: opts.breaking ? "Breaking" : "Normal", flags: SENSITIVE.filter((f) => flags[f.key]).map((f) => f.label.split(" (")[0]),
+      publishAt: opts.publishAt || opts.embargo || (to === "Published" ? new Date().toISOString() : ""), aiAssisted: opts.ai, seoTitle: s.title,
+      body: blocks.map((b) => b.text).filter(Boolean),
+    });
     setHistory((h) => [`${to} by ${who} · ${new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit" })} BST`, ...h]);
   };
 
@@ -92,13 +98,13 @@ export function Editor({ initial, sections, districts }: { initial: EditorInitia
   }
   if (status === "Published") actions.push({ label: "Add correction notice", to: "Published", allowed: ["Shift-in-charge", "Editor-in-Chief"].includes(role) });
 
-  const field = "mt-1 w-full rounded border border-line px-3 py-2 text-sm focus:border-ink focus:outline-none";
+  const field = "mt-1 w-full rounded border border-slate-200 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none";
   const head = s.edition === "bn" ? "font-bn" : "font-display";
 
   return (
     <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
       <div className="grid min-w-0 content-start gap-4">
-        <section className="grid gap-3 rounded-lg border border-line bg-white p-4 sm:grid-cols-4">
+        <section className="grid gap-3 rounded-2xl border border-slate-200/80 bg-white p-5 sm:grid-cols-4">
           <label className="text-sm">Edition
             <select id="ed-edition" className={field} value={s.edition} onChange={(e) => set("edition", e.target.value as "bn" | "en")}>
               <option value="bn">বাংলা (root)</option><option value="en">English (/en)</option>
@@ -123,7 +129,7 @@ export function Editor({ initial, sections, districts }: { initial: EditorInitia
           </label>
         </section>
 
-        <section className="grid gap-3 rounded-lg border border-line bg-white p-4">
+        <section className="grid gap-3 rounded-2xl border border-slate-200/80 bg-white p-5">
           <label className="text-sm">Shoulder / kicker<input id="ed-shoulder" className={field} value={s.shoulder} onChange={(e) => set("shoulder", e.target.value)} /></label>
           <label className="text-sm">Headline
             <input id="ed-title" className={cx(field, "text-xl font-semibold", head)} value={s.title} onChange={(e) => set("title", e.target.value.normalize("NFC"))} />
@@ -141,27 +147,27 @@ export function Editor({ initial, sections, districts }: { initial: EditorInitia
           </div>
         </section>
 
-        <section className="rounded-lg border border-line bg-white p-4">
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-5">
           <div className="mb-2 flex items-center justify-between">
-            <h2 className="font-display font-semibold">Body</h2>
-            <span className="text-xs text-muted">Text is normalised to Unicode NFC on input; Bijoy (SutonnyMJ) paste is detected</span>
+            <h2 className="font-semibold">Body</h2>
+            <span className="text-xs text-slate-500">Text is normalised to Unicode NFC on input; Bijoy (SutonnyMJ) paste is detected</span>
           </div>
           {notice && <p role="status" className="mb-3 rounded bg-amber-50 p-2 text-sm text-amber-900">{notice}</p>}
           <ol className="grid gap-3">
             {blocks.map((b, i) => (
-              <li key={i} className="grid gap-1 rounded border border-line p-2">
-                <div className="flex items-center justify-between text-xs text-muted">
+              <li key={i} className="grid gap-1 rounded border border-slate-200 p-2">
+                <div className="flex items-center justify-between text-xs text-slate-500">
                   <span className="font-mono uppercase">{b.kind}</span>
                   <span className="flex gap-1">
-                    <button type="button" className="rounded px-1.5 hover:bg-wash" disabled={i === 0} onClick={() => setBlocks((bs) => { const n = [...bs]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; return n; })} aria-label="Move up">↑</button>
-                    <button type="button" className="rounded px-1.5 hover:bg-wash" disabled={i === blocks.length - 1} onClick={() => setBlocks((bs) => { const n = [...bs]; [n[i + 1], n[i]] = [n[i], n[i + 1]]; return n; })} aria-label="Move down">↓</button>
-                    <button type="button" className="rounded px-1.5 hover:bg-wash" onClick={() => setBlocks((bs) => bs.filter((_, j) => j !== i))} aria-label="Remove block">✕</button>
+                    <button type="button" className="rounded px-1.5 hover:bg-slate-50" disabled={i === 0} onClick={() => setBlocks((bs) => { const n = [...bs]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; return n; })} aria-label="Move up">↑</button>
+                    <button type="button" className="rounded px-1.5 hover:bg-slate-50" disabled={i === blocks.length - 1} onClick={() => setBlocks((bs) => { const n = [...bs]; [n[i + 1], n[i]] = [n[i], n[i + 1]]; return n; })} aria-label="Move down">↓</button>
+                    <button type="button" className="rounded px-1.5 hover:bg-slate-50" onClick={() => setBlocks((bs) => bs.filter((_, j) => j !== i))} aria-label="Remove block">✕</button>
                   </span>
                 </div>
                 <textarea
                   id={`ed-block-${i}`}
                   rows={b.kind === "paragraph" ? 3 : 1}
-                  className={cx("w-full resize-y rounded px-2 py-1 text-[0.95rem] focus:outline-none", b.kind === "quote" && "border-l-4 border-brand italic", head)}
+                  className={cx("w-full resize-y rounded px-2 py-1 text-[0.95rem] focus:outline-none", b.kind === "quote" && "border-l-4 border-primary italic", head)}
                   placeholder={b.kind === "embed" ? "YouTube / Facebook / X URL" : b.kind === "image" ? "Choose from media library: caption · credit · alt" : "Write…"}
                   value={b.text}
                   onPaste={(e) => {
@@ -175,33 +181,33 @@ export function Editor({ initial, sections, districts }: { initial: EditorInitia
           </ol>
           <div className="mt-3 flex flex-wrap gap-2 text-sm">
             {(["paragraph", "quote", "image", "embed"] as const).map((k) => (
-              <button key={k} type="button" onClick={() => setBlocks((bs) => [...bs, { kind: k, text: "" }])} className="rounded border border-line px-2.5 py-1 hover:border-ink">+ {k}</button>
+              <button key={k} type="button" onClick={() => setBlocks((bs) => [...bs, { kind: k, text: "" }])} className="rounded border border-slate-200 px-2.5 py-1 hover:border-slate-400">+ {k}</button>
             ))}
           </div>
         </section>
 
-        <section className="grid gap-3 rounded-lg border border-line bg-white p-4 sm:grid-cols-2">
+        <section className="grid gap-3 rounded-2xl border border-slate-200/80 bg-white p-5 sm:grid-cols-2">
           <div>
-            <h2 className="font-display font-semibold">Featured image</h2>
-            <button type="button" onClick={() => setImage((im) => ({ ...im, chosen: true }))} className="mt-2 grid aspect-video w-full place-items-center rounded border border-dashed border-line bg-wash text-sm text-muted">
+            <h2 className="font-semibold">Featured image</h2>
+            <button type="button" onClick={() => setImage((im) => ({ ...im, chosen: true }))} className="mt-2 grid aspect-video w-full place-items-center rounded border border-dashed border-slate-200 bg-slate-50 text-sm text-slate-500">
               {image.chosen ? "Image selected · EXIF/GPS stripped · AVIF/WebP generated" : "Choose from media library"}
             </button>
             <label className="mt-2 block text-sm">Credit<input id="ed-credit" className={field} value={image.credit} onChange={(e) => setImage({ ...image, credit: e.target.value })} /></label>
             <label className="mt-2 block text-sm">Alt text<input id="ed-alt" className={field} value={image.alt} onChange={(e) => setImage({ ...image, alt: e.target.value })} /></label>
           </div>
           <div className="grid content-start gap-2">
-            <h2 className="font-display font-semibold">Source note (internal)</h2>
+            <h2 className="font-semibold">Source note (internal)</h2>
             <textarea id="ed-source" rows={3} className={field} value={source} onChange={(e) => setSource(e.target.value)} placeholder="Who told us, how it was verified" />
-            <h2 className="mt-2 font-display font-semibold">Labels & options</h2>
+            <h2 className="mt-2 font-semibold">Labels & options</h2>
             {([["breaking", "Breaking"], ["exclusive", "Exclusive"], ["ai", "AI-assisted (shows disclosure)"], ["ads", "Show ads on this story"]] as const).map(([k, l]) => (
               <label key={k} className="flex items-center gap-2 text-sm"><input id={`ed-opt-${k}`} type="checkbox" checked={opts[k]} onChange={(e) => setOpts({ ...opts, [k]: e.target.checked })} />{l}</label>
             ))}
           </div>
         </section>
 
-        <section className="rounded-lg border border-line bg-white p-4">
-          <h2 className="font-display font-semibold">Sensitivity flags</h2>
-          <p className="text-xs text-muted">Any flag except "unverified viral claim" routes the story to legal review; viral claims go to the fact checker first.</p>
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-5">
+          <h2 className="font-semibold">Sensitivity flags</h2>
+          <p className="text-xs text-slate-500">Any flag except "unverified viral claim" routes the story to legal review; viral claims go to the fact checker first.</p>
           <div className="mt-2 grid gap-1 sm:grid-cols-2">
             {SENSITIVE.map((f) => (
               <label key={f.key} className="flex items-start gap-2 text-sm"><input id={`ed-flag-${f.key}`} type="checkbox" className="mt-1" checked={Boolean(flags[f.key])} onChange={(e) => setFlags({ ...flags, [f.key]: e.target.checked })} />{f.label}</label>
@@ -209,35 +215,35 @@ export function Editor({ initial, sections, districts }: { initial: EditorInitia
           </div>
         </section>
 
-        <section className="grid gap-3 rounded-lg border border-line bg-white p-4 sm:grid-cols-3">
+        <section className="grid gap-3 rounded-2xl border border-slate-200/80 bg-white p-5 sm:grid-cols-3">
           {([["publishAt", "Publish at"], ["embargo", "Embargo until"], ["expire", "Expire at"]] as const).map(([k, l]) => (
             <label key={k} className="text-sm">{l} (BST)<input id={`ed-${k}`} type="datetime-local" className={field} value={opts[k]} onChange={(e) => setOpts({ ...opts, [k]: e.target.value })} /></label>
           ))}
         </section>
 
-        <section className="grid gap-4 rounded-lg border border-line bg-white p-4 md:grid-cols-2">
+        <section className="grid gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 md:grid-cols-2">
           <div>
-            <h2 className="mb-2 font-display font-semibold">Search result preview</h2>
-            <div className="rounded border border-line p-3">
+            <h2 className="mb-2 font-semibold">Search result preview</h2>
+            <div className="rounded border border-slate-200 p-3">
               <div className="text-xs text-emerald-800">truenews.press{s.edition === "en" ? "/en" : ""}/{s.section || "section"}/{initial.id ?? "100200"}/…</div>
               <div className={cx("text-lg text-[#1a0dab]", head)}>{s.title || "Headline"}</div>
-              <div className="line-clamp-2 text-sm text-muted">{s.summary || "Summary"}</div>
+              <div className="line-clamp-2 text-sm text-slate-500">{s.summary || "Summary"}</div>
             </div>
           </div>
           <div>
-            <h2 className="mb-2 font-display font-semibold">Facebook / WhatsApp card</h2>
-            <div className="overflow-hidden rounded border border-line">
-              <div className="aspect-[1.91/1] bg-gradient-to-br from-ink to-brand" />
-              <div className="bg-wash p-2"><div className="text-xs uppercase text-muted">truenews.press</div><div className={cx("font-semibold", head)}>{s.title || "Headline"}</div></div>
+            <h2 className="mb-2 font-semibold">Facebook / WhatsApp card</h2>
+            <div className="overflow-hidden rounded border border-slate-200">
+              <div className="aspect-[1.91/1] bg-gradient-to-br from-slate-900 to-[#D40000]" />
+              <div className="bg-slate-50 p-2"><div className="text-xs uppercase text-slate-500">truenews.press</div><div className={cx("font-semibold", head)}>{s.title || "Headline"}</div></div>
             </div>
           </div>
         </section>
       </div>
 
       <aside className="grid content-start gap-4">
-        <section className="rounded-lg border border-line bg-white p-4">
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-display font-semibold">Workflow</h2>
+            <h2 className="font-semibold">Workflow</h2>
             <Pill tone={status === "Published" ? "good" : status === "Legal review" || status === "Revision required" ? "bad" : "warn"}>{status}</Pill>
           </div>
           <label className="mt-3 block text-sm">Acting as (demo)
@@ -248,44 +254,44 @@ export function Editor({ initial, sections, districts }: { initial: EditorInitia
           <div className="mt-3 grid gap-2">
             {actions.map((a) => (
               <button key={a.label} type="button" disabled={!a.allowed} onClick={() => move(a.to)} title={a.allowed ? undefined : a.why}
-                className={cx("rounded px-3 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-40", a.primary ? "bg-brand text-white hover:bg-brand-ink" : "border border-line hover:border-ink")}>
+                className={cx("rounded-xl px-3 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-40", a.primary ? "bg-primary text-white hover:bg-primary-ink" : "border border-slate-200 hover:border-slate-400")}>
                 {a.label}{!a.allowed && a.why ? ` (${a.why})` : ""}
               </button>
             ))}
             {opts.breaking && status !== "Published" && (
-              <button type="button" disabled={role !== "Shift-in-charge" && role !== "Editor-in-Chief"} onClick={() => move("Published")} className="rounded border-2 border-brand px-3 py-2 text-sm font-bold text-brand-ink disabled:opacity-40">
+              <button type="button" disabled={role !== "Shift-in-charge" && role !== "Editor-in-Chief"} onClick={() => move("Published")} className="rounded border-2 border-primary px-3 py-2 text-sm font-bold text-primary-ink disabled:opacity-40">
                 Breaking fast path: publish alert now (full edit within 30 min)
               </button>
             )}
           </div>
-          <ol className="mt-4 grid gap-1 border-t border-line pt-3 text-xs text-muted">
+          <ol className="mt-4 grid gap-1 border-t border-slate-200 pt-3 text-xs text-slate-500">
             {history.map((h, i) => <li key={i}>• {h}</li>)}
           </ol>
         </section>
 
-        <section className="rounded-lg border border-line bg-white p-4">
-          <h2 className="font-display font-semibold">Publish checklist</h2>
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-5">
+          <h2 className="font-semibold">Publish checklist</h2>
           <ul className="mt-2 grid gap-1.5 text-sm">
             {checks.map((c) => (
-              <li key={c.label} className="flex gap-2"><span aria-hidden="true" className={c.ok ? "text-emerald-700" : "text-brand"}>{c.ok ? "✓" : "✗"}</span><span className={c.ok ? "" : "font-medium"}>{c.label}</span></li>
+              <li key={c.label} className="flex gap-2"><span aria-hidden="true" className={c.ok ? "text-emerald-700" : "text-red-600"}>{c.ok ? "✓" : "✗"}</span><span className={c.ok ? "" : "font-medium"}>{c.label}</span></li>
             ))}
           </ul>
           {(hasSensitive || needsFactCheck) && (
-            <p className="mt-3 rounded bg-brand-soft p-2 text-sm text-brand-ink">Route: {needsFactCheck ? "Fact checking" : ""}{needsFactCheck && hasSensitive ? " → " : ""}{hasSensitive ? "Legal review" : ""} before approval</p>
+            <p className="mt-3 rounded bg-primary-soft p-2 text-sm text-primary-ink">Route: {needsFactCheck ? "Fact checking" : ""}{needsFactCheck && hasSensitive ? " → " : ""}{hasSensitive ? "Legal review" : ""} before approval</p>
           )}
         </section>
 
-        <section className="rounded-lg border border-line bg-white p-4">
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-display font-semibold">AI assist</h2>
+            <h2 className="font-semibold">AI assist</h2>
             <PhaseBadge phase="P2" />
           </div>
-          <p className="mt-1 text-xs text-muted">Suggestions only (level L2), sent through the AI gateway and logged. Nothing is published automatically.</p>
-          <button type="button" onClick={() => setAi(AI_SUGGESTIONS[s.edition])} className="mt-2 rounded border border-line px-3 py-1.5 text-sm hover:border-ink">Suggest headlines</button>
+          <p className="mt-1 text-xs text-slate-500">Suggestions only (level L2), sent through the AI gateway and logged. Nothing is published automatically.</p>
+          <button type="button" onClick={() => setAi(AI_SUGGESTIONS[s.edition])} className="mt-2 rounded border border-slate-200 px-3 py-1.5 text-sm hover:border-slate-400">Suggest headlines</button>
           {ai && (
             <ul className="mt-2 grid gap-1">
               {ai.map((h) => (
-                <li key={h}><button type="button" onClick={() => { set("title", h); setOpts((o) => ({ ...o, ai: true })); }} className={cx("w-full rounded bg-wash px-2 py-1.5 text-left text-sm hover:bg-line", head)}>{h}</button></li>
+                <li key={h}><button type="button" onClick={() => { set("title", h); setOpts((o) => ({ ...o, ai: true })); }} className={cx("w-full rounded bg-slate-50 px-2 py-1.5 text-left text-sm hover:bg-slate-200", head)}>{h}</button></li>
               ))}
             </ul>
           )}

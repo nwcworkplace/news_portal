@@ -20,3 +20,12 @@ mark { background: #FCEBEB; color: inherit; padding: 0 2px; }
 .news-body p { margin: 0 0 1.15em; font-size: 1.125rem; line-height: 1.8; }
 .scroll-x { overflow-x: auto; scrollbar-width: none; }
 .scroll-x::-webkit-scrollbar { display: none; }
+
+/* Reader preferences: text size step and a simple dark mode (photos keep their colours). */
+.news-body p { font-size: calc(1.125rem + var(--tn-font-step, 0) * 0.125rem); }
+html.dark { filter: invert(0.9) hue-rotate(180deg); background: #111; }
+html.dark .photo, html.dark img, html.dark video, html.dark iframe, html.dark [data-keep-colour] { filter: invert(1) hue-rotate(180deg); }
+@media print {
+  header, footer, nav, aside, .print\:hidden { display: none !important; }
+  .news-body p { font-size: 12pt; }
+}

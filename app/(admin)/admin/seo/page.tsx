@@ -23,7 +23,7 @@ export default function SeoPage() {
           ["Article dates changed artificially", <Pill key="7" tone="good">None</Pill>, "dateModified only on real updates"],
         ]} />
       </Card>
-      <p className="mt-4 text-sm">Live endpoints in this template: <a className="text-brand-ink underline" href="/sitemap.xml">/sitemap.xml</a> · <a className="text-brand-ink underline" href="/news-sitemap.xml">/news-sitemap.xml</a> · <a className="text-brand-ink underline" href="/feed.xml">/feed.xml</a> · <a className="text-brand-ink underline" href="/robots.txt">/robots.txt</a></p>
+      <p className="mt-4 text-sm">Live endpoints in this template: <a className="text-primary-ink underline" href="/sitemap.xml">/sitemap.xml</a> · <a className="text-primary-ink underline" href="/news-sitemap.xml">/news-sitemap.xml</a> · <a className="text-primary-ink underline" href="/feed.xml">/feed.xml</a> · <a className="text-primary-ink underline" href="/robots.txt">/robots.txt</a></p>
     </div>
   );
 }

@@ -18,7 +18,7 @@ export default function AnalyticsPage() {
         <Card title="Traffic sources">
           <ul className="grid gap-3 text-sm">
             {sources.map(([n, v]) => (
-              <li key={n}><div className="flex justify-between"><span>{n}</span><span className="font-mono">{v}%</span></div><Bar value={v} tone={n === "Facebook" ? "bg-ink" : "bg-brand"} /></li>
+              <li key={n}><div className="flex justify-between"><span>{n}</span><span className="font-mono">{v}%</span></div><Bar value={v} tone={n === "Facebook" ? "bg-slate-900" : "bg-primary"} /></li>
             ))}
           </ul>
         </Card>

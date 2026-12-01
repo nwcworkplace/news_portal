@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { AdSlot, SectionHead, StoryCard, cx, headFont } from "@/components/site/ui";
+import { SectionHead, StoryCard, cx, headFont } from "@/components/site/ui";
+import { AdBand, SideAd } from "@/components/site/portal";
 import { Ticker } from "@/components/site/client";
+import { MarketBox, NewsletterBox, PollBox } from "@/components/site/live";
 import { articlePath, byLang, categories, divisions, episodes, liveBlogs, shows } from "@/lib/data";
 import { href, num, t, type Lang } from "@/lib/i18n";
 
@@ -23,7 +25,10 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
     .slice(0, 6);
 
   return (
-    <div className="py-5">
+    <div className="pb-5">
+      {/* Ad positions follow the usual Bangladeshi portal layout: top leaderboard, billboard,
+          right-rail boxes, in-feed bands between sections and a sticky half-page. Managed in Admin → Ad inventory. */}
+      <AdBand lang={lang} size="728×90 / 320×100 · Top leaderboard" />
       <Ticker lang={lang} items={latest.slice(0, 5).map((a) => ({ title: a.title, href: href(lang, articlePath(a)) }))} />
 
       {live.status === "live" && (
@@ -43,20 +48,25 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         <div className="grid content-start gap-5">
           {top.slice(0, 2).map((a) => <StoryCard key={a.id} a={a} />)}
         </div>
-        <aside aria-labelledby="latest-h" className="rounded border border-line p-4">
-          <h2 id="latest-h" className={cx("mb-1 text-lg font-bold", headFont(lang))}>{d.latest}</h2>
-          {latest.map((a) => <StoryCard key={a.id} a={a} variant="compact" />)}
-          <Link href={href(lang, "/latest")} className="mt-2 inline-block text-sm font-medium text-brand-ink hover:underline">{d.viewAll} →</Link>
-        </aside>
+        <div className="grid content-start gap-5">
+          <SideAd lang={lang} size="300×250 · Right rail" />
+          <aside aria-labelledby="latest-h" className="rounded border border-line p-4">
+            <h2 id="latest-h" className={cx("mb-1 text-lg font-bold", headFont(lang))}>{d.latest}</h2>
+            {latest.map((a) => <StoryCard key={a.id} a={a} variant="compact" />)}
+            <Link href={href(lang, "/latest")} className="mt-2 inline-block text-sm font-medium text-brand-ink hover:underline">{d.viewAll} →</Link>
+          </aside>
+        </div>
       </section>
 
-      <AdSlot lang={lang} size="728×90 / 320×100" className="my-8 h-24" />
+      <AdBand lang={lang} size="970×250 / 300×250 · Billboard" h="h-[160px] sm:h-[250px]" className="my-4 [&>div]:max-w-[970px]" />
 
       <section className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {top.slice(2, 4).concat(exclusive.filter((x) => !top.includes(x)).slice(0, 2)).map((a) => <StoryCard key={a.id} a={a} />)}
       </section>
 
-      <section className="mt-10 rounded-lg bg-ink p-5 text-white">
+      <AdBand lang={lang} size="728×90 / 320×100 · Mid leaderboard" className="mt-6" />
+
+      <section className="mt-4 rounded-lg bg-ink p-5 text-white">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
           <h2 className={cx("text-2xl font-bold", headFont(lang))}>{d.tv}</h2>
           <Link href={href(lang, "/tv")} className="text-sm font-medium text-white/80 hover:text-white">{d.viewAll} →</Link>
@@ -79,26 +89,30 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_20rem]">
         <div className="grid gap-10">
-          {sectionBlocks.map(({ cat, items }) => (
-            <section key={cat.slug}>
-              <SectionHead lang={lang} title={cat.name[lang]} link={href(lang, `/category/${cat.slug}`)} />
-              <div className="grid gap-x-6 sm:grid-cols-2">
-                {items.slice(0, 4).map((a) => <StoryCard key={a.id} a={a} variant="row" />)}
-              </div>
-            </section>
-          ))}
+          {sectionBlocks.flatMap(({ cat, items }, i) => {
+            const block = (
+              <section key={cat.slug}>
+                <SectionHead lang={lang} title={cat.name[lang]} link={href(lang, `/category/${cat.slug}`)} />
+                <div className="grid gap-x-6 sm:grid-cols-2">
+                  {items.slice(0, 4).map((a) => <StoryCard key={a.id} a={a} variant="row" />)}
+                </div>
+              </section>
+            );
+            // In-feed ad after every second section block.
+            return i % 2 === 1 && i < sectionBlocks.length - 1 ? [block, <AdBand key={`feed-${i}`} lang={lang} size="728×90 / 320×100 · In-feed" className="!py-0" />] : [block];
+          })}
         </div>
         <aside className="grid content-start gap-8">
           <section className="rounded border-2 border-brand p-4">
             <h2 className={cx("text-lg font-bold text-brand-ink", headFont(lang))}>{d.factCheck}</h2>
-            {facts.map((a) => <StoryCard key={a.id} a={a} variant="compact" />)}
+            {facts.slice(0, 4).map((a) => <StoryCard key={a.id} a={a} variant="compact" />)}
             <Link href={href(lang, "/fact-check")} className="text-sm font-medium text-brand-ink hover:underline">{d.viewAll} →</Link>
           </section>
-          <AdSlot lang={lang} size="300×250" className="h-[250px]" />
+          <SideAd lang={lang} size="300×250 · Sidebar" />
           {opinion.length > 0 && (
             <section>
               <SectionHead lang={lang} title={d.opinion} link={href(lang, "/category/opinion")} />
-              {opinion.map((a) => <StoryCard key={a.id} a={a} variant="compact" />)}
+              {opinion.slice(0, 4).map((a) => <StoryCard key={a.id} a={a} variant="compact" />)}
             </section>
           )}
           <section>
@@ -114,8 +128,14 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               <StoryCard a={sponsored} variant="compact" />
             </section>
           )}
+          <NewsletterBox lang={lang} />
+          <PollBox lang={lang} />
+          <MarketBox lang={lang} />
+          <div className="lg:sticky lg:top-16"><SideAd lang={lang} size="300×600 · Half page (sticky)" h="h-[600px]" /></div>
         </aside>
       </div>
+
+      <AdBand lang={lang} size="728×90 / 320×100 · Bottom leaderboard" className="mt-8" />
     </div>
   );
 }
