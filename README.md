@@ -65,7 +65,7 @@ Every admin screen carries its plan phase (**P1** Must-have, **P2** Should-have,
 
 | Route | What it shows |
 |---|---|
-| `/`, `/en` | Portal homepage: trending row, sticky section bar with mega menu, search, e-paper, language, dark mode and login; breaking ticker; live banner; left list, lead story and right rail; topics; video strip; most-read tabs; sport and live scores; Bangladesh block with **My area** picker (division, district, upazila); opinion; Fact Check; section boxes; poll, newsletter, markets, weather and prayer times; ad slots |
+| `/`, `/en` | Homepage: red True News header with date line, menu with every section and service, search, language, dark mode and login; breaking ticker; live banner; lead, top stories and latest; True News TV; section blocks; Fact Check, opinion, divisions, newsletter, poll and markets. Ad positions: top leaderboard, right-rail box, billboard, mid and bottom leaderboards, in-feed bands between sections, sidebar box and a sticky half-page |
 | `/{section}/{id}/{slug}` | Article: kicker, byline, share buttons, Google News follow, listen (text-to-speech), text size, save, print, reading progress, “read also” inserts, in-article ads, metered paywall on premium stories, reactions, moderated comments, WhatsApp channel prompt, related and more-in-section, JSON-LD, hreflang |
 | `/category/{slug}`, `/latest`, `/author/{slug}` | Category page: sub-section links, follow button, lead grid, row of four, large ad, “more” list with in-list ad and **load more** |
 | `/country`, `/country/{district}`, `/map` | All 8 divisions and 64 districts, district pages with follow, and an interactive division map |

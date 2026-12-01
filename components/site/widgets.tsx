@@ -125,11 +125,11 @@ export function VoiceSearch({ lang, onText }: { lang: Lang; onText: (t: string) 
   );
 }
 
-export function LoginLink({ lang }: { lang: Lang }) {
+export function LoginLink({ lang, className }: { lang: Lang; className?: string }) {
   const { reader, ready } = useReader();
   const name = reader?.name || reader?.email;
   return (
-    <Link href={base(lang, "/account")} className="flex h-9 items-center gap-1.5 rounded bg-[#D40000] px-3 text-sm font-semibold text-white hover:bg-[#B00000]">
+    <Link href={base(lang, "/account")} className={className ?? "flex h-9 items-center gap-1.5 rounded bg-[#D40000] px-3 text-sm font-semibold text-white hover:bg-[#B00000]"}>
       <User size={16} />
       <span className="hidden max-w-[7rem] truncate sm:inline">{ready && name ? name : L(lang, "লগইন", "Log in")}</span><span className="sr-only sm:hidden">{L(lang, "লগইন", "Log in")}</span>
     </Link>
@@ -146,11 +146,11 @@ export function PrefsBoot() {
   return null;
 }
 
-export function ThemeToggle({ lang }: { lang: Lang }) {
+export function ThemeToggle({ lang, className }: { lang: Lang; className?: string }) {
   const { prefs, set } = usePrefs();
   const dark = prefs.theme === "dark";
   return (
-    <button type="button" onClick={() => set({ theme: dark ? "light" : "dark" })} aria-pressed={dark} aria-label={L(lang, "ডার্ক মোড", "Dark mode")} title={L(lang, "ডার্ক মোড", "Dark mode")} className="grid h-10 w-10 place-items-center rounded hover:bg-slate-100">
+    <button type="button" onClick={() => set({ theme: dark ? "light" : "dark" })} aria-pressed={dark} aria-label={L(lang, "ডার্ক মোড", "Dark mode")} title={L(lang, "ডার্ক মোড", "Dark mode")} className={className ?? "grid h-10 w-10 place-items-center rounded hover:bg-slate-100"}>
       {dark ? <Sun size={18} /> : <Moon size={18} />}
     </button>
   );
@@ -271,7 +271,7 @@ export function CookieBar({ lang }: { lang: Lang }) {
     setShow(false);
   };
   return (
-    <div role="dialog" aria-label={L(lang, "কুকি সম্মতি", "Cookie consent")} className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,.08)] backdrop-blur">
+    <div role="dialog" aria-label={L(lang, "কুকি সম্মতি", "Cookie consent")} className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 text-slate-900 px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,.08)] backdrop-blur">
       <div className="mx-auto flex max-w-site flex-wrap items-center gap-3 text-sm">
         <p className="min-w-0 flex-1">
           {L(lang, "আমরা সাইট চালাতে প্রয়োজনীয় কুকি এবং আপনার অনুমতি সাপেক্ষে বিশ্লেষণ ও বিজ্ঞাপনের কুকি ব্যবহার করি।", "We use essential cookies to run the site and, with your permission, analytics and advertising cookies.")}{" "}
