@@ -1,7 +1,7 @@
 // Social networks True News can post to automatically. Shared by the browser
 // (admin screens) and the server (publishers). No secrets here.
 
-export type PlatformId = "facebook" | "instagram" | "x" | "linkedin" | "threads" | "telegram" | "pinterest";
+export type PlatformId = "facebook" | "instagram" | "x" | "linkedin" | "threads" | "telegram" | "pinterest" | "youtube";
 
 export type Platform = {
   id: PlatformId;
@@ -24,18 +24,23 @@ export type Platform = {
   tokenHelp?: string;
   idLabel?: string;
   idHelp?: string;
+  /** Can post videos (reporter clips, story videos). */
+  video?: boolean;
+  /** Posts only videos (YouTube). */
+  videoOnly?: boolean;
 };
 
 const ALL = ["Square 1080×1080", "Portrait 1080×1350", "Landscape 1200×630", "Story 1080×1920"];
 
 export const PLATFORMS: Record<PlatformId, Platform> = {
-  facebook: { id: "facebook", label: "Facebook Page", color: "#1877F2", mark: "f", maxCaption: 5000, connect: "oauth", env: ["META_APP_ID", "META_APP_SECRET"], publicImage: false, clickableLinks: true, sizes: ALL },
-  instagram: { id: "instagram", label: "Instagram", color: "#D62976", mark: "IG", maxCaption: 2200, connect: "oauth", env: ["META_APP_ID", "META_APP_SECRET", "BLOB_READ_WRITE_TOKEN"], publicImage: true, clickableLinks: false, sizes: ["Square 1080×1080", "Portrait 1080×1350"] },
+  facebook: { id: "facebook", label: "Facebook Page", color: "#1877F2", mark: "f", maxCaption: 5000, connect: "oauth", env: ["META_APP_ID", "META_APP_SECRET"], publicImage: false, clickableLinks: true, sizes: ALL, video: true },
+  instagram: { id: "instagram", label: "Instagram", color: "#D62976", mark: "IG", maxCaption: 2200, connect: "oauth", env: ["META_APP_ID", "META_APP_SECRET", "BLOB_READ_WRITE_TOKEN"], publicImage: true, clickableLinks: false, sizes: ["Square 1080×1080", "Portrait 1080×1350"], video: true },
+  youtube: { id: "youtube", label: "YouTube channel", color: "#FF0000", mark: "▶", maxCaption: 5000, connect: "oauth", env: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "BLOB_READ_WRITE_TOKEN"], publicImage: true, clickableLinks: true, sizes: ALL, video: true, videoOnly: true },
   x: { id: "x", label: "X (Twitter)", color: "#0F1419", mark: "X", maxCaption: 280, connect: "oauth", env: ["X_CLIENT_ID", "X_CLIENT_SECRET"], publicImage: false, clickableLinks: true, sizes: ALL },
   linkedin: { id: "linkedin", label: "LinkedIn Page", color: "#0A66C2", mark: "in", maxCaption: 3000, connect: "oauth", env: ["LINKEDIN_CLIENT_ID", "LINKEDIN_CLIENT_SECRET"], publicImage: false, clickableLinks: true, sizes: ALL },
-  threads: { id: "threads", label: "Threads", color: "#101010", mark: "@", maxCaption: 500, connect: "oauth", env: ["THREADS_APP_ID", "THREADS_APP_SECRET", "BLOB_READ_WRITE_TOKEN"], publicImage: true, clickableLinks: true, sizes: ALL },
+  threads: { id: "threads", label: "Threads", color: "#101010", mark: "@", maxCaption: 500, connect: "oauth", env: ["THREADS_APP_ID", "THREADS_APP_SECRET", "BLOB_READ_WRITE_TOKEN"], publicImage: true, clickableLinks: true, sizes: ALL, video: true },
   telegram: {
-    id: "telegram", label: "Telegram channel", color: "#229ED9", mark: "tg", maxCaption: 1024, connect: "token", env: [], publicImage: false, clickableLinks: true, sizes: ALL,
+    id: "telegram", label: "Telegram channel", color: "#229ED9", mark: "tg", maxCaption: 1024, connect: "token", env: [], publicImage: false, clickableLinks: true, sizes: ALL, video: true,
     tokenHelp: "Create a bot with @BotFather, add it to your channel as an admin with “Post messages”, then paste the bot token here.",
     idLabel: "Channel", idHelp: "Public channel username like @truenewsbd, or the numeric chat ID of a private channel.",
   },

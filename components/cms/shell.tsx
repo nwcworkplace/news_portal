@@ -9,6 +9,7 @@ import { data, onChange, resetDemoData } from "@/lib/store/client";
 import { setSession, useSession } from "@/lib/store/session";
 import { aiStatus, type AiStatus } from "@/lib/ai/client";
 import { Icon } from "./icons";
+import { InboxRunner } from "./inbox";
 import { SocialAutopilotRunner } from "./social";
 import { Button, Field, Toaster, cx, inputCls, toast } from "./ui";
 
@@ -267,6 +268,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <main className="px-4 py-6 lg:px-10 lg:py-8 print:p-0" onClick={() => menu && setMenu(null)}>{children}</main>
       </div>
       <SocialAutopilotRunner />
+      <InboxRunner />
       <Toaster />
     </div>
   );

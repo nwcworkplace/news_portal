@@ -29,6 +29,7 @@ const special: Record<string, NavItem[]> = {
     { href: "/admin/archive", label: "News archive", icon: "History" },
   ],
   Desk: [
+    { href: "/admin/desk/inbox", label: "Reporter inbox", icon: "Inbox" },
     { href: "/admin/desk/notifications", label: "Push notifications", icon: "Bell" },
     { href: "/admin/desk/comment-cards", label: "Comment cards & quotes", icon: "MessageCircle" },
     { href: "/admin/desk/special-tags", label: "Special tags", icon: "Tags" },
@@ -66,7 +67,7 @@ const GROUP_ICON: Record<string, string> = {
 };
 
 // Modules that have a dedicated screen above instead of the generic list.
-const HIDDEN = ["pipelines", "social-posts", "articles", "special-tags", "popular-news", "pulled-news", "quotes", "push"];
+const HIDDEN = ["pipelines", "social-posts", "articles", "special-tags", "popular-news", "pulled-news", "quotes", "push", "reporter-tips"];
 
 export function buildNav(): NavGroup[] {
   return ["Overview", ...GROUP_ORDER].map((label) => ({
