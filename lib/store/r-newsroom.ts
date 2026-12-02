@@ -3,8 +3,11 @@ import { stories } from "@/lib/admin-data";
 import { L, LR, area, bool, color, date, dt, email, multi, num, rel, res, rows, sel, tags, text, url } from "./registry";
 
 const STATUSES = ["Assigned", "Draft", "Submitted", "Under review", "Fact checking", "Legal review", "Revision required", "Rejected", "Approved", "Embargoed", "Scheduled", "Published", "Updated", "Corrected", "Unpublished", "Retracted", "Archived"];
-const TYPES = ["news", "feature", "investigative", "explainer", "opinion", "editorial", "interview", "factcheck", "video", "obituary", "sponsored"];
+const TYPES = ["news", "photo", "feature", "investigative", "explainer", "opinion", "editorial", "interview", "factcheck", "video", "obituary", "sponsored"];
 const SECTIONS = ["national", "politics", "economy", "international", "country", "sports", "entertainment", "education", "health", "technology", "environment", "probash", "opinion", "fact-check", "law-crime"];
+export const PLACEMENTS = ["None", "Lead", "Top 1", "Top 2", "Top 3", "Top 4", "Top 5", "Top 6", "Top 7", "Top 8", "Top 9", "Top 10"];
+const ARTICLE_SECTIONS = SECTIONS.filter((s) => s !== "law-crime");
+const SEED_PLACE: Record<number, string> = { 100101: "Lead", 100103: "Top 1", 100107: "Top 2", 100102: "Top 3", 100105: "Top 4", 200101: "Lead", 200103: "Top 1", 200102: "Top 2" };
 const FLAGS = ["Minors", "Sexual-violence victim", "Court matter", "Communal/religious", "National security", "Unverified viral claim", "Election", "Death or disaster", "Health claim"];
 const DESKS = ["National", "Politics", "Economy", "Bangladesh", "International", "Sports", "Education", "Fact Check", "Studio", "English desk", "Investigations"];
 
@@ -12,6 +15,7 @@ const articleSeed = [
   ...siteArticles.map((a) => ({
     id: `art-${a.id}`, title: a.title, edition: a.lang, section: a.section, type: a.type, author: siteAuthors.find((x) => x.slug === a.author)?.name[a.lang] ?? a.author,
     district: a.district ?? "", status: a.correction ? "Corrected" : "Published", priority: a.breaking ? "Breaking" : "Normal", flags: [], publishAt: a.published,
+    placement: SEED_PLACE[a.id] ?? "None", shoulder: a.shoulder ?? "", latest: true, scroll: !!a.breaking, createdBy: "Desk Editor (sample)", updatedBy: "", pushCount: a.breaking ? 1 : 0,
     summary: a.summary, body: a.body.join("\n\n"), kicker: a.shoulder ?? "", tags: a.tags, seoTitle: a.title, aiAssisted: Boolean(a.aiAssisted), views: 1000 + (a.id % 97) * 311,
   })),
   ...stories.filter((s) => !siteArticles.some((a) => a.id === s.id)).map((s) => ({
@@ -54,8 +58,11 @@ export const newsroomResources = [
     description: "Every story in both editions with its workflow status. Open a story to edit it in the full editor.",
     title: "title", status: "status",
     fields: [text("title", "Headline", LR), sel("edition", "Edition", ["bn", "en"], L), sel("section", "Category", SECTIONS, L), sel("type", "Content type", TYPES), text("author", "Byline", L),
-      text("district", "District"), sel("status", "Status", STATUSES, L), sel("priority", "Priority", ["Normal", "Developing", "Breaking"], L), multi("flags", "Sensitivity flags", FLAGS),
-      dt("publishAt", "Publish at"), text("kicker", "Kicker"), area("summary", "Standfirst / summary"), area("body", "Body (one paragraph per line)"), tags("tags", "Tags"),
+      text("district", "District"), sel("status", "Status", STATUSES, L), sel("priority", "Priority", ["Normal", "Developing", "Breaking"], L), sel("placement", "Home placement", PLACEMENTS, L), sel("categoryPlacement", "Category page placement", PLACEMENTS), multi("categories", "Also in categories", ARTICLE_SECTIONS), text("division", "Division"), text("upazila", "Upazila"),
+      text("shoulder", "Shoulder"), text("hanger", "Hanger"), tags("reporters", "Reporters / authors"), text("sourceLine", "Source line"),
+      bool("featured", "Featured"), bool("editorsPick", "Editor's pick"), bool("pinned", "Pinned"), bool("scroll", "In the ticker"), bool("latest", "In latest news"), bool("liveStory", "Live update story"),
+      text("photocardCaption", "Photocard caption"), rel("sponsor", "Photocard sponsor", "card-sponsors"), rel("incident", "Incident", "incidents"), multi("flags", "Sensitivity flags", FLAGS),
+      dt("publishAt", "Publish at"), text("kicker", "Kicker"), area("summary", "Standfirst / summary"), area("body", "Body (one paragraph per line)"), area("bodyHtml", "Body (formatted)"), tags("metaKeywords", "Meta keywords"), text("createdBy", "Created by"), text("updatedBy", "Updated by"), num("pushCount", "Push alerts sent"), text("lockedBy", "Being edited by"), dt("lockedAt", "Editing since"), tags("tags", "Tags"),
       text("seoTitle", "SEO title"), text("metaDescription", "Meta description"), text("slug", "URL slug"), text("imageRef", "Featured image"), text("imageAlt", "Image alt text"), text("imageCredit", "Image credit"), text("audioRef", "Audio version"), text("videoRef", "Video"),
       area("sources", "Sources (one per line)"), bool("aiAssisted", "AI-assisted", L), text("origin", "Origin"), num("views", "Views", L)],
     actions: [
@@ -121,7 +128,8 @@ export const newsroomResources = [
   res({
     key: "live-updates", label: "Live blog entries", singular: "Live entry", group: "Newsroom", icon: "Radio", phase: "P2", ids: "CMS-12 · §7",
     description: "Timestamped updates for live coverage. Several journalists can post to the same live blog.", title: "text",
-    fields: [sel("blog", "Live blog", ["Cyclone preparations", "Budget session", "Election day"], L), dt("time", "Time", LR), area("text", "Update", { required: true, list: true }), text("author", "Author", L), bool("pinned", "Pinned", L)],
+    fields: [sel("blog", "Live blog", ["Cyclone preparations", "Budget session", "Election day"], L), rel("story", "Live story", "articles", L), text("title", "Update title", L), dt("time", "Time", LR), area("text", "Update", { required: true, list: true }), text("imageRef", "Image (995×560)"), text("caption", "Image caption"),
+      bool("replaceHeadline", "Use as the story headline"), bool("replaceThumbnail", "Use image as the story thumbnail"), text("author", "Author", L), bool("pinned", "Pinned", L), sel("status", "Status", ["Active", "Hidden"], L)],
     seed: rows(["blog", "time", "text", "author", "pinned"], [
       ["Cyclone preparations", "2026-12-01T10:40", "পটুয়াখালীর নিয়ন্ত্রণকক্ষ জানিয়েছে, সব আশ্রয়কেন্দ্রে পানি ও শুকনো খাবার পৌঁছেছে।", "District Correspondent, Patuakhali", false],
       ["Cyclone preparations", "2026-12-01T10:05", "অভ্যন্তরীণ নৌপথে ছোট নৌযান চলাচল বন্ধ রাখার নির্দেশ।", "Shift-in-charge", false],
@@ -154,7 +162,7 @@ export const newsroomResources = [
     key: "categories", label: "Categories", singular: "Category", group: "Content library", icon: "FolderTree", phase: "P1", ids: "CMS-03 · §2",
     description: "Unlimited categories and subcategories per edition, each with its own SEO settings, colour, order and visibility.", title: "name_en",
     fields: [text("name_bn", "Name (Bangla)", LR), text("name_en", "Name (English)", LR), text("slug", "URL slug", LR), text("parent", "Parent category"), color("color", "Colour", L), text("icon", "Icon"),
-      num("order", "Order", L), bool("visible", "Visible", L), bool("inEnglish", "In English edition", L), text("seoTitle", "SEO title"), area("seoDescription", "SEO description"), bool("adTargeting", "Ad targeting key-value")],
+      num("order", "Order", L), bool("visible", "Visible", L), bool("inMenu", "In main menu", L), bool("onHome", "Block on homepage", L), bool("inFooter", "In footer"), bool("inEnglish", "In English edition", L), text("seoTitle", "SEO title"), area("seoDescription", "SEO description"), bool("adTargeting", "Ad targeting key-value")],
     seed: cats.map(([slug, bn, en], i) => ({ id: `cat-${slug}`, name_bn: bn, name_en: en, slug, parent: "", color: palette[i % palette.length], icon: "", order: i + 1, visible: true, inEnglish: i < 14, seoTitle: `${en} news | True News`, seoDescription: "", adTargeting: true })),
   }),
   res({
@@ -175,7 +183,8 @@ export const newsroomResources = [
   res({
     key: "authors", label: "Authors & bylines", singular: "Author", group: "Content library", icon: "UserSquare", phase: "P1", ids: "CMS-04 · §40",
     description: "Public journalist profiles with photos, bios in both languages and verification.", title: "name",
-    fields: [text("name", "Name", LR), text("role", "Role", L), sel("desk", "Desk", DESKS, L), text("district", "District"), email("email", "Public contact"), area("bio", "Bio"), bool("verified", "Verified profile", L), bool("active", "Active", L)],
+    fields: [text("name", "Name", LR), sel("authorType", "Type", ["Staff reporter", "District correspondent", "Columnist", "External writer", "Contributor", "Agency"], L), text("role", "Role", L), sel("desk", "Desk", DESKS, L), text("district", "District"), email("email", "Public contact"), text("mobile", "Mobile"), text("address", "Address"), area("bio", "About"), text("photo", "Photo (150×150)"),
+      url("facebook", "Facebook"), url("twitter", "X / Twitter"), url("linkedin", "LinkedIn"), bool("verified", "Verified profile", L), bool("active", "Active", L)],
     seed: siteAuthors.map((a) => ({ id: `au-${a.slug}`, name: a.name.en, role: a.role.en, desk: a.slug === "rafi-karim" ? "Fact Check" : a.slug === "nadia-hasan" ? "Economy" : a.slug === "sumaiya-akter" ? "Education" : "National", district: "", email: "", bio: a.bio.en, verified: !a.generic, active: true })),
   }),
   res({
@@ -201,7 +210,7 @@ export const newsroomResources = [
   res({
     key: "videos", label: "True News TV", singular: "Video", group: "Content library", icon: "Film", phase: "P1", ids: "MED-01 · MED-02 · §10",
     description: "Studio output: News bulletins, Podcasts and Talk Shows, published to YouTube and embedded on site.", title: "title", status: "status",
-    fields: [text("title", "Title", LR), sel("show", "Show", ["News Bulletin", "True News Podcast", "Talk Show: Face to Face", "Shorts"], L), text("youtubeId", "YouTube ID"), text("duration", "Duration", L), multi("captions", "Captions", ["Bangla", "English"]),
+    fields: [text("title", "Title", LR), sel("show", "Show", ["News Bulletin", "True News Podcast", "Talk Show: Face to Face", "Shorts"], L), sel("videoType", "Type", ["Latest", "Live", "Featured", "Shorts", "Documentary"], L), text("youtubeId", "YouTube ID or link"), area("embed", "Embed code (iframe)"), text("thumbnail", "Thumbnail (1600×900)"), text("duration", "Duration", L), multi("captions", "Captions", ["Bangla", "English"]),
       sel("status", "Status", ["Draft", "Scheduled", "Live", "Published"], L), num("views", "Views", L), bool("sponsored", "Sponsored", L), area("chapters", "Chapters")],
     seed: rows(["title", "show", "youtubeId", "duration", "captions", "status", "views", "sponsored", "chapters"], [
       ["সকালের বুলেটিন: উপকূলের প্রস্তুতি", "News Bulletin", "", "18:00", ["Bangla"], "Published", 18420, false, "00:00 Headlines\n04:10 Coast\n12:00 Weather"],

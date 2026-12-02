@@ -12,7 +12,9 @@ export type CardTemplate = {
   fontScale: number; overlay: number; logo: string; showCategory: boolean; showDate: boolean; showWebsite: boolean; footer: string; badge: string;
 };
 
-export type CardData = { headline: string; category?: string; date?: string; photo?: string | null; lang: "bn" | "en"; breaking?: boolean };
+/** Sponsor strip (995×100) printed under the card. */
+export type CardSponsor = { image?: string | null; text?: string; title?: string };
+export type CardData = { headline: string; category?: string; date?: string; photo?: string | null; lang: "bn" | "en"; breaking?: boolean; sponsor?: CardSponsor | null };
 
 export const DEFAULT_TEMPLATE: CardTemplate = {
   size: "Square 1080×1080", layout: "Classic", primary: "#D40000", accent: "#FFD400", ink: "#111111", paper: "#FFFFFF",
@@ -215,7 +217,7 @@ function footer(ctx: CanvasRenderingContext2D, t: CardTemplate, d: CardData, x: 
 
 /* ---------- layouts ---------- */
 
-export async function renderCard(tplIn: Partial<CardTemplate>, d: CardData): Promise<HTMLCanvasElement> {
+async function renderBase(tplIn: Partial<CardTemplate>, d: CardData): Promise<HTMLCanvasElement> {
   const t = { ...DEFAULT_TEMPLATE, ...tplIn };
   const { w: W, h: H } = CARD_SIZES[t.size] ?? CARD_SIZES["Square 1080×1080"];
   await loadFonts();
@@ -376,6 +378,113 @@ export async function renderCard(tplIn: Partial<CardTemplate>, d: CardData): Pro
     }
   }
   return c;
+}
+
+/** Adds the sponsor strip under a finished card (the card grows by the strip's height). */
+async function withSponsor(card: HTMLCanvasElement, sp: CardSponsor | null | undefined, lang: "bn" | "en") {
+  if (!sp || (!sp.image && !sp.text)) return card;
+  const W = card.width;
+  const sh = Math.round((W * 100) / 995);
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = card.height + sh;
+  const ctx = c.getContext("2d")!;
+  ctx.drawImage(card, 0, 0);
+  const img = await loadImage(await resolveRef(sp.image));
+  if (img) {
+    cover(ctx, img, 0, card.height, W, sh, ["#f3f4f6", "#e5e7eb"]);
+  } else {
+    ctx.fillStyle = "#F8FAFC";
+    ctx.fillRect(0, card.height, W, sh);
+    ctx.fillStyle = "#E5E7EB";
+    ctx.fillRect(0, card.height, W, 2);
+    ctx.fillStyle = "#6B7280";
+    ctx.font = smallFont(lang, sh * 0.2, 600);
+    ctx.textBaseline = "middle";
+    ctx.fillText(lang === "bn" ? "সৌজন্যে" : "Sponsored by", W * 0.04, card.height + sh / 2);
+    ctx.fillStyle = "#111827";
+    ctx.font = smallFont(lang, sh * 0.28, 700);
+    const label = sp.text || sp.title || "";
+    ctx.fillText(label.length > 70 ? `${label.slice(0, 69)}…` : label, W * 0.2, card.height + sh / 2);
+  }
+  return c;
+}
+
+export async function renderCard(tplIn: Partial<CardTemplate>, d: CardData): Promise<HTMLCanvasElement> {
+  return withSponsor(await renderBase(tplIn, d), d.sponsor, d.lang);
+}
+
+/* ---------- person quote / comment card ---------- */
+
+export type QuoteCard = { person: string; designation?: string; quote: string; photo?: string | null; lang: "bn" | "en"; theme?: "Dark" | "Red" | "Light"; size?: string; date?: string; footer?: string; sponsor?: CardSponsor | null };
+
+export async function renderQuoteCard(q: QuoteCard): Promise<HTMLCanvasElement> {
+  const { w: W, h: H } = CARD_SIZES[q.size ?? ""] ?? CARD_SIZES["Square 1080×1080"];
+  await loadFonts();
+  const img = await loadImage(await resolveRef(q.photo));
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext("2d")!;
+  const theme = q.theme ?? "Dark";
+  const bg = theme === "Red" ? "#B00000" : theme === "Light" ? "#FFFFFF" : "#111827";
+  const ink = theme === "Light" ? "#111111" : "#FFFFFF";
+  const accent = theme === "Red" ? "#FFD400" : "#D40000";
+  const base = Math.min(W, H);
+  const pad = base * 0.07;
+  const wide = W / H > 1.4;
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+  // Photo: right half on wide cards, bottom-right block otherwise, fading into the background.
+  const pw = wide ? W * 0.42 : W * 0.5;
+  const ph = wide ? H : H * 0.55;
+  const px = W - pw;
+  const py = H - ph;
+  cover(ctx, img, px, py, pw, ph, theme === "Light" ? ["#e5e7eb", "#cbd5e1"] : ["#374151", "#1f2937"]);
+  const g = ctx.createLinearGradient(px, 0, px + pw * 0.45, 0);
+  g.addColorStop(0, bg);
+  g.addColorStop(1, bg + "00");
+  ctx.fillStyle = g;
+  ctx.fillRect(px - 1, py, pw * 0.45 + 1, ph);
+  if (!wide) {
+    const g2 = ctx.createLinearGradient(0, py, 0, py + ph * 0.25);
+    g2.addColorStop(0, bg);
+    g2.addColorStop(1, bg + "00");
+    ctx.fillStyle = g2;
+    ctx.fillRect(px, py - 1, pw, ph * 0.25 + 1);
+  }
+  logo(ctx, "Top left", W, H, base * 0.13, theme === "Red" ? "#111827" : "#D40000");
+  ctx.fillStyle = accent;
+  ctx.font = `800 ${base * 0.22}px Georgia, serif`;
+  ctx.textBaseline = "top";
+  const qy = pad + base * 0.14;
+  ctx.fillText("“", pad - base * 0.01, qy - base * 0.04);
+  const tw = wide ? W * 0.54 - pad : W - pad * 2;
+  const maxH = wide ? H - qy - base * 0.34 : H * 0.42;
+  const f = fitText(ctx, q.quote, q.lang, tw, maxH, base * 0.068, 1.32);
+  drawLines(ctx, f, pad, qy + base * 0.13, readable(ink, bg, 4.5));
+  let y = qy + base * 0.13 + f.lines.length * f.lh + base * 0.04;
+  ctx.fillStyle = accent;
+  ctx.fillRect(pad, y, base * 0.1, base * 0.008);
+  y += base * 0.03;
+  ctx.fillStyle = readable(ink, bg);
+  ctx.font = smallFont(q.lang, base * 0.04, 700);
+  ctx.fillText(q.person, pad, y);
+  if (q.designation) {
+    ctx.fillStyle = muted(bg);
+    ctx.font = smallFont(q.lang, base * 0.03, 500);
+    ctx.fillText(q.designation, pad, y + base * 0.055);
+  }
+  ctx.textBaseline = "middle";
+  ctx.font = smallFont(q.lang, base * 0.028, 700);
+  ctx.fillStyle = readable(accent, bg);
+  ctx.fillText(q.footer ?? "truenews.press", pad, H - pad * 0.7);
+  if (q.date) {
+    ctx.fillStyle = muted(bg);
+    ctx.font = smallFont(q.lang, base * 0.026, 500);
+    ctx.fillText(q.date, pad + base * 0.32, H - pad * 0.7);
+  }
+  return withSponsor(c, q.sponsor, q.lang);
 }
 
 /** Renders a card and returns a JPEG data URL (what gets posted). */

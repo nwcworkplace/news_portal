@@ -49,6 +49,14 @@ Then open:
 |---|---|---|
 | ![Social accounts](docs/screenshots/admin-social.jpg) | ![Photocards and captions](docs/screenshots/admin-share-preview.jpg) | ![Post queue](docs/screenshots/admin-social-queue.jpg) |
 
+| Post list | Sort news (lead and top stories) | Daily website report |
+|---|---|---|
+| ![Post list](docs/screenshots/admin-posts.jpg) | ![Sort news](docs/screenshots/admin-sort-news.jpg) | ![Daily report](docs/screenshots/admin-daily-report.jpg) |
+
+| Comment cards & quotes | | |
+|---|---|---|
+| ![Comment cards](docs/screenshots/admin-comment-cards.jpg) | | |
+
 | Photocard designer | AI settings & keys | Article on a phone |
 |---|---|---|
 | ![Photocard designer](docs/screenshots/admin-cards.jpg) | ![AI settings](docs/screenshots/admin-ai-settings.jpg) | ![Article on a phone](docs/screenshots/article-bn-mobile.jpg) |
@@ -108,7 +116,11 @@ Everything works without a database. Demo data lives in your browser, so the web
 | **Free photos** | 55 self-hosted photos (Unsplash License) matched to every story by topic in Bangla and English. Editors can search Unsplash and Pexels (with free API keys) or the built-in library; AI Writer and Autopilot pick a matching photo automatically, with the credit in the caption |
 | **AI settings & keys** | Connection status, Claude/ChatGPT model choice, house image style, voices, daily and monthly budgets with spend by task, publishing policy (what may auto-publish), test button and setup steps |
 | **Ads (automatic)** | Ad engine with priority (sponsorship → standard → backfill → house), even pacing, targeting, frequency caps and brand safety; rules that stop campaigns at budget or end date, pause weak creatives and auto-approve creatives that pass checks; slot simulator; AI ad copy; self-serve booking at `/advertise` |
-| **Newsroom** | Dashboard, analytics, approval queue board, homepage and breaking banners with expiry, emergency mode, live blogs, corrections, translations, fact checks, assignments, calendar |
+| **Daily desk** | **Post list** (filters, place badge, photo, created/updated by, photocard download, send push / send again), **draft, photo and video lists**, **Sort news** (drag the lead and Top 1–10 for the homepage or any category; stories being edited show who is editing), **news archive** search (ID, headline, reporter, author, category, incident, live, dates), **scrolls** (ticker), **live updates** (can replace the story's headline or picture), **trending topics**, **special tags** with hand-picked stories, **popular news** (pulled from story views or added by hand), **event hubs**, **incidents**, **polls** (yes / no / no opinion), **quotes and comment cards** (person's photo + quote card), **pull news** from RSS feeds into AI-written drafts, **push notifications** with send counts |
+| **Story editor (desk fields)** | Shoulder and hanger, rich-text body (headings, lists, quotes, links, images, YouTube, tables, HTML view, full screen), authors/reporters and source line, home and category placement, extra categories, division/district/upazila, featured, editor's pick, pin, ticker, latest, live story, incident, photocard caption and sponsor strip, headline limit switch, edit lock |
+| **SEO & settings** | Bulk **post meta tags** (description, keywords, news tags, AI fill), **topic pages** with their own meta title/description/keywords/share image at `/topic?slug=…`; **settings** tabs for general details and pages (about, contact, terms, privacy, ad tariff, comment policy, logos), meta & SEO (verification codes, GA4 ID, header/body code), social links (shown in the site footer) and features; **my profile**; **purge cache / clear cache** and quick links in the top bar |
+| **Reports** | Task report (stories per person and department), hit report (with Google Analytics CSV import), daily and monthly website performance reports and a month-versus-month comparison, each with **Download PDF** |
+| **Newsroom** | Dashboard (users, active breaking, today's news and hits, stories by category), analytics, approval queue board, homepage and breaking banners with expiry, emergency mode, live blogs, corrections, translations, fact checks, assignments, calendar |
 | **Everything else** | Modules for media, audience, marketplace, data, SEO, team and settings with search, filters, sorting, bulk actions, CSV export, forms with validation, workflow actions and history; roles and permissions; system health; developer API and SQL schema |
 
 ## Connect AI (Claude or ChatGPT)

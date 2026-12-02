@@ -10,7 +10,7 @@ import { setSession, useSession } from "@/lib/store/session";
 import { aiStatus, type AiStatus } from "@/lib/ai/client";
 import { Icon } from "./icons";
 import { SocialAutopilotRunner } from "./social";
-import { Button, Field, Toaster, cx, inputCls } from "./ui";
+import { Button, Field, Toaster, cx, inputCls, toast } from "./ui";
 
 const OPEN_KEY = "tn:cms-nav";
 
@@ -139,10 +139,59 @@ export function AiStatusPill({ s }: { s: AiStatus | null }) {
   const anyKey = s.providers.anthropic || s.providers.openai;
   const live = s.live && anyKey;
   return (
-    <Link href="/admin/ai/settings" title={s.reason} className={cx("hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold md:flex", live ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800")}>
+    <Link href="/admin/ai/settings" title={s.reason} className={cx("hidden items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold md:flex", live ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800")}>
       <span className={cx("h-2 w-2 rounded-full", live ? "bg-emerald-500" : "bg-amber-500")} />
       AI: {live ? `Live (${[s.providers.anthropic && "Claude", s.providers.openai && "OpenAI", s.providers.elevenlabs && "ElevenLabs"].filter(Boolean).join(", ")})` : "Demo mode"}
     </Link>
+  );
+}
+
+/** Purge the website cache (server) and clear this browser's cached pages and data. */
+function CacheTools() {
+  const [busy, setBusy] = useState("");
+  const purge = async () => {
+    setBusy("purge");
+    try {
+      const r = await fetch("/api/admin/cache", { method: "POST" });
+      const j = await r.json().catch(() => ({}));
+      toast(r.ok ? "Website cache purged: readers get fresh pages" : String(j.error ?? "Could not purge"), r.ok ? "good" : "bad");
+    } finally {
+      setBusy("");
+    }
+  };
+  const clear = async () => {
+    setBusy("clear");
+    try {
+      if ("caches" in window) for (const k of await caches.keys()) await caches.delete(k);
+      sessionStorage.clear();
+      toast("Browser cache cleared");
+    } finally {
+      setBusy("");
+    }
+  };
+  return (
+    <span className="hidden items-center gap-1.5 xl:flex">
+      <button type="button" onClick={purge} disabled={!!busy} className="whitespace-nowrap rounded-xl border border-dashed border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-primary hover:text-primary disabled:opacity-50">{busy === "purge" ? "Purging…" : "Purge cache"}</button>
+      <button type="button" onClick={clear} disabled={!!busy} className="whitespace-nowrap rounded-xl border border-dashed border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-primary hover:text-primary disabled:opacity-50">{busy === "clear" ? "Clearing…" : "Clear cache"}</button>
+    </span>
+  );
+}
+
+const LINKS: [string, string][] = [
+  ["Website (বাংলা)", "/"], ["English edition", "/en"], ["Latest news", "/latest"], ["Sitemap", "/sitemap.xml"], ["News sitemap", "/news-sitemap.xml"], ["RSS feed", "/feed.xml"], ["robots.txt", "/robots.txt"],
+  ["Google Search Console", "https://search.google.com/search-console"], ["Google Analytics", "https://analytics.google.com/"], ["Google News Publisher Center", "https://publishercenter.google.com/"], ["Meta Business Suite", "https://business.facebook.com/"],
+];
+
+function QuickLinks({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  return (
+    <div className="relative hidden md:block">
+      <button type="button" onClick={onToggle} aria-expanded={open} className="flex items-center gap-1 whitespace-nowrap rounded-xl border border-dashed border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-primary hover:text-primary">Links<Icon name="ChevronDown" size={13} /></button>
+      {open && (
+        <div className="absolute right-0 top-10 w-64 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+          {LINKS.map(([label, href]) => <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between rounded-lg px-2 py-1.5 text-sm text-slate-700 hover:bg-slate-50">{label}<Icon name="ExternalLink" size={13} className="text-slate-400" /></a>)}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -153,7 +202,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const notes = useNotes();
   const status = useAiStatus();
   const [mobile, setMobile] = useState(false);
-  const [menu, setMenu] = useState<"user" | "bell" | null>(null);
+  const [menu, setMenu] = useState<"user" | "bell" | "links" | null>(null);
   const router = useRouter();
   useEffect(() => setMenu(null), [pathname]);
   if (pathname === "/admin/login") return <>{children}<Toaster /></>;
@@ -166,20 +215,22 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-canvas text-slate-900 lg:grid lg:grid-cols-[17rem_1fr]">
-      <aside className="hidden border-r border-slate-200 bg-[#F1F5F9] lg:sticky lg:top-0 lg:block lg:h-screen"><Sidebar nav={nav} /></aside>
+      <aside className="hidden border-r border-slate-200 bg-[#F1F5F9] print:!hidden lg:sticky lg:top-0 lg:block lg:h-screen"><Sidebar nav={nav} /></aside>
       {mobile && (
         <div className="fixed inset-0 z-40 bg-slate-900/30 lg:hidden" onClick={() => setMobile(false)}>
           <aside className="h-full w-[85%] max-w-xs bg-[#F1F5F9] shadow-xl" onClick={(e) => e.stopPropagation()}><Sidebar nav={nav} onNavigate={() => setMobile(false)} /></aside>
         </div>
       )}
       <div className="min-w-0">
-        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur lg:px-8">
+        <header className="sticky top-0 z-30 flex print:hidden items-center gap-3 border-b border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur lg:px-8">
           <button type="button" className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden" onClick={() => setMobile(true)} aria-label="Open menu"><Icon name="Menu" size={20} /></button>
-          <nav aria-label="Breadcrumb" className="min-w-0 truncate text-sm text-slate-500">{crumb[0]} <span className="mx-1 text-slate-300">/</span> <span className="font-semibold text-slate-900">{crumb[1]}</span></nav>
+          <nav aria-label="Breadcrumb" className="min-w-0 flex-1 truncate text-sm text-slate-500">{crumb[0]} <span className="mx-1 text-slate-300">/</span> <span className="font-semibold text-slate-900">{crumb[1]}</span></nav>
           <span className="ml-auto" />
+          <CacheTools />
+          <QuickLinks open={menu === "links"} onToggle={() => setMenu(menu === "links" ? null : "links")} />
           <AiStatusPill s={status} />
-          <Link href="/admin/ai/writer" className="hidden items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-primary px-3 py-2 text-sm font-medium text-white shadow-sm hover:opacity-95 sm:flex"><Icon name="Wand2" size={15} />Write with AI</Link>
-          <Link href="/admin/stories/new" className="hidden items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 md:flex"><Icon name="Plus" size={15} />New story</Link>
+          <Link href="/admin/ai/writer" className="hidden items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-r from-violet-600 to-primary px-3 py-2 text-sm font-medium text-white shadow-sm hover:opacity-95 sm:flex"><Icon name="Wand2" size={15} />Write with AI</Link>
+          <Link href="/admin/stories/new" className="hidden items-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 2xl:flex"><Icon name="Plus" size={15} />New story</Link>
           <div className="relative">
             <button type="button" onClick={() => setMenu(menu === "bell" ? null : "bell")} className="relative rounded-xl p-2.5 text-slate-600 hover:bg-slate-100" aria-label={`${notes.length} notifications`} aria-expanded={menu === "bell"}>
               <Icon name="Bell" size={19} />
@@ -195,7 +246,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <div className="relative">
             <button type="button" onClick={() => setMenu(menu === "user" ? null : "user")} className="flex items-center gap-2 rounded-xl p-1 pr-2 hover:bg-slate-100" aria-expanded={menu === "user"} aria-label="Account menu">
               <span className="grid h-9 w-9 place-items-center rounded-full bg-mint-soft text-sm font-bold text-mint">{initials}</span>
-              <span className="hidden text-left leading-tight xl:block"><span className="block text-sm font-semibold">{session.name}</span><span className="block text-xs text-slate-500">{session.role}</span></span>
+              <span className="hidden whitespace-nowrap text-left leading-tight 2xl:block"><span className="block text-sm font-semibold">{session.name}</span><span className="block text-xs text-slate-500">{session.role}</span></span>
             </button>
             {menu === "user" && (
               <div className="absolute right-0 top-12 w-72 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
@@ -204,7 +255,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <label htmlFor="role-switch" className="mt-3 block text-xs font-medium text-slate-500">Act as role (to test permissions)</label>
                 <select id="role-switch" value={session.role} onChange={(e) => setSession({ ...session, role: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-200 px-2 py-2 text-sm">{ROLES.map((r) => <option key={r}>{r}</option>)}</select>
                 <div className="mt-3 grid gap-1 border-t border-slate-100 pt-2 text-sm">
-                  <Link href="/admin/settings" className="rounded-lg px-2 py-1.5 hover:bg-slate-50">Profile & settings</Link>
+                  <Link href="/admin/profile" className="rounded-lg px-2 py-1.5 hover:bg-slate-50">My profile</Link>
+                  <Link href="/admin/settings" className="rounded-lg px-2 py-1.5 hover:bg-slate-50">Settings</Link>
                   <button type="button" onClick={() => { if (confirm("Reset all demo data in this browser?")) resetDemoData(); }} className="rounded-lg px-2 py-1.5 text-left hover:bg-slate-50">Reset demo data</button>
                   {status?.authEnabled && <button type="button" onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); router.push("/admin/login"); }} className="rounded-lg px-2 py-1.5 text-left text-red-600 hover:bg-red-50">Sign out</button>}
                 </div>
@@ -212,7 +264,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             )}
           </div>
         </header>
-        <main className="px-4 py-6 lg:px-10 lg:py-8" onClick={() => menu && setMenu(null)}>{children}</main>
+        <main className="px-4 py-6 lg:px-10 lg:py-8 print:p-0" onClick={() => menu && setMenu(null)}>{children}</main>
       </div>
       <SocialAutopilotRunner />
       <Toaster />

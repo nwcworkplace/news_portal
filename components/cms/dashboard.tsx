@@ -57,6 +57,8 @@ export function Dashboard() {
         <Stat label="Newsletter subscribers" value={(subs.rows ?? []).filter((s) => s.status === "Subscribed").length.toLocaleString()} note="confirmed sign-ups" icon="Users" />
       </div>
 
+      <DeskOverview />
+
       <div className="grid gap-5 2xl:grid-cols-[1.5fr_1fr]">
         <Card title="Stories published per day" action={<span className="flex items-center gap-3 text-xs text-slate-500"><span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-primary" />Newsroom</span><span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-violet-500" />AI-assisted</span></span>}>
           <div className="flex h-48 items-end gap-3">
@@ -154,6 +156,63 @@ export function Analytics() {
           </Card>
         </div>
       </div>
+    </div>
+  );
+}
+
+
+const DONUT = ["#2563EB", "#D40000", "#16A34A", "#7C3AED", "#D97706", "#0891B2", "#DB2777", "#4B5563", "#65A30D", "#0EA5E9", "#F97316", "#64748B", "#A855F7", "#14B8A6"];
+
+/** Users, live breaking items, today's stories and hits, and stories by category for a period. */
+function DeskOverview() {
+  const arts = useCollection("articles");
+  const staff = useCollection("staff");
+  const breaking = useCollection("breaking");
+  const scrolls = useCollection("scrolls");
+  const [span, setSpan] = useState(0);
+  const [today, setToday] = useState("");
+  useEffect(() => setToday(new Date().toISOString().slice(0, 10)), []);
+  const a = arts.rows ?? [];
+  const pubDate = (x: (typeof a)[number]) => String(x.publishAt || x.updatedAt).slice(0, 10);
+  const from = today ? new Date(Date.parse(today) - span * 86400000).toISOString().slice(0, 10) : "";
+  const inSpan = a.filter((x) => PUB.test(String(x.status)) && pubDate(x) >= from && pubDate(x) <= today);
+  const todays = a.filter((x) => PUB.test(String(x.status)) && pubDate(x) === today);
+  const hits = todays.reduce((n, x) => n + Number(x.views ?? 0), 0);
+  const activeBreaking = (breaking.rows ?? []).filter((b) => b.state === "Live").length + (scrolls.rows ?? []).filter((x) => x.type === "Breaking" && x.status === "Active").length;
+  const byCat = Object.entries(inSpan.reduce<Record<string, number>>((m, x) => ({ ...m, [String(x.section)]: (m[String(x.section)] ?? 0) + 1 }), {})).sort((p, q) => q[1] - p[1]);
+  const total = byCat.reduce((n, [, v]) => n + v, 0);
+  let acc = 0;
+  const arcs = byCat.map(([k, v], i) => {
+    const start = acc / Math.max(1, total);
+    acc += v;
+    const end = acc / Math.max(1, total);
+    const big = end - start > 0.5 ? 1 : 0;
+    const p = (t: number, r: number) => [60 + r * Math.sin(2 * Math.PI * t), 60 - r * Math.cos(2 * Math.PI * t)].map((n) => n.toFixed(2)).join(" ");
+    const d = total === v ? "M60 6 A54 54 0 1 1 59.99 6 L59.99 30 A30 30 0 1 0 60 30 Z" : `M${p(start, 54)} A54 54 0 ${big} 1 ${p(end, 54)} L${p(end, 30)} A30 30 0 ${big} 0 ${p(start, 30)} Z`;
+    return { k, v, d, c: DONUT[i % DONUT.length] };
+  });
+  return (
+    <div className="mb-5 grid gap-5 xl:grid-cols-[18rem_1fr]">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+        <Stat label="Total users" value={(staff.rows ?? []).filter((x) => x.status !== "Revoked").length} note="staff and correspondents" icon="Users" />
+        <Stat label="Active breaking" value={activeBreaking} note={<Link href="/admin/homepage" className="underline">Manage</Link>} icon="Siren" tone={activeBreaking ? "bad" : "neutral"} />
+        <Stat label="Today's news" value={todays.length} note={<Link href="/admin/posts" className="underline">Post list</Link>} icon="FileText" tone="good" />
+        <Stat label="Today's hits" value={hits.toLocaleString("en-IN")} note="views of today's stories" icon="Eye" tone="info" />
+      </div>
+      <Card title="Stories by category" action={<select aria-label="Period" className="rounded-lg border border-slate-200 px-2 py-1 text-sm" value={span} onChange={(e) => setSpan(Number(e.target.value))}><option value={0}>Today</option><option value={6}>Last 7 days</option><option value={29}>Last 30 days</option><option value={3650}>All time</option></select>}>
+        {total === 0 ? <p className="py-10 text-center text-sm text-slate-500">No stories published in this period.</p> : (
+          <div className="flex flex-wrap items-center gap-6">
+            <svg viewBox="0 0 120 120" className="h-48 w-48 shrink-0" role="img" aria-label={`Stories by category: ${byCat.map(([k, v]) => `${k} ${v}`).join(", ")}`}>
+              {arcs.map((x) => <path key={x.k} d={x.d} fill={x.c}><title>{`${x.k}: ${x.v}`}</title></path>)}
+              <text x="60" y="58" textAnchor="middle" className="fill-slate-900 text-[14px] font-bold">{total}</text>
+              <text x="60" y="72" textAnchor="middle" className="fill-slate-500 text-[7px]">stories</text>
+            </svg>
+            <ul className="grid flex-1 gap-1.5 text-sm sm:grid-cols-2">
+              {arcs.map((x) => <li key={x.k} className="flex items-center gap-2"><i className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: x.c }} /><span className="flex-1 capitalize">{x.k.replace("-", " ")}</span><span className="tabular-nums text-slate-500">{x.v} · {Math.round((x.v / total) * 100)}%</span></li>)}
+            </ul>
+          </div>
+        )}
+      </Card>
     </div>
   );
 }

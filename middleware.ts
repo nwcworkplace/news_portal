@@ -22,6 +22,7 @@ async function guard(req: NextRequest) {
     url.search = `?next=${encodeURIComponent(pathname)}`;
     return NextResponse.redirect(url);
   }
+  if (pathname.startsWith("/api/admin/")) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
   if (pathname.startsWith("/api/social/")) {
     // Connecting accounts and posting are admin-only. Sign-in redirects come back through the admin login.
     if (/^\/api\/social\/(connect|callback)\//.test(pathname)) {

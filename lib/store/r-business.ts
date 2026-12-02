@@ -42,7 +42,7 @@ export const businessResources = [
   res({
     key: "polls", label: "Polls", singular: "Poll", group: "Audience", icon: "Vote", phase: "P3", ids: "ENG-06 · §8 §13",
     description: "Reader polls shown on the homepage and in stories.", title: "question", status: "status",
-    fields: [text("question", "Question", LR), tags("options", "Options"), num("votes", "Votes", L), sel("status", "Status", ["Draft", "Live", "Closed"], L), dt("endsAt", "Ends", L)],
+    fields: [text("question", "Question", LR), sel("pollType", "Answers", ["Yes / No / No opinion", "Multiple choice"], L), tags("options", "Options (multiple choice)"), text("imageRef", "Image"), date("pollDate", "Poll date", L), num("yes", "Yes", L), num("no", "No", L), num("noOpinion", "No opinion", L), num("votes", "Total votes", L), text("story", "Related story ID"), sel("status", "Status", ["Draft", "Live", "Closed"], L), dt("endsAt", "Ends")],
     seed: rows(["question", "options", "votes", "status", "endsAt"], [
       ["শীতে আপনার এলাকায় বায়ুদূষণ কি বেড়েছে?", ["হ্যাঁ", "না", "বলতে পারছি না"], 1284, "Live", "2026-12-07T23:59"], ["Should schools start later in winter?", ["Yes", "No"], 412, "Closed", "2026-11-25T23:59"], ["Best time for the morning bulletin?", ["7 AM", "8 AM", "9 AM"], 0, "Draft", ""],
     ]),

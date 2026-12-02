@@ -9,7 +9,7 @@ import { getBlob, putFile } from "@/lib/blobstore";
 import { photoFor } from "@/lib/photos";
 import type { Rec } from "@/lib/store";
 import { data } from "@/lib/store/client";
-import { cardDataUrl, toTemplate, type CardData } from "./card";
+import { cardDataUrl, toTemplate, type CardData, type CardSponsor } from "./card";
 import { DELAYS, fitCaption, platformOf, type PlatformId } from "./platforms";
 
 export type SocialStatus = { canSeal: boolean; blob: boolean; live: boolean; reason: string; platforms: Record<PlatformId, { oauth: boolean; token: boolean; publicImage: boolean }> };
@@ -56,6 +56,14 @@ export function matchingAccounts(story: Record<string, unknown>, accounts: Rec[]
     if (cap && posts.filter((p) => p.account === a.id && String(p.createdAt).slice(0, 10) === today()).length >= cap) return false;
     return true;
   });
+}
+
+/** The sponsor strip for a story: the one chosen on the story, else the active photocard sponsor. */
+export function sponsorFor(a: Record<string, unknown>, sponsors: Rec[]): CardSponsor | null {
+  const today = new Date().toISOString().slice(0, 10);
+  const chosen = sponsors.find((s) => s.id === a.sponsor);
+  const active = chosen ?? sponsors.find((s) => s.status === "Active" && s.showInPhotocard && (!s.activeFrom || String(s.activeFrom) <= today) && (!s.activeTo || String(s.activeTo) >= today));
+  return active ? { image: String(active.imageRef ?? "") || null, text: String(active.text ?? ""), title: String(active.title ?? "") } : null;
 }
 
 export function pickTemplate(templates: Rec[], ...ids: (unknown | undefined)[]) {
@@ -116,7 +124,8 @@ export type ShareLog = (line: string) => void;
  */
 export async function shareStory(story: Rec, opts: { accounts?: Rec[]; log?: ShareLog } = {}): Promise<Rec[]> {
   const log = opts.log ?? (() => {});
-  const [accountsAll, templates, posts] = await Promise.all([data.list("social-accounts"), data.list("card-templates"), data.list("social-posts")]);
+  const [accountsAll, templates, posts, sponsors] = await Promise.all([data.list("social-accounts"), data.list("card-templates"), data.list("social-posts"), data.list("card-sponsors")]);
+  const sponsor = sponsorFor(story, sponsors);
   const choice = (story.social ?? undefined) as StorySocial | undefined;
   let targets = opts.accounts ?? (choice?.accounts?.length ? accountsAll.filter((a) => choice.accounts!.includes(a.id) && a.status !== "Paused") : matchingAccounts(story, accountsAll, posts));
   targets = targets.filter((a) => !posts.some((p) => p.story === story.id && p.account === a.id && !["Failed", "Cancelled"].includes(String(p.status))));
@@ -139,8 +148,8 @@ export async function shareStory(story: Rec, opts: { accounts?: Rec[]; log?: Sha
     if (!p) continue;
     const caps = byStyle.get(String(acc.captionStyle || "Standard news")) ?? null;
     const tpl = pickTemplate(templates, choice?.template, acc.template);
-    const headline = choice?.cardHeadline || caps?.cardHeadline || String(story.title);
-    const url = await cardDataUrl(toTemplate(tpl), cardDataFor(story, headline));
+    const headline = choice?.cardHeadline || String(story.photocardCaption || "") || caps?.cardHeadline || String(story.title);
+    const url = await cardDataUrl(toTemplate(tpl), { ...cardDataFor(story, headline), sponsor });
     const cardRef = await putFile(url);
     const delay = DELAYS[String(acc.delay)] ?? 0;
     const at = new Date(Date.now() + delay * 60_000);

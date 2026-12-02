@@ -12,6 +12,11 @@ import { useSession } from "@/lib/store/session";
 import { MetaLine, StoredAudio, StoredImage, handoff, saveStory, useAiSettings } from "./ai-kit";
 import { Icon } from "./icons";
 import { PhotoPicker } from "./photo-picker";
+import { RichText } from "./rich-text";
+import { ChipInput, isLocked } from "./desk";
+import { htmlToParagraphs, paragraphsToHtml } from "@/lib/sanitize";
+import { divisions } from "@/lib/data";
+import { PLACEMENTS } from "@/lib/store/r-newsroom";
 import { SocialPanel } from "./social";
 import type { StorySocial } from "@/lib/social/client";
 import { Button, Card, Field, Notice, PageHeader, Pill, cx, fmtDT, inputCls, toast, toneFor } from "./ui";
@@ -19,12 +24,19 @@ import { Button, Card, Field, Notice, PageHeader, Pill, cx, fmtDT, inputCls, toa
 type Draft = {
   title: string; kicker: string; summary: string; body: string; edition: "bn" | "en"; section: string; author: string; district: string; tags: string[]; flags: string[];
   priority: string; publishAt: string; seoTitle: string; metaDescription: string; slug: string; imageRef: string; imageAlt: string; imageCredit: string; audioRef: string; sources: string; aiAssisted: boolean;
+  hanger: string; placement: string; categoryPlacement: string; categories: string[]; division: string; upazila: string; reporters: string[]; sourceLine: string; type: string;
+  featured: boolean; editorsPick: boolean; pinned: boolean; scroll: boolean; latest: boolean; liveStory: boolean; photocardCaption: string; sponsor: string; incident: string; bodyHtml: string;
 };
-const EMPTY: Draft = { title: "", kicker: "", summary: "", body: "", edition: "bn", section: "national", author: "", district: "", tags: [], flags: [], priority: "Normal", publishAt: "", seoTitle: "", metaDescription: "", slug: "", imageRef: "", imageAlt: "", imageCredit: "", audioRef: "", sources: "", aiAssisted: false };
+const ARR = ["tags", "flags", "categories", "reporters"];
+const EMPTY: Draft = { title: "", kicker: "", summary: "", body: "", edition: "bn", section: "national", author: "", district: "", tags: [], flags: [], priority: "Normal", publishAt: "", seoTitle: "", metaDescription: "", slug: "", imageRef: "", imageAlt: "", imageCredit: "", audioRef: "", sources: "", aiAssisted: false,
+  hanger: "", placement: "None", categoryPlacement: "None", categories: [], division: "", upazila: "", reporters: [], sourceLine: "", type: "news", featured: false, editorsPick: false, pinned: false, scroll: false, latest: true, liveStory: false, photocardCaption: "", sponsor: "", incident: "", bodyHtml: "" };
 const REVIEW = ["Submitted", "Under review", "Fact checking", "Legal review"];
 
 function fromRec(r: Rec): Draft {
-  return { ...EMPTY, ...Object.fromEntries(Object.keys(EMPTY).map((k) => [k, r[k] ?? (EMPTY as Record<string, unknown>)[k]])), tags: Array.isArray(r.tags) ? (r.tags as string[]) : [], flags: Array.isArray(r.flags) ? (r.flags as string[]) : [] } as Draft;
+  const d = { ...EMPTY, ...Object.fromEntries(Object.keys(EMPTY).map((k) => [k, r[k] ?? (EMPTY as Record<string, unknown>)[k]])), ...Object.fromEntries(ARR.map((k) => [k, Array.isArray(r[k]) ? r[k] : []])) } as Draft;
+  if (!d.bodyHtml && d.body) d.bodyHtml = paragraphsToHtml(d.body.split(/\n{2,}/).map((x) => x.trim()).filter(Boolean));
+  if (!d.kicker && r.shoulder) d.kicker = String(r.shoulder);
+  return d;
 }
 
 export function StoryEditor({ id }: { id?: string }) {
@@ -43,6 +55,18 @@ export function StoryEditor({ id }: { id?: string }) {
   const [check, setCheck] = useState<string[]>([]);
   const [picker, setPicker] = useState(false);
   const [social, setSocialState] = useState<StorySocial>({ enabled: true });
+  const [longHead, setLongHead] = useState(false);
+  const authorsC = useCollection("authors");
+  const incidentsC = useCollection("incidents");
+  const sponsorsC = useCollection("card-sponsors");
+  const lockedByOther = rec ? isLocked(rec, session.name) : false;
+  // Mark the story as being edited so others see it in the post list and Sort news.
+  useEffect(() => {
+    if (!id || !rec || isLocked(rec, session.name)) return;
+    data.update("articles", id, { lockedBy: session.name, lockedAt: new Date().toISOString() });
+    return () => { data.update("articles", id, { lockedBy: "", lockedAt: "" }); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- lock once per opened story
+  }, [id, !!rec]);
   const setSocial = (v: StorySocial) => { setSocialState(v); setDirty(true); };
   const r = getResource("articles")!;
   const canPublish = can(session.role, "publish", r);
@@ -53,13 +77,21 @@ export function StoryEditor({ id }: { id?: string }) {
     if (!id) setD((x) => ({ ...x, author: x.author || session.name }));
   }, [id, rec, loaded, session.name]);
 
-  const set = (p: Partial<Draft>) => { setD((x) => ({ ...x, ...p })); setDirty(true); };
+  const set = (p: Partial<Draft>) => {
+    // Keep the formatted body and the plain paragraphs (used by AI tools and search) in step.
+    const q = { ...p };
+    if (q.body !== undefined && q.bodyHtml === undefined) q.bodyHtml = paragraphsToHtml(q.body.split(/\n{2,}/).map((x) => x.trim()).filter(Boolean));
+    if (q.bodyHtml !== undefined && q.body === undefined) q.body = htmlToParagraphs(q.bodyHtml).join("\n\n");
+    setD((x) => ({ ...x, ...q }));
+    setDirty(true);
+  };
+  const headMax = longHead ? 150 : 90;
   const status = String(rec?.status ?? "Draft");
   const paras = d.body.split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
   const text = [d.title, d.summary, ...paras].join("\n\n");
 
   const checklist = [
-    { ok: d.title.trim().length >= 10 && d.title.length <= 90, label: "Headline 10–90 characters" },
+    { ok: d.title.trim().length >= 10 && d.title.length <= headMax, label: `Headline 10–${headMax} characters` },
     { ok: paras.length >= 2, label: "At least two paragraphs" },
     { ok: !!d.section, label: "Section chosen" },
     { ok: !d.imageRef || d.imageAlt.trim().length > 3, label: "Image has alt text" },
@@ -74,12 +106,13 @@ export function StoryEditor({ id }: { id?: string }) {
     const revisions = [...(((rec?.revisions as unknown[]) ?? []) as { at: string; by: string; title: string; body: string }[]), { at: new Date().toISOString(), by: session.name, title: d.title, body: d.body }].slice(-10);
     if (!id) {
       const created = await saveStory({ title: d.title || "Untitled", kicker: d.kicker, summary: d.summary, body: paras, edition: d.edition, section: d.section, tags: d.tags, district: d.district, seoTitle: d.seoTitle, metaDescription: d.metaDescription, slug: d.slug, imageRef: d.imageRef, imageAlt: d.imageAlt, imageCredit: d.imageCredit, audioRef: d.audioRef, sources: d.sources, flags: d.flags, status: String(patch.status ?? "Draft"), origin: d.aiAssisted ? "ai" : "newsroom" });
-      await data.update("articles", created.id, { author: d.author || session.name, priority: d.priority, revisions, social });
+      const { title: _t, ...extra } = body; void _t;
+      await data.update("articles", created.id, { ...extra, author: d.author || session.name, priority: d.priority, revisions, social, createdBy: session.name, status: String(patch.status ?? "Draft") });
       toast(note);
       router.replace(`/admin/stories/${created.id}`);
       return;
     }
-    await update(id, { ...body, origin: rec?.origin || (d.aiAssisted ? "ai" : "newsroom"), revisions });
+    await update(id, { ...body, origin: rec?.origin || (d.aiAssisted ? "ai" : "newsroom"), revisions, updatedBy: session.name });
     setDirty(false);
     toast(note);
   };
@@ -109,15 +142,24 @@ export function StoryEditor({ id }: { id?: string }) {
           {REVIEW.includes(status) && canPublish && <Button tone="primary" icon="Check" onClick={() => persist({ status: "Approved" }, "Approved")}>Approve</Button>}
           {canPublish && <Button tone="success" icon="Rocket" disabled={!ready} title={ready ? "" : "Complete the checklist first"} onClick={() => persist(d.publishAt && new Date(d.publishAt) > new Date() ? { status: "Scheduled" } : { status: "Published", publishAt: d.publishAt || new Date().toISOString().slice(0, 16) }, d.publishAt && new Date(d.publishAt) > new Date() ? "Scheduled" : "Published")}>{d.publishAt && new Date(d.publishAt) > new Date() ? "Schedule" : "Publish"}</Button>}
         </>} />
-      <div className="grid gap-5 xl:grid-cols-[1fr_22rem]">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="grid content-start gap-5">
           <Card>
             <div className="grid gap-4">
-              <Field label="Kicker"><input className={inputCls} value={d.kicker} onChange={(e) => set({ kicker: e.target.value })} placeholder="e.g. সর্বশেষ" /></Field>
-              <Field label="Headline" required hint={`${d.title.length}/90`}><input className={cx(inputCls, "text-xl font-bold", lang === "bn" && "font-bn")} value={d.title} onChange={(e) => set({ title: e.target.value })} /></Field>
+              {lockedByOther && <Notice tone="warn">{String(rec?.lockedBy)} is editing this story (since {fmtDT(rec?.lockedAt)}). Your changes may overwrite theirs.</Notice>}
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="Shoulder (above the headline)"><input className={cx(inputCls, lang === "bn" && "font-bn")} value={d.kicker} onChange={(e) => set({ kicker: e.target.value })} placeholder="e.g. সর্বশেষ" /></Field>
+                <Field label="Hanger (after the headline)"><input className={cx(inputCls, lang === "bn" && "font-bn")} value={d.hanger} onChange={(e) => set({ hanger: e.target.value })} /></Field>
+              </div>
+              <Field label="Main headline" required hint={<span>{d.title.length}/{headMax} <button type="button" className="ml-1 text-primary hover:underline" onClick={() => setLongHead(!longHead)}>{longHead ? "Normal limit" : "Increase limit"}</button></span>}><input className={cx(inputCls, "text-xl font-bold", lang === "bn" && "font-bn", d.title.length > headMax && "border-red-400")} value={d.title} onChange={(e) => set({ title: e.target.value })} /></Field>
               {ideas.length > 0 && <div className="flex flex-wrap gap-2">{ideas.map((h) => <button key={h} type="button" onClick={() => set({ title: h })} className="rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-left text-xs text-violet-800 hover:border-violet-400">{h}</button>)}</div>}
               <Field label="Standfirst"><textarea rows={2} className={cx(inputCls, lang === "bn" && "font-bn")} value={d.summary} onChange={(e) => set({ summary: e.target.value })} /></Field>
-              <Field label="Body" hint="One paragraph per block; leave an empty line between paragraphs."><textarea rows={16} className={cx(inputCls, "leading-7", lang === "bn" && "font-bn text-[1rem]")} value={d.body} onChange={(e) => set({ body: e.target.value })} /></Field>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="Author / reporter" hint="Press Enter after each name."><ChipInput label="Authors and reporters" value={d.reporters} onChange={(v) => set({ reporters: v })} /></Field>
+                <Field label="Source line" hint="e.g. নিজস্ব প্রতিবেদক, ঢাকা"><input className={cx(inputCls, lang === "bn" && "font-bn")} value={d.sourceLine} onChange={(e) => set({ sourceLine: e.target.value })} list="tn-authors" /></Field>
+                <datalist id="tn-authors">{(authorsC.rows ?? []).map((a) => <option key={a.id} value={String(a.name)} />)}</datalist>
+              </div>
+              <div><p className="mb-1.5 text-sm font-medium text-slate-700">Body</p><RichText value={d.bodyHtml} onChange={(h) => set({ bodyHtml: h })} lang={lang} placeholder="Write the story…" /></div>
               <Field label="Sources (one per line)"><textarea rows={2} className={inputCls} value={d.sources} onChange={(e) => set({ sources: e.target.value })} /></Field>
             </div>
           </Card>
@@ -181,13 +223,33 @@ export function StoryEditor({ id }: { id?: string }) {
             </div>
           </Card>
           <Card title="Publishing">
-            <div className="grid gap-3">
+            <div className="grid min-w-0 grid-cols-1 gap-3 [&_select]:min-w-0">
               <div className="grid grid-cols-2 gap-2">
                 <Field label="Edition"><select className={inputCls} value={d.edition} onChange={(e) => set({ edition: e.target.value as "bn" })}><option value="bn">বাংলা</option><option value="en">English</option></select></Field>
                 <Field label="Section"><select className={inputCls} value={d.section} onChange={(e) => set({ section: e.target.value })}>{SECTIONS.map((s) => <option key={s}>{s}</option>)}</select></Field>
                 <Field label="Priority"><select className={inputCls} value={d.priority} onChange={(e) => set({ priority: e.target.value })}><option>Normal</option><option>Developing</option><option>Breaking</option></select></Field>
-                <Field label="District"><input className={inputCls} value={d.district} onChange={(e) => set({ district: e.target.value })} placeholder="e.g. patuakhali" /></Field>
+                <Field label="Content type"><select className={inputCls} value={d.type} onChange={(e) => set({ type: e.target.value })}>{["news", "photo", "video", "feature", "explainer", "opinion", "interview", "factcheck", "obituary", "sponsored"].map((t) => <option key={t}>{t}</option>)}</select></Field>
               </div>
+              <div className="grid grid-cols-2 gap-2">
+                <Field label="Home placement"><select className={cx(inputCls, d.placement !== "None" && "border-red-300 bg-red-50 font-semibold text-red-700")} value={d.placement} onChange={(e) => set({ placement: e.target.value })}>{PLACEMENTS.map((p) => <option key={p}>{p}</option>)}</select></Field>
+                <Field label="Category page"><select className={inputCls} value={d.categoryPlacement} onChange={(e) => set({ categoryPlacement: e.target.value })}>{PLACEMENTS.map((p) => <option key={p}>{p}</option>)}</select></Field>
+              </div>
+              <div>
+                <p className="mb-1.5 text-sm font-medium text-slate-700">Also show in</p>
+                <div className="flex flex-wrap gap-1.5">{SECTIONS.filter((x) => x !== d.section && x !== "law-crime").map((x) => <button key={x} type="button" onClick={() => set({ categories: d.categories.includes(x) ? d.categories.filter((c) => c !== x) : [...d.categories, x] })} className={cx("rounded-full border px-2.5 py-1 text-xs", d.categories.includes(x) ? "border-primary bg-primary-soft text-primary-ink" : "border-slate-200 text-slate-600")}>{x}</button>)}</div>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <Field label="Division"><select className={inputCls} value={d.division} onChange={(e) => set({ division: e.target.value, district: "" })}><option value="">—</option>{divisions.map((v) => <option key={v.slug} value={v.slug}>{v.name.en}</option>)}</select></Field>
+                <Field label="District"><select className={inputCls} value={d.district} onChange={(e) => set({ district: e.target.value })}><option value="">—</option>{(divisions.find((v) => v.slug === d.division)?.districts ?? divisions.flatMap((v) => v.districts)).map((x) => <option key={x.slug} value={x.slug}>{x.name.en}</option>)}</select></Field>
+                <Field label="Upazila"><input className={inputCls} value={d.upazila} onChange={(e) => set({ upazila: e.target.value })} /></Field>
+              </div>
+              <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 rounded-xl bg-slate-50 p-3 text-sm">
+                {([["featured", "Featured"], ["editorsPick", "Editor's pick"], ["pinned", "Pin to top"], ["scroll", "Show in ticker"], ["latest", "In latest news"], ["liveStory", "Live update story"]] as const).map(([k, l]) => <label key={k} className="flex items-center gap-2"><input type="checkbox" className="accent-primary" checked={!!d[k]} onChange={(e) => set({ [k]: e.target.checked } as Partial<Draft>)} />{l}</label>)}
+              </div>
+              {d.liveStory && <p className="text-xs text-slate-500">Add timed updates under <Link href="/admin/live-updates" className="text-primary underline">Live updates</Link>; choose this story as the live story.</p>}
+              <Field label="Incident"><select className={inputCls} value={d.incident} onChange={(e) => set({ incident: e.target.value })}><option value="">None</option>{(incidentsC.rows ?? []).map((x) => <option key={x.id} value={x.id}>{String(x.name)}</option>)}</select></Field>
+              <Field label="Photocard caption" hint="Short headline for the social photocard (optional)."><input className={cx(inputCls, lang === "bn" && "font-bn")} value={d.photocardCaption} onChange={(e) => set({ photocardCaption: e.target.value })} /></Field>
+              <Field label="Photocard sponsor strip"><select className={inputCls} value={d.sponsor} onChange={(e) => set({ sponsor: e.target.value })}><option value="">Active sponsor (automatic)</option>{(sponsorsC.rows ?? []).map((x) => <option key={x.id} value={x.id}>{String(x.title)}{x.status !== "Active" ? " (inactive)" : ""}</option>)}</select></Field>
               <Field label="Byline"><input className={inputCls} value={d.author} onChange={(e) => set({ author: e.target.value })} /></Field>
               <Field label="Publish at (leave empty for now)"><input type="datetime-local" className={inputCls} value={d.publishAt} onChange={(e) => set({ publishAt: e.target.value })} /></Field>
               <Field label="Tags"><input className={inputCls} value={d.tags.join(", ")} onChange={(e) => set({ tags: e.target.value.split(",").map((x) => x.trim()).filter(Boolean) })} /></Field>

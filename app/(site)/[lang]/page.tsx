@@ -1,3 +1,4 @@
+import { TrendingBar } from "@/components/site/desk-widgets";
 import Link from "next/link";
 import { SectionHead, StoryCard, cx, headFont } from "@/components/site/ui";
 import { AdBand, SideAd } from "@/components/site/portal";
@@ -31,6 +32,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           right-rail boxes, in-feed bands between sections and a sticky half-page. Managed in Admin → Ad inventory. */}
       <AdBand lang={lang} slot="top-leaderboard" size="728×90 / 320×100" />
       <Ticker lang={lang} items={latest.slice(0, 5).map((a) => ({ title: a.title, href: href(lang, articlePath(a)) }))} />
+      <TrendingBar lang={lang} />
 
       {live.status === "live" && (
         <Link href={href(lang, "/live/cyclone")} className="mt-3 flex items-center gap-3 rounded border border-brand bg-brand-soft px-4 py-2.5 hover:bg-brand hover:text-white">

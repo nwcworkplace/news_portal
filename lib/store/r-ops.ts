@@ -51,9 +51,9 @@ export const opsResources = [
 
   // ---------- People & HR ----------
   res({
-    key: "staff", label: "Staff & correspondents", singular: "Staff member", group: "People & HR", icon: "Users", phase: "P1", ids: "EWF-01 · SEC-01 · LEG-12 · §18 §65",
+    key: "staff", label: "Users & staff", singular: "User", group: "People & HR", icon: "Users", phase: "P1", ids: "EWF-01 · SEC-01 · LEG-12 · §18 §65",
     description: "Staff and correspondent register with roles, scopes and sign-in security. Leavers lose access the same day.", title: "name", status: "status",
-    fields: [text("name", "Name", LR), sel("role", "Role", ROLES, L), text("department", "Department", L), text("scope", "Scope (category / district)", L), email("email", "Work email"), sel("mfa", "Second factor", ["Security key", "Passkey", "Authenticator", "None"], L), date("joined", "Joined"), sel("status", "Status", ["Active", "On leave", "Suspended", "Revoked"], L)],
+    fields: [text("name", "Name", LR), text("designation", "Designation", L), sel("role", "Role", ROLES, L), rel("departmentId", "Department", "departments"), text("department", "Department (text)", L), text("mobile", "Mobile"), text("photo", "Photo (150×150)"), bool("pushPermission", "Can send push alerts", L), text("scope", "Scope (category / district)", L), email("email", "Work email"), sel("mfa", "Second factor", ["Security key", "Passkey", "Authenticator", "None"], L), date("joined", "Joined"), sel("status", "Status", ["Active", "On leave", "Suspended", "Revoked"], L)],
     actions: [{ label: "Suspend", set: { status: "Suspended" }, when: ["Active"], tone: "danger" }, { label: "Revoke access", set: { status: "Revoked" }, when: ["Active", "Suspended", "On leave"], tone: "danger" }, { label: "Reactivate", set: { status: "Active" }, when: ["Suspended"] }],
     seed: [
       { id: "stf-1", name: "Editor-in-Chief (sample)", role: "Editor-in-Chief", department: "Editorial", scope: "All", email: "eic@truenews.press", mfa: "Security key", joined: "2026-01-10", status: "Active" },

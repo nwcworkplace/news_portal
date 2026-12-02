@@ -2,7 +2,8 @@ import Link from "next/link";
 import { categories, divisions, navCategories } from "@/lib/data";
 import { href, t, type Lang } from "@/lib/i18n";
 import { DateLine, LangSwitch } from "./client";
-import { CookieBar, LoginLink, MenuDrawer, NavSearch, PrefsBoot, SocialIcon, ThemeToggle, type MenuGroup } from "./widgets";
+import { SocialLinks } from "./desk-widgets";
+import { CookieBar, LoginLink, MenuDrawer, NavSearch, PrefsBoot, ThemeToggle, type MenuGroup } from "./widgets";
 
 const L = (lang: Lang, bn: string, en: string) => (lang === "bn" ? bn : en);
 
@@ -150,9 +151,7 @@ export function Footer({ lang }: { lang: Lang }) {
           <div>
             <p className="mb-2 text-sm font-semibold">{L(lang, "আমাদের অনুসরণ করুন", "Follow us")}</p>
             <div className="flex gap-2">
-              {(["facebook", "youtube", "x", "instagram", "linkedin", "tiktok", "whatsapp", "telegram"] as const).map((n) => (
-                <a key={n} href={`https://example.com/truenews/${n}`} aria-label={n} rel="noopener noreferrer" className="transition hover:scale-110"><SocialIcon name={n} /></a>
-              ))}
+              <SocialLinks />
             </div>
           </div>
           <div>

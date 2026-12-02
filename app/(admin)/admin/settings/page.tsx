@@ -1,6 +1,11 @@
+import { Suspense } from "react";
 import { SiteSettings } from "@/components/cms/admin-pages";
 
-export const metadata = { title: "Site settings" };
+export const metadata = { title: "Settings" };
 export default function Page() {
-  return <SiteSettings />;
+  return (
+    <Suspense>
+      <SiteSettings />
+    </Suspense>
+  );
 }

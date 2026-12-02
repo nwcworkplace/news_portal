@@ -1,12 +1,17 @@
 "use client";
 
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { GROUP_ORDER, ROLES, can, resources, type Resource } from "@/lib/store";
-import { data, resetDemoData } from "@/lib/store/client";
+import { data, resetDemoData, useCollection } from "@/lib/store/client";
+import { putFile } from "@/lib/blobstore";
+import { DEFAULT_SITE, FEATURES, readSite, saveSite, type SiteSettings as SiteSettingsT } from "@/lib/site-settings";
+import { StoredImage } from "./ai-kit";
+import { RichText } from "./rich-text";
 import { setSession, useSession } from "@/lib/store/session";
 import { Icon } from "./icons";
 import { useAiStatus } from "./shell";
-import { Button, Card, Field, Notice, PageHeader, Pill, cx, inputCls, toast } from "./ui";
+import { Button, Card, Field, Notice, PageHeader, Pill, Tabs, cx, inputCls, toast } from "./ui";
 
 export function RolesMatrix() {
   const groups = GROUP_ORDER.map((g) => resources.find((r) => r.group === g)).filter(Boolean) as Resource[];
@@ -38,54 +43,149 @@ export function RolesMatrix() {
   );
 }
 
-const FEATURES: [string, string][] = [
-  ["aiAssist", "AI news assistant on the website"], ["comments", "Reader comments"], ["liveBlog", "Live blogs"],
-  ["webPush", "Browser push alerts"], ["jobs", "Jobs portal"], ["classifieds", "Classifieds"], ["cookieBanner", "Cookie consent banner"],
-];
-const DEFAULT = { siteNameBn: "ট্রু নিউজ", siteNameEn: "True News", tagline: "সত্য খবর, যাচাই করা খবর", email: "newsroom@truenews.press", phone: "", address: "", editor: "", publisher: "", facebook: "", youtube: "", features: Object.fromEntries(FEATURES.map(([k]) => [k, true])) as Record<string, boolean> };
+type TabId = "general" | "meta" | "social" | "features";
+const TABS: { id: TabId; label: string }[] = [{ id: "general", label: "General" }, { id: "meta", label: "Meta & SEO" }, { id: "social", label: "Social links" }, { id: "features", label: "Features & data" }];
+
+function ImageSetting({ label, hint, value, onChange }: { label: string; hint: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <Field label={label} hint={hint}>
+      <span className="flex flex-wrap items-center gap-2">
+        {value ? <StoredImage refId={value} alt="" className="h-12 w-auto max-w-[10rem] !rounded-md border border-slate-200 bg-white object-contain p-1" /> : <span className="grid h-12 w-12 place-items-center rounded-md border border-dashed border-slate-300 text-xs text-slate-400">none</span>}
+        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"><Icon name="Upload" size={13} />Change<input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) onChange(await putFile(f)); }} /></label>
+        {value && <Button size="sm" tone="ghost" icon="X" onClick={() => onChange("")}>Remove</Button>}
+      </span>
+    </Field>
+  );
+}
 
 export function SiteSettings() {
-  const session = useSession();
-  const [s, setS] = useState(DEFAULT);
-  const [name, setName] = useState(session.name);
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem("tn:settings");
-      if (raw) setS({ ...DEFAULT, ...JSON.parse(raw), features: { ...DEFAULT.features, ...(JSON.parse(raw).features ?? {}) } });
-    } catch {
-      /* ignore */
-    }
-  }, []);
-  const save = (n: typeof s) => {
-    setS(n);
-    try {
-      localStorage.setItem("tn:settings", JSON.stringify(n));
-    } catch {
-      /* ignore */
-    }
-  };
-  const field = (k: keyof typeof DEFAULT, label: string) => <Field label={label}><input className={inputCls} value={String(s[k] ?? "")} onChange={(e) => save({ ...s, [k]: e.target.value })} /></Field>;
+  const sp = useSearchParams();
+  const tab = (sp.get("tab") as TabId) || "general";
+  const router = useRouter();
+  const [s, setS] = useState<SiteSettingsT>(DEFAULT_SITE);
+  const [dirty, setDirty] = useState(false);
+  useEffect(() => setS(readSite()), []);
+  const set = (p: Partial<SiteSettingsT>) => { setS({ ...s, ...p }); setDirty(true); };
+  const save = () => { saveSite(s); setDirty(false); toast("Settings saved"); };
+  const text = (k: keyof SiteSettingsT, label: string, hint?: string) => <Field label={label} hint={hint}><input className={inputCls} value={String(s[k] ?? "")} onChange={(e) => set({ [k]: e.target.value } as Partial<SiteSettingsT>)} /></Field>;
+  const area = (k: keyof SiteSettingsT, label: string, hint?: string, mono = false) => <Field label={label} hint={hint}><textarea rows={4} className={cx(inputCls, mono && "font-mono text-xs")} value={String(s[k] ?? "")} onChange={(e) => set({ [k]: e.target.value } as Partial<SiteSettingsT>)} /></Field>;
+  const rich = (k: keyof SiteSettingsT, label: string) => <div><p className="mb-1.5 text-sm font-medium text-slate-700">{label}</p><RichText value={String(s[k] ?? "")} onChange={(h) => set({ [k]: h } as Partial<SiteSettingsT>)} minHeight={160} /></div>;
   return (
     <div>
-      <PageHeader title="Site settings" icon="Settings2" sub="Identity, contact details and website features. Feature switches take effect on the public site immediately (in this browser for the demo)." />
-      <div className="grid gap-5 xl:grid-cols-2">
-        <Card title="Identity and contact">
-          <div className="grid gap-3 sm:grid-cols-2">
-            {field("siteNameBn", "Name (Bangla)")}{field("siteNameEn", "Name (English)")}{field("tagline", "Tagline")}{field("email", "Newsroom email")}{field("phone", "Phone")}{field("address", "Address")}{field("editor", "Editor")}{field("publisher", "Publisher")}{field("facebook", "Facebook page")}{field("youtube", "YouTube channel")}
-          </div>
-        </Card>
-        <div className="grid content-start gap-5">
-          <Card title="Website features">
-            <ul className="grid gap-2">{FEATURES.map(([k, label]) => <li key={k} className="flex items-center justify-between gap-3 text-sm"><span>{label}</span><button type="button" role="switch" aria-checked={s.features[k] !== false} onClick={() => save({ ...s, features: { ...s.features, [k]: !(s.features[k] !== false) } })} className={cx("relative h-6 w-11 rounded-full transition", s.features[k] !== false ? "bg-mint" : "bg-slate-300")}><span className={cx("absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition", s.features[k] !== false ? "left-[1.4rem]" : "left-0.5")} /></button></li>)}</ul>
+      <PageHeader title="Settings" icon="Settings2" sub="Identity, pages, search and social settings, and website features." actions={<Button tone="primary" icon="Save" disabled={!dirty} onClick={save}>Save settings</Button>} />
+      <div className="mb-4"><Tabs tabs={TABS} value={tab} onChange={(id) => router.replace(`/admin/settings${id === "general" ? "" : `?tab=${id}`}`)} /></div>
+      {dirty && <div className="mb-4"><Notice tone="warn">Unsaved changes.</Notice></div>}
+      {tab === "general" && (
+        <div className="grid gap-5 xl:grid-cols-2">
+          <Card title="Identity and contact">
+            <div className="grid gap-3 sm:grid-cols-2">
+              {text("siteNameBn", "Name (Bangla)")}{text("siteNameEn", "Name (English)")}{text("tagline", "Tagline")}{text("email", "Newsroom email")}{text("phone", "Mobile / phone")}{text("address", "Address")}{text("editor", "Editor")}{text("publisher", "Publisher")}
+              <Field label="Brand colour"><span className="flex gap-2"><input type="color" aria-label="Brand colour" className="h-9 w-10 rounded border border-slate-200" value={s.brandColor} onChange={(e) => set({ brandColor: e.target.value })} /><input className={cx(inputCls, "font-mono text-xs")} value={s.brandColor} onChange={(e) => set({ brandColor: e.target.value })} /></span></Field>
+              <Field label="Hover colour"><span className="flex gap-2"><input type="color" aria-label="Hover colour" className="h-9 w-10 rounded border border-slate-200" value={s.hoverColor} onChange={(e) => set({ hoverColor: e.target.value })} /><input className={cx(inputCls, "font-mono text-xs")} value={s.hoverColor} onChange={(e) => set({ hoverColor: e.target.value })} /></span></Field>
+            </div>
           </Card>
-          <Card title="Your profile">
+          <Card title="Logos and images">
+            <div className="grid gap-4">
+              <ImageSetting label="Logo" hint="Header logo, SVG or PNG on a transparent background." value={s.logo} onChange={(v) => set({ logo: v })} />
+              <ImageSetting label="Logo 2 (white, for dark backgrounds)" hint="Used in the footer and dark mode." value={s.logo2} onChange={(v) => set({ logo2: v })} />
+              <ImageSetting label="Icon (512×512)" hint="Favicon and app icon." value={s.favicon} onChange={(v) => set({ favicon: v })} />
+              <ImageSetting label="Default share image (1200×630)" hint="Used when a page has no image of its own." value={s.defaultImage} onChange={(v) => set({ defaultImage: v })} />
+            </div>
+          </Card>
+          <Card title="Pages" className="xl:col-span-2">
+            <div className="grid gap-4">{rich("aboutUs", "About us")}{rich("contactUs", "Contact us")}{rich("terms", "Terms & conditions")}{rich("privacy", "Privacy policy")}{rich("adTariff", "Advertisement price (tariff)")}{rich("commentPolicy", "Comment policy")}{rich("footerInfo", "Footer information")}</div>
+          </Card>
+        </div>
+      )}
+      {tab === "meta" && (
+        <div className="grid gap-5 xl:grid-cols-2">
+          <Card title="Search engines">
             <div className="grid gap-3">
-              <Field label="Display name"><input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} /></Field>
-              <Field label="Role (demo)"><select className={inputCls} value={session.role} onChange={(e) => setSession({ ...session, role: e.target.value })}>{ROLES.map((r) => <option key={r}>{r}</option>)}</select></Field>
-              <div className="flex gap-2"><Button tone="primary" onClick={() => { setSession({ ...session, name: name || "Demo Editor" }); toast("Profile saved"); }}>Save profile</Button><Button tone="danger" icon="RefreshCw" onClick={() => { if (confirm("Reset all demo data in this browser?")) { resetDemoData(); toast("Demo data reset"); } }}>Reset demo data</Button></div>
+              {text("metaTitle", "Meta title", `${s.metaTitle.length}/60`)}{text("domain", "Domain")}{area("metaDescription", "Meta description", `${s.metaDescription.length}/160`)}{area("metaKeywords", "Keywords", "Separate with commas.")}
+              {text("googleVerification", "Google Search Console verification")}{text("bingVerification", "Bing verification")}{text("ga4Id", "Google Analytics 4 measurement ID", "e.g. G-XXXXXXX")}
+            </div>
+          </Card>
+          <Card title="Social and code">
+            <div className="grid gap-3">
+              <div className="grid gap-3 sm:grid-cols-3">{text("facebookPageId", "Facebook Page ID")}{text("facebookAppId", "Facebook App ID")}{text("xUsername", "X username")}</div>
+              <Field label="Auto refresh (seconds, 0 = off)" hint="Reloads the homepage for readers who leave it open."><input type="number" min={0} className={inputCls} value={s.autoRefresh} onChange={(e) => set({ autoRefresh: Number(e.target.value) })} /></Field>
+              {area("headerCode", "Header code", "Added inside <head> on every page, e.g. Google Tag Manager.", true)}{area("bodyCode", "Body code", "Added right after <body>, e.g. the Tag Manager noscript.", true)}{area("searchPlugin", "Search plugin", "Custom search engine code, if you use one.", true)}
+              <Notice>Header and body code run on every page: only paste code from services you trust.</Notice>
             </div>
           </Card>
         </div>
+      )}
+      {tab === "social" && (
+        <Card title="Social pages and apps">
+          <div className="grid gap-3 md:grid-cols-2">
+            {text("facebook", "Facebook URL")}{text("x", "X (Twitter) URL")}{text("instagram", "Instagram URL")}{text("youtube", "YouTube URL")}{text("linkedin", "LinkedIn URL")}{text("tiktok", "TikTok URL")}{text("whatsappChannel", "WhatsApp channel URL")}{text("telegram", "Telegram URL")}{text("threads", "Threads URL")}
+            {text("androidApp", "Android app URL")}{text("iosApp", "iOS app URL")}{text("rss", "RSS URL")}{text("otherSite1", "Another site")}{text("otherSite2", "Another site 2")}
+          </div>
+          <p className="mt-3 text-sm text-slate-500">These links appear in the website header and footer. To post automatically, connect accounts in <a href="/admin/social" className="text-primary underline">Social media</a>.</p>
+        </Card>
+      )}
+      {tab === "features" && <FeaturesTab s={s} set={set} />}
+    </div>
+  );
+}
+
+function FeaturesTab({ s, set }: { s: SiteSettingsT; set: (p: Partial<SiteSettingsT>) => void }) {
+  return (
+    <div className="grid gap-5 xl:grid-cols-2">
+      <Card title="Website features">
+        <ul className="grid gap-2">{FEATURES.map(([k, label]) => <li key={k} className="flex items-center justify-between gap-3 text-sm"><span>{label}</span><button type="button" role="switch" aria-checked={s.features[k] !== false} aria-label={label} onClick={() => set({ features: { ...s.features, [k]: !(s.features[k] !== false) } })} className={cx("relative h-6 w-11 rounded-full transition", s.features[k] !== false ? "bg-mint" : "bg-slate-300")}><span className={cx("absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition", s.features[k] !== false ? "left-[1.4rem]" : "left-0.5")} /></button></li>)}</ul>
+        <p className="mt-3 text-xs text-slate-500">Save to apply. In the demo, switches apply to the website in this browser.</p>
+      </Card>
+      <Card title="Demo data">
+        <p className="text-sm text-slate-600">Everything you created in this browser (stories, posts, settings) can be cleared to start again with the sample data.</p>
+        <Button className="mt-3" tone="danger" icon="RefreshCw" onClick={() => { if (confirm("Reset all demo data in this browser?")) { resetDemoData(); toast("Demo data reset"); } }}>Reset demo data</Button>
+      </Card>
+    </div>
+  );
+}
+
+/** Own profile: name, mobile, designation, photo and password. */
+export function MyProfile() {
+  const session = useSession();
+  const staff = useCollection("staff");
+  const me = (staff.rows ?? []).find((x) => x.name === session.name);
+  const [f, setF] = useState({ name: session.name, mobile: "", designation: "", photo: "", password: "" });
+  useEffect(() => { setF((x) => ({ ...x, name: session.name, mobile: String(me?.mobile ?? ""), designation: String(me?.designation ?? ""), photo: String(me?.photo ?? "") })); }, [session.name, me?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const strong = (p: string) => p.length >= 8 && /[A-Z]/.test(p) && /\d/.test(p) && /[^A-Za-z0-9]/.test(p);
+  const save = async () => {
+    if (f.password && !strong(f.password)) return toast("Password needs 8+ characters with an uppercase letter, a number and a symbol", "warn");
+    setSession({ ...session, name: f.name || session.name });
+    if (me) await staff.update(me.id, { name: f.name, mobile: f.mobile, designation: f.designation, photo: f.photo });
+    setF({ ...f, password: "" });
+    toast(f.password ? "Profile saved. Password changes apply once staff sign-in is connected." : "Profile saved");
+  };
+  return (
+    <div>
+      <PageHeader title="My profile" icon="User" sub="Your name, contact details and photo as they appear in the admin and on stories you write." />
+      <div className="grid gap-5 lg:grid-cols-[20rem_1fr]">
+        <Card>
+          <div className="grid justify-items-center gap-3 text-center">
+            {f.photo ? <StoredImage refId={f.photo} alt="" className="h-28 w-28 !rounded-full" /> : <span className="grid h-28 w-28 place-items-center rounded-full bg-primary-soft text-3xl font-bold text-primary-ink">{session.name.split(" ").map((w) => w[0]).join("").slice(0, 2)}</span>}
+            <p className="text-lg font-semibold">{session.name}</p>
+            <p className="text-sm text-slate-500">{f.designation || session.role}</p>
+            <dl className="w-full divide-y divide-slate-100 text-left text-sm">
+              {([["Email", String(me?.email ?? "—")], ["Mobile", f.mobile || "—"], ["Role", session.role], ["Department", String(me?.department ?? "—")], ["Joined", String(me?.joined ?? "—")]] as [string, string][]).map(([k, v]) => <div key={k} className="flex justify-between gap-3 py-2"><dt className="text-slate-500">{k}</dt><dd className="truncate">{v}</dd></div>)}
+            </dl>
+          </div>
+        </Card>
+        <Card title="Edit profile">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Name" required><input className={inputCls} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
+            <Field label="Email"><input className={inputCls} value={String(me?.email ?? "")} disabled /></Field>
+            <Field label="Mobile"><input className={inputCls} value={f.mobile} onChange={(e) => setF({ ...f, mobile: e.target.value })} /></Field>
+            <Field label="Designation"><input className={inputCls} value={f.designation} onChange={(e) => setF({ ...f, designation: e.target.value })} /></Field>
+            <Field label="Department"><input className={inputCls} value={String(me?.department ?? "")} disabled /></Field>
+            <Field label="Role (demo switch)"><select className={inputCls} value={session.role} onChange={(e) => setSession({ ...session, role: e.target.value })}>{ROLES.map((r) => <option key={r}>{r}</option>)}</select></Field>
+            <Field label="New password" hint="At least 8 characters with an uppercase letter, a number and a symbol."><input type="password" autoComplete="new-password" className={inputCls} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></Field>
+            <Field label="Photo (150×150)"><label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"><Icon name="Upload" size={15} />Choose photo<input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const file = e.target.files?.[0]; if (file) setF({ ...f, photo: await putFile(file) }); }} /></label></Field>
+          </div>
+          <Button className="mt-4" tone="primary" icon="Save" onClick={save}>Update profile</Button>
+        </Card>
       </div>
     </div>
   );

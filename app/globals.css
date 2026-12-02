@@ -29,3 +29,24 @@ html.dark .photo, html.dark img, html.dark video, html.dark iframe, html.dark [d
   header, footer, nav, aside, .print\:hidden { display: none !important; }
   .news-body p { font-size: 12pt; }
 }
+
+/* Formatted story bodies (rich-text editor output) on the site and in the admin editor. */
+.news-body h2, .rich-body h2 { margin: 1.4em 0 .5em; font-size: 1.45rem; font-weight: 700; line-height: 1.35; }
+.news-body h3, .rich-body h3 { margin: 1.2em 0 .4em; font-size: 1.2rem; font-weight: 700; }
+.news-body ul, .rich-body ul { margin: 0 0 1.1em 1.4em; list-style: disc; }
+.news-body ol, .rich-body ol { margin: 0 0 1.1em 1.4em; list-style: decimal; }
+.news-body li, .rich-body li { margin: .25em 0; }
+.news-body li { font-size: 1.08rem; line-height: 1.75; }
+.news-body blockquote, .rich-body blockquote { margin: 1.2em 0; border-left: 4px solid #D40000; padding: .4em 0 .4em 1em; font-size: 1.15rem; font-style: italic; color: #334155; }
+.news-body a, .rich-body a { color: #B00000; text-decoration: underline; }
+.news-body figure, .rich-body figure { margin: 1.4em 0; }
+.news-body figure img, .rich-body figure img, .news-body img, .rich-body img { max-width: 100%; height: auto; border-radius: .375rem; }
+.news-body figcaption, .rich-body figcaption { margin-top: .4em; font-size: .875rem; color: #64748b; }
+.news-body iframe, .rich-body iframe { width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: .375rem; }
+.news-body table, .rich-body table { width: 100%; margin: 1.2em 0; border-collapse: collapse; font-size: .95rem; }
+.news-body th, .news-body td, .rich-body th, .rich-body td { border: 1px solid #e2e8f0; padding: .4em .6em; text-align: left; }
+.news-body th, .rich-body th { background: #f8fafc; font-weight: 600; }
+.news-body hr, .rich-body hr { margin: 1.6em 0; border: 0; border-top: 1px solid #e2e8f0; }
+.news-body [data-align="center"], .rich-body [data-align="center"] { text-align: center; }
+.news-body [data-align="right"], .rich-body [data-align="right"] { text-align: right; }
+.rich-body p { margin: 0 0 .9em; }
