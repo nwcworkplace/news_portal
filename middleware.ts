@@ -3,7 +3,6 @@ import { SESSION_COOKIE, authEnabled, verifySession } from "@/lib/auth";
 
 // Readers may create these through the public website (comments, sign-ups, tips…).
 // Every other write to /api/v1 needs a signed-in admin once ADMIN_PASSWORD is set.
-// Payments, subscriptions and invoices must come from payment-gateway callbacks on the server, never from browsers.
 // Self-serve ad bookings arrive as Prospect / Pending approval / Pending review and do nothing until staff approve them.
 const PUBLIC_WRITES = new Set(["comments", "subscribers", "submissions", "complaints", "tickets", "job-applications", "registrations", "classifieds", "businesses", "readers", "advertisers", "ad-campaigns", "ad-creatives", "crm-leads"]);
 

@@ -15,9 +15,9 @@ import { Button, Card, Field, Notice, PageHeader, Pill, cx, fmtDT, inputCls, toa
 
 type Draft = {
   title: string; kicker: string; summary: string; body: string; edition: "bn" | "en"; section: string; author: string; district: string; tags: string[]; flags: string[];
-  priority: string; publishAt: string; seoTitle: string; metaDescription: string; slug: string; imageRef: string; imageAlt: string; audioRef: string; sources: string; premium: boolean; aiAssisted: boolean;
+  priority: string; publishAt: string; seoTitle: string; metaDescription: string; slug: string; imageRef: string; imageAlt: string; audioRef: string; sources: string; aiAssisted: boolean;
 };
-const EMPTY: Draft = { title: "", kicker: "", summary: "", body: "", edition: "bn", section: "national", author: "", district: "", tags: [], flags: [], priority: "Normal", publishAt: "", seoTitle: "", metaDescription: "", slug: "", imageRef: "", imageAlt: "", audioRef: "", sources: "", premium: false, aiAssisted: false };
+const EMPTY: Draft = { title: "", kicker: "", summary: "", body: "", edition: "bn", section: "national", author: "", district: "", tags: [], flags: [], priority: "Normal", publishAt: "", seoTitle: "", metaDescription: "", slug: "", imageRef: "", imageAlt: "", audioRef: "", sources: "", aiAssisted: false };
 const REVIEW = ["Submitted", "Under review", "Fact checking", "Legal review"];
 
 function fromRec(r: Rec): Draft {
@@ -68,7 +68,7 @@ export function StoryEditor({ id }: { id?: string }) {
     const revisions = [...(((rec?.revisions as unknown[]) ?? []) as { at: string; by: string; title: string; body: string }[]), { at: new Date().toISOString(), by: session.name, title: d.title, body: d.body }].slice(-10);
     if (!id) {
       const created = await saveStory({ title: d.title || "Untitled", kicker: d.kicker, summary: d.summary, body: paras, edition: d.edition, section: d.section, tags: d.tags, district: d.district, seoTitle: d.seoTitle, metaDescription: d.metaDescription, slug: d.slug, imageRef: d.imageRef, imageAlt: d.imageAlt, audioRef: d.audioRef, sources: d.sources, flags: d.flags, status: String(patch.status ?? "Draft"), origin: d.aiAssisted ? "ai" : "newsroom" });
-      await data.update("articles", created.id, { author: d.author || session.name, priority: d.priority, premium: d.premium, revisions });
+      await data.update("articles", created.id, { author: d.author || session.name, priority: d.priority, revisions });
       toast(note);
       router.replace(`/admin/stories/${created.id}`);
       return;
@@ -186,7 +186,6 @@ export function StoryEditor({ id }: { id?: string }) {
                 <div className="flex flex-wrap gap-1.5">{SENSITIVITY.map((f) => <button key={f} type="button" onClick={() => set({ flags: d.flags.includes(f) ? d.flags.filter((x) => x !== f) : [...d.flags, f] })} className={cx("rounded-full border px-2.5 py-1 text-xs", d.flags.includes(f) ? "border-red-300 bg-red-50 text-red-700" : "border-slate-200 text-slate-600")}>{f}</button>)}</div>
                 <p className="mt-1 text-xs text-slate-500">Court and security matters go to legal review; unverified or health claims go to fact checking.</p>
               </div>
-              <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary" checked={d.premium} onChange={(e) => set({ premium: e.target.checked })} />Premium (members only)</label>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary" checked={d.aiAssisted} onChange={(e) => set({ aiAssisted: e.target.checked })} />AI-assisted (shown to readers)</label>
             </div>
           </Card>

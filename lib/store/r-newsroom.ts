@@ -12,11 +12,11 @@ const articleSeed = [
   ...siteArticles.map((a) => ({
     id: `art-${a.id}`, title: a.title, edition: a.lang, section: a.section, type: a.type, author: siteAuthors.find((x) => x.slug === a.author)?.name[a.lang] ?? a.author,
     district: a.district ?? "", status: a.correction ? "Corrected" : "Published", priority: a.breaking ? "Breaking" : "Normal", flags: [], publishAt: a.published,
-    summary: a.summary, body: a.body.join("\n\n"), kicker: a.shoulder ?? "", tags: a.tags, seoTitle: a.title, premium: a.id === 100112 || a.id === 200112, aiAssisted: Boolean(a.aiAssisted), views: 1000 + (a.id % 97) * 311,
+    summary: a.summary, body: a.body.join("\n\n"), kicker: a.shoulder ?? "", tags: a.tags, seoTitle: a.title, aiAssisted: Boolean(a.aiAssisted), views: 1000 + (a.id % 97) * 311,
   })),
   ...stories.filter((s) => !siteArticles.some((a) => a.id === s.id)).map((s) => ({
     id: `art-${s.id}`, title: s.title, edition: s.edition, section: "national", type: s.flags.includes("Investigative") ? "investigative" : "news", author: s.author, district: "",
-    status: s.status, priority: "Normal", flags: s.flags.filter((f) => FLAGS.some((g) => g.toLowerCase().startsWith(f.toLowerCase().slice(0, 5)))), publishAt: "", summary: "", seoTitle: "", premium: false, aiAssisted: false, views: 0,
+    status: s.status, priority: "Normal", flags: s.flags.filter((f) => FLAGS.some((g) => g.toLowerCase().startsWith(f.toLowerCase().slice(0, 5)))), publishAt: "", summary: "", seoTitle: "", aiAssisted: false, views: 0,
   })),
 ];
 
@@ -57,7 +57,7 @@ export const newsroomResources = [
       text("district", "District"), sel("status", "Status", STATUSES, L), sel("priority", "Priority", ["Normal", "Developing", "Breaking"], L), multi("flags", "Sensitivity flags", FLAGS),
       dt("publishAt", "Publish at"), text("kicker", "Kicker"), area("summary", "Standfirst / summary"), area("body", "Body (one paragraph per line)"), tags("tags", "Tags"),
       text("seoTitle", "SEO title"), text("metaDescription", "Meta description"), text("slug", "URL slug"), text("imageRef", "Featured image"), text("imageAlt", "Image alt text"), text("audioRef", "Audio version"), text("videoRef", "Video"),
-      area("sources", "Sources (one per line)"), bool("premium", "Premium (members only)"), bool("aiAssisted", "AI-assisted", L), text("origin", "Origin"), num("views", "Views", L)],
+      area("sources", "Sources (one per line)"), bool("aiAssisted", "AI-assisted", L), text("origin", "Origin"), num("views", "Views", L)],
     actions: [
       { label: "Submit for review", set: { status: "Submitted" }, when: ["Draft", "Revision required"] },
       { label: "Approve", set: { status: "Approved" }, when: ["Submitted", "Under review", "Fact checking", "Legal review"] },
@@ -245,12 +245,6 @@ export const newsroomResources = [
     description: "301 and 302 redirects, and 410 for content removed for legal reasons.", title: "from",
     fields: [text("from", "From", LR), text("to", "To", L), sel("code", "Code", ["301", "302", "410"], L), num("hits", "Hits (30 days)", L), text("reason", "Reason", L)],
     seed: rows(["from", "to", "code", "hits", "reason"], [["/news/123", "/national/100101/coastal-cyclone-shelters", "301", 412, "Old URL format"], ["/bn", "/", "301", 98, "Canonical edition root"], ["/national/100099/removed-story", "", "410", 7, "Legal removal (case GOV-2026-007)"]]),
-  }),
-  res({
-    key: "epaper", label: "E-paper editions", singular: "Edition", group: "Content library", icon: "BookOpen", phase: "P3", ids: "BIZ-01 · §56",
-    description: "Daily PDF and flipbook editions with regional versions and premium access.", title: "editionDate", status: "status",
-    fields: [date("editionDate", "Edition date", LR), num("pages", "Pages", L), sel("region", "Region", ["National", "Dhaka", "Chattogram"], L), sel("status", "Status", ["Draft", "Scheduled", "Published"], L), num("downloads", "Downloads", L), bool("premium", "Premium only", L)],
-    seed: rows(["editionDate", "pages", "region", "status", "downloads", "premium"], [["2026-12-01", 16, "National", "Published", 1240, false], ["2026-11-30", 16, "National", "Published", 2210, false], ["2026-12-01", 8, "Chattogram", "Published", 310, true], ["2026-12-02", 16, "National", "Scheduled", 0, false]]),
   }),
 
   // ---------- Fact Check & trust ----------

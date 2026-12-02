@@ -2,11 +2,10 @@
 
 // Website ad slots, filled by the ad engine (lib/ads/engine). Each slot keeps
 // its size so the page never jumps, counts an impression only when at least
-// half of the ad is on screen, and is hidden for ad-free members.
+// half of the ad is on screen.
 import { useEffect, useRef, useState } from "react";
 import { decide, readCounters, readFreq, track, type Decision } from "@/lib/ads/engine";
 import { useCollection } from "@/lib/store/client";
-import { useReader } from "@/lib/reader";
 import type { Lang } from "@/lib/i18n";
 
 const L = (lang: Lang, bn: string, en: string) => (lang === "bn" ? bn : en);
@@ -68,15 +67,9 @@ function Fill({ d, lang, size, format, big }: { d: Decision | null; lang: Lang; 
   return <span className="font-mono text-xs text-slate-400">{d?.kind === "backfill" ? `${size} · Google Ad Manager` : size}</span>;
 }
 
-function useAdFree() {
-  const { reader } = useReader();
-  return !!reader && reader.plan !== "plan-free" && !!reader.plan;
-}
-
 export function AdBand({ lang, size = "728×90", h = "h-[90px]", className, slot = "category-top", sensitive, section }: { lang: Lang; size?: string; h?: string; className?: string; slot?: string; sensitive?: boolean; section?: string }) {
   const d = useDecision(slot, lang, sensitive, section);
-  const adFree = useAdFree();
-  if (adFree || d?.kind === "empty") return null;
+  if (d?.kind === "empty") return null;
   const format = String(d?.placement?.format ?? "Leaderboard");
   const filled = d && (d.kind === "campaign" || d.kind === "house");
   return (
@@ -91,8 +84,7 @@ export function AdBand({ lang, size = "728×90", h = "h-[90px]", className, slot
 
 export function SideAd({ lang, size = "300×250", h = "h-[250px]", slot = "category-sidebar", sensitive, section }: { lang: Lang; size?: string; h?: string; slot?: string; sensitive?: boolean; section?: string }) {
   const d = useDecision(slot, lang, sensitive, section);
-  const adFree = useAdFree();
-  if (adFree || d?.kind === "empty") return null;
+  if (d?.kind === "empty") return null;
   const format = String(d?.placement?.format ?? "Box");
   const filled = d && (d.kind === "campaign" || d.kind === "house");
   return (

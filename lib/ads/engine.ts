@@ -128,10 +128,9 @@ export function checkCreative(c: Rec): { ok: boolean; problems: string[] } {
 }
 
 /** Runs the active automation rules and returns the changes to apply. */
-export function runRules(db: AdDb & { rules: Rec[] }, counters: Counters, now = new Date()): { changes: Change[]; invoices: Record<string, unknown>[]; fired: Record<string, number> } {
+export function runRules(db: AdDb & { rules: Rec[] }, counters: Counters, now = new Date()): { changes: Change[]; fired: Record<string, number> } {
   const on = (id: string) => db.rules.find((r) => r.id === id)?.active !== false;
   const changes: Change[] = [];
-  const invoices: Record<string, unknown>[] = [];
   const fired: Record<string, number> = {};
   const fire = (rule: string, c: Change) => {
     changes.push(c);
@@ -147,11 +146,6 @@ export function runRules(db: AdDb & { rules: Rec[] }, counters: Counters, now = 
       }
       if (on("rule-end") && c.end && String(c.end) < today) {
         fire("rule-end", { resource: "ad-campaigns", id: c.id, patch: { status: "Completed" }, why: `Ended on ${c.end}.`, rule: "End date" });
-        if (on("rule-invoice")) {
-          const amount = Math.round(spend(c, counters));
-          invoices.push({ number: `TN-INV-AD-${String(c.id).toUpperCase()}`, customer: String(c.advertiser), kind: "Advertising", amount, vat: Math.round(amount * 0.15), issued: today, due: new Date(now.getTime() + 15 * 86400000).toISOString().slice(0, 10), status: "Draft", mushak: true });
-          fired["rule-invoice"] = (fired["rule-invoice"] ?? 0) + 1;
-        }
         continue;
       }
     }
@@ -178,7 +172,7 @@ export function runRules(db: AdDb & { rules: Rec[] }, counters: Counters, now = 
         : { resource: "ad-creatives", id: x.id, patch: { safety: "Flagged" }, why: chk.problems.join(" "), rule: "Auto-approve creatives" });
     }
   }
-  return { changes, invoices, fired };
+  return { changes, fired };
 }
 
 /* ---------- browser counters (impressions, clicks, frequency) ---------- */

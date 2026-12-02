@@ -1,23 +1,22 @@
 import { L, LR, area, bool, date, dt, email, money, multi, num, pct, phone, rating, rel, res, rows, sel, tags, text, url } from "./registry";
 
-const GATEWAYS = ["bKash", "Nagad", "Rocket", "SSLCommerz", "Card", "Bank transfer"];
 const PLATFORMS = ["Facebook", "Telegram", "WhatsApp Channel", "X", "LinkedIn", "Instagram", "TikTok", "YouTube", "Threads"];
 
 export const businessResources = [
   // ---------- Audience ----------
   res({
     key: "readers", label: "Readers", singular: "Reader", group: "Audience", icon: "Users", phase: "P3", ids: "USR-01 · USR-02 · §12",
-    description: "Reader accounts with plans, preferences and privacy requests (download and delete).", title: "name", status: "status",
-    fields: [text("name", "Name", LR), email("email", "Email", L), phone("phone", "Mobile"), text("district", "District", L), sel("plan", "Plan", ["Free", "Premium", "Family", "Student", "Corporate"], L), date("joined", "Joined", L),
+    description: "Reader accounts with preferences, follows and privacy requests (download and delete).", title: "name", status: "status",
+    fields: [text("name", "Name", LR), email("email", "Email", L), phone("phone", "Mobile"), text("district", "District", L), date("joined", "Joined", L),
       bool("verified", "Verified", L), sel("language", "Language", ["bn", "en"]), multi("follows", "Follows", ["National", "Economy", "Sports", "Fact Check", "Patuakhali", "Dhaka", "Sylhet"]),
       sel("status", "Status", ["Active", "Inactive", "Blocked", "Deletion requested"], L)],
     actions: [{ label: "Block", set: { status: "Blocked" }, when: ["Active", "Inactive"], tone: "danger" }, { label: "Reactivate", set: { status: "Active" }, when: ["Blocked", "Inactive"] }],
-    seed: rows(["name", "email", "phone", "district", "plan", "joined", "verified", "language", "follows", "status"], [
-      ["Reader One (sample)", "reader1@example.com", "+8801700000001", "Dhaka", "Premium", "2026-04-14", true, "bn", ["National", "Economy"], "Active"],
-      ["Reader Two (sample)", "reader2@example.com", "+8801700000002", "Patuakhali", "Free", "2026-05-02", true, "bn", ["Patuakhali"], "Active"],
-      ["Reader Three (sample)", "reader3@example.com", "", "London (diaspora)", "Premium", "2026-06-11", true, "en", ["National", "Fact Check"], "Active"],
-      ["Reader Four (sample)", "reader4@example.com", "+8801700000004", "Sylhet", "Student", "2026-08-20", true, "bn", ["Sports"], "Inactive"],
-      ["Reader Five (sample)", "reader5@example.com", "", "Chattogram", "Free", "2026-09-01", false, "bn", [], "Deletion requested"],
+    seed: rows(["name", "email", "phone", "district", "joined", "verified", "language", "follows", "status"], [
+      ["Reader One (sample)", "reader1@example.com", "+8801700000001", "Dhaka", "2026-04-14", true, "bn", ["National", "Economy"], "Active"],
+      ["Reader Two (sample)", "reader2@example.com", "+8801700000002", "Patuakhali", "2026-05-02", true, "bn", ["Patuakhali"], "Active"],
+      ["Reader Three (sample)", "reader3@example.com", "", "London (diaspora)", "2026-06-11", true, "en", ["National", "Fact Check"], "Active"],
+      ["Reader Four (sample)", "reader4@example.com", "+8801700000004", "Sylhet", "2026-08-20", true, "bn", ["Sports"], "Inactive"],
+      ["Reader Five (sample)", "reader5@example.com", "", "Chattogram", "2026-09-01", false, "bn", [], "Deletion requested"],
     ]),
   }),
   res({
@@ -96,10 +95,10 @@ export const businessResources = [
   res({
     key: "tickets", label: "Support tickets", singular: "Ticket", group: "Audience", icon: "LifeBuoy", phase: "P2", ids: "AUT-23 · AUT-38 · §31 §64",
     description: "Reader, advertiser and subscription enquiries with priorities, deadlines and satisfaction ratings.", title: "subject", status: "status",
-    fields: [text("subject", "Subject", LR), sel("channel", "Channel", ["Web form", "Email", "Phone", "Chatbot"], L), sel("category", "Category", ["Advertising", "Subscription", "Technical", "News complaint", "Jobs", "Other"], L), sel("priority", "Priority", ["Low", "Normal", "High"], L),
+    fields: [text("subject", "Subject", LR), sel("channel", "Channel", ["Web form", "Email", "Phone", "Chatbot"], L), sel("category", "Category", ["Advertising", "Account", "Technical", "News complaint", "Jobs", "Other"], L), sel("priority", "Priority", ["Low", "Normal", "High"], L),
       sel("status", "Status", ["Open", "Pending", "Resolved", "Closed"], L), text("assignee", "Assignee", L), rating("csat", "Satisfaction")],
     actions: [{ label: "Resolve", set: { status: "Resolved" }, when: ["Open", "Pending"], tone: "primary" }],
-    seed: rows(["subject", "channel", "category", "priority", "status", "assignee", "csat"], [["bKash payment not reflected", "Chatbot", "Subscription", "High", "Open", "Accounts", 0], ["Rate card request", "Web form", "Advertising", "Normal", "Resolved", "Ad manager", 5], ["App not loading videos", "Email", "Technical", "Normal", "Pending", "IT", 0], ["How do I submit a story?", "Chatbot", "Other", "Low", "Closed", "Bot", 4]]),
+    seed: rows(["subject", "channel", "category", "priority", "status", "assignee", "csat"], [["Login code not received", "Chatbot", "Account", "High", "Open", "IT", 0], ["Rate card request", "Web form", "Advertising", "Normal", "Resolved", "Ad manager", 5], ["App not loading videos", "Email", "Technical", "Normal", "Pending", "IT", 0], ["How do I submit a story?", "Chatbot", "Other", "Low", "Closed", "Bot", 4]]),
   }),
 
   // ---------- Revenue ----------
@@ -127,54 +126,6 @@ export const businessResources = [
     fields: [text("company", "Company", LR), text("contact", "Contact", L), sel("source", "Source", ["Website", "Email", "Referral", "Campaign", "Event"], L), sel("stage", "Stage", ["New", "Contacted", "Proposal sent", "Negotiation", "Won", "Lost"], L), money("value", "Value", L), text("owner", "Owner", L), text("next", "Next step", L), num("score", "Lead score")],
     actions: [{ label: "Mark won", set: { stage: "Won" }, when: ["Proposal sent", "Negotiation"], tone: "primary" }, { label: "Mark lost", set: { stage: "Lost" }, when: ["New", "Contacted", "Proposal sent", "Negotiation"], tone: "danger" }],
     seed: rows(["company", "contact", "source", "stage", "value", "owner", "next", "score"], [["Sample Mobile Wallet", "Marketing head", "Website", "Proposal sent", 180000, "Ad manager", "Follow up Thursday", 78], ["Sample University", "Admissions", "Website", "New", 0, "Unassigned", "Media kit sent automatically", 40], ["Sample Electronics", "Sales head", "Referral", "Negotiation", 95000, "Ad manager", "Call tomorrow", 66], ["Sample Hospital", "PR officer", "Event", "Contacted", 50000, "Ad manager", "Send rate card", 52]]),
-  }),
-  res({
-    key: "plans", label: "Membership plans", singular: "Plan", group: "Revenue", icon: "Award", phase: "P3", ids: "REV-07 · §30",
-    description: "Free, premium, family, student and corporate plans. Changes here show on the public membership page.", title: "name",
-    fields: [text("name", "Plan", LR), money("price", "Price (৳)", L), sel("period", "Billing", ["Free", "Monthly", "Annual"], L), tags("benefits", "Benefits"), bool("adFree", "Ad-free", L), num("trialDays", "Free trial days"), bool("active", "Active", L), num("members", "Members", L)],
-    seed: [
-      { id: "plan-free", name: "Free", price: 0, period: "Free", benefits: ["All news", "Newsletters", "3 premium stories a month"], adFree: false, trialDays: 0, active: true, members: 48250 },
-      { id: "plan-monthly", name: "Premium", price: 99, period: "Monthly", benefits: ["Unlimited premium stories", "Ad-free reading", "E-paper"], adFree: true, trialDays: 7, active: true, members: 1820 },
-      { id: "plan-annual", name: "Premium annual", price: 999, period: "Annual", benefits: ["Everything in Premium", "Two months free"], adFree: true, trialDays: 7, active: true, members: 640 },
-      { id: "plan-family", name: "Family", price: 199, period: "Monthly", benefits: ["Up to 4 readers", "Ad-free"], adFree: true, trialDays: 0, active: true, members: 120 },
-      { id: "plan-student", name: "Student", price: 49, period: "Monthly", benefits: ["Premium with a student ID"], adFree: true, trialDays: 0, active: true, members: 310 },
-      { id: "plan-corporate", name: "Corporate", price: 9999, period: "Annual", benefits: ["25 seats", "Invoice billing"], adFree: true, trialDays: 0, active: true, members: 8 },
-    ],
-  }),
-  res({
-    key: "members", label: "Subscriptions", singular: "Subscription", group: "Revenue", icon: "CreditCard", phase: "P3", ids: "REV-07 · AUT-36 · §30 §37 (automation)",
-    description: "Reader subscriptions with gateway, renewal and retry status.", title: "reader", status: "status",
-    fields: [text("reader", "Reader", LR), rel("plan", "Plan", "plans", L), sel("status", "Status", ["Trial", "Active", "Past due", "Cancelled", "Expired"], L), date("started", "Started", L), date("renews", "Renews", L), sel("gateway", "Gateway", GATEWAYS, L), bool("autoRenew", "Auto-renew")],
-    actions: [{ label: "Cancel", set: { status: "Cancelled" }, when: ["Trial", "Active", "Past due"], tone: "danger" }],
-    seed: rows(["reader", "plan", "status", "started", "renews", "gateway", "autoRenew"], [["Reader One (sample)", "plan-monthly", "Active", "2026-04-14", "2026-12-14", "bKash", true], ["Reader Three (sample)", "plan-annual", "Active", "2026-06-11", "2027-06-11", "Card", true], ["Reader Four (sample)", "plan-student", "Past due", "2026-08-20", "2026-11-20", "Nagad", true], ["Reader Six (sample)", "plan-monthly", "Trial", "2026-11-28", "2026-12-05", "SSLCommerz", true], ["Reader Seven (sample)", "plan-family", "Cancelled", "2026-03-01", "2026-10-01", "Rocket", false]]),
-  }),
-  res({
-    key: "invoices", label: "Invoices", singular: "Invoice", group: "Revenue", icon: "Receipt", phase: "P2", ids: "AUT-39 · §31 §39 (automation)",
-    description: "Advertising, subscription, sponsored and event invoices with VAT. VAT invoices follow the Mushak-6.3 format.", title: "number", status: "status",
-    fields: [text("number", "Invoice no.", LR), text("customer", "Customer", L), sel("kind", "Type", ["Advertising", "Subscription", "Sponsored", "Event", "Jobs", "Classified"], L), money("amount", "Amount", L), money("vat", "VAT"), date("issued", "Issued", L), date("due", "Due", L),
-      sel("status", "Status", ["Draft", "Sent", "Paid", "Overdue", "Void"], L), bool("mushak", "Mushak-6.3 format")],
-    actions: [{ label: "Send", set: { status: "Sent" }, when: ["Draft"] }, { label: "Mark paid", set: { status: "Paid" }, when: ["Sent", "Overdue"], tone: "primary" }, { label: "Void", set: { status: "Void" }, when: ["Draft", "Sent"], tone: "danger" }],
-    seed: rows(["number", "customer", "kind", "amount", "vat", "issued", "due", "status", "mushak"], [["TN-INV-2026-0098", "Sample Telecom", "Advertising", 120000, 18000, "2026-11-01", "2026-11-30", "Overdue", true], ["TN-INV-2026-0099", "Sample Bank", "Sponsored", 80000, 12000, "2026-11-30", "2026-12-15", "Paid", true], ["TN-INV-2026-0100", "Sample Real Estate", "Advertising", 45000, 6750, "2026-12-01", "2026-12-31", "Sent", true], ["TN-INV-2026-0101", "Corporate reader (sample)", "Subscription", 9999, 1500, "2026-12-01", "2026-12-15", "Draft", true], ["TN-INV-2026-0102", "Job advertiser (sample)", "Jobs", 3000, 450, "2026-12-01", "2026-12-08", "Paid", true]]),
-  }),
-  res({
-    key: "payments", label: "Payments", singular: "Payment", group: "Revenue", icon: "Wallet", phase: "P3", ids: "AUT-39 · §31 §40 (automation)",
-    description: "Payments from bKash, Nagad, Rocket, SSLCommerz, cards and bank transfers, matched to invoices.", title: "ref", status: "status",
-    fields: [text("ref", "Transaction ref", LR), sel("gateway", "Gateway", GATEWAYS, L), money("amount", "Amount", L), text("invoice", "Invoice", L), text("payer", "Payer", L), dt("receivedAt", "Received", L), sel("status", "Status", ["Pending", "Verified", "Failed", "Refunded", "Duplicate"], L)],
-    actions: [{ label: "Verify", set: { status: "Verified" }, when: ["Pending"], tone: "primary" }],
-    seed: rows(["ref", "gateway", "amount", "invoice", "payer", "receivedAt", "status"], [["BK8XYZ123", "bKash", 99, "Subscription", "Reader One (sample)", "2026-11-14T10:00", "Verified"], ["NG45ABC789", "Nagad", 49, "Subscription", "Reader Four (sample)", "2026-11-20T09:00", "Failed"], ["SSL-77812", "SSLCommerz", 92000, "TN-INV-2026-0099", "Sample Bank", "2026-12-01T11:20", "Verified"], ["BANK-2211", "Bank transfer", 3450, "TN-INV-2026-0102", "Job advertiser (sample)", "2026-12-01T12:05", "Pending"], ["BK8XYZ123-2", "bKash", 99, "Subscription", "Reader One (sample)", "2026-11-14T10:01", "Duplicate"]]),
-  }),
-  res({
-    key: "refunds", label: "Refunds", singular: "Refund", group: "Revenue", icon: "RotateCcw", phase: "P3", ids: "AUT-39 · §31",
-    description: "Refund requests. Approval is required before money moves.", title: "payment", status: "status",
-    fields: [text("payment", "Payment", LR), money("amount", "Amount", L), text("reason", "Reason", L), sel("status", "Status", ["Requested", "Approved", "Processed", "Rejected"], L), text("approver", "Approver", L)],
-    actions: [{ label: "Approve", set: { status: "Approved" }, when: ["Requested"], tone: "primary" }, { label: "Reject", set: { status: "Rejected" }, when: ["Requested"], tone: "danger" }],
-    seed: rows(["payment", "amount", "reason", "status", "approver"], [["BK8XYZ123-2", 99, "Duplicate charge", "Approved", "Accounts manager"], ["SSL-70001", 999, "Cancelled within 7 days", "Requested", ""]]),
-  }),
-  res({
-    key: "donations", label: "Donations", singular: "Donation", group: "Revenue", icon: "Heart", phase: "P3", ids: "REV-07 · §32",
-    description: "Reader donations supporting independent journalism.", title: "donor",
-    fields: [text("donor", "Donor", LR), money("amount", "Amount", L), sel("gateway", "Gateway", GATEWAYS, L), bool("recurring", "Monthly", L), date("date", "Date", L), bool("anonymous", "Anonymous")],
-    seed: rows(["donor", "amount", "gateway", "recurring", "date", "anonymous"], [["Reader Eight (sample)", 500, "bKash", false, "2026-11-29", false], ["Anonymous", 2000, "Card", true, "2026-11-30", true], ["Reader Nine (sample)", 200, "Nagad", true, "2026-12-01", false]]),
   }),
 
   // ---------- Marketplace & expansion ----------

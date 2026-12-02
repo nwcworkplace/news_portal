@@ -9,18 +9,17 @@ export * from "./registry";
 export { ROLES } from "./r-ops";
 
 /** Admin sections, in sidebar order. */
-export const GROUP_ORDER = ["AI Studio", "Content", "Media", "Ads", "Audience", "Revenue", "Marketplace", "Data", "Growth & SEO", "Team & security", "Settings"];
+export const GROUP_ORDER = ["AI Studio", "Content", "Media", "Ads", "Audience", "Marketplace", "Data", "Growth & SEO", "Team & security", "Settings"];
 
 /** Which admin section each module lives in. */
 const SECTION: Record<string, string> = {
   articles: "Content", assignments: "Content", pitches: "Content", calendar: "Content", breaking: "Content", "live-updates": "Content", corrections: "Content", translations: "Content",
   categories: "Content", tags: "Content", authors: "Content", locations: "Content", pages: "Content", menus: "Content", redirects: "Content",
   "fact-checks": "Content", complaints: "Content", "reader-reports": "Content", "legal-requests": "Content",
-  media: "Media", videos: "Media", podcasts: "Media", galleries: "Media", "web-stories": "Media", epaper: "Media",
+  media: "Media", videos: "Media", podcasts: "Media", galleries: "Media", "web-stories": "Media",
   "ai-jobs": "AI Studio", prompts: "AI Studio", pipelines: "AI Studio", "pipeline-runs": "AI Studio", voices: "AI Studio", "video-projects": "AI Studio",
   advertisers: "Ads", "ad-campaigns": "Ads", "ad-creatives": "Ads", "ad-placements": "Ads", "ad-rules": "Ads", sponsored: "Ads", "crm-leads": "Ads",
   readers: "Audience", comments: "Audience", newsletters: "Audience", subscribers: "Audience", push: "Audience", "social-posts": "Audience", polls: "Audience", quizzes: "Audience", submissions: "Audience", tickets: "Audience",
-  plans: "Revenue", members: "Revenue", payments: "Revenue", invoices: "Revenue", refunds: "Revenue", donations: "Revenue",
   jobs: "Marketplace", "job-applications": "Marketplace", classifieds: "Marketplace", businesses: "Marketplace", events: "Marketplace", registrations: "Marketplace",
   elections: "Data", matches: "Data", "market-rates": "Data", "data-feeds": "Data", sources: "Data", "news-leads": "Data",
   "seo-issues": "Growth & SEO", experiments: "Growth & SEO", campaigns: "Growth & SEO", "utm-links": "Growth & SEO",
@@ -39,7 +38,6 @@ const GROUP_WRITERS: Record<string, string[]> = {
   Media: ["Editor-in-Chief", "Executive Editor", "Shift-in-charge", "Desk Editor", "Sub-editor", "Photojournalist", "Video Journalist", "SEO Manager"],
   Ads: ["Managing Director", "Ad Manager", "Accounts Manager"],
   Audience: ["Editor-in-Chief", "Shift-in-charge", "Social Media Manager", "Moderator"],
-  Revenue: ["Managing Director", "Ad Manager", "Accounts Manager"],
   Marketplace: ["Managing Director", "Ad Manager", "Moderator"],
   Data: ["Editor-in-Chief", "Shift-in-charge", "Desk Editor", "IT Administrator"],
   "Growth & SEO": ["SEO Manager", "Social Media Manager", "Editor-in-Chief"],

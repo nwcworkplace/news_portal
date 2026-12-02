@@ -39,8 +39,8 @@ export function RolesMatrix() {
 }
 
 const FEATURES: [string, string][] = [
-  ["aiAssist", "AI news assistant on the website"], ["comments", "Reader comments"], ["memberships", "Membership and checkout"], ["paywall", "Metered paywall"], ["liveBlog", "Live blogs"],
-  ["webPush", "Browser push alerts"], ["jobs", "Jobs portal"], ["classifieds", "Classifieds"], ["epaper", "E-paper"], ["cookieBanner", "Cookie consent banner"],
+  ["aiAssist", "AI news assistant on the website"], ["comments", "Reader comments"], ["liveBlog", "Live blogs"],
+  ["webPush", "Browser push alerts"], ["jobs", "Jobs portal"], ["classifieds", "Classifieds"], ["cookieBanner", "Cookie consent banner"],
 ];
 const DEFAULT = { siteNameBn: "ট্রু নিউজ", siteNameEn: "True News", tagline: "সত্য খবর, যাচাই করা খবর", email: "newsroom@truenews.press", phone: "", address: "", editor: "", publisher: "", facebook: "", youtube: "", features: Object.fromEntries(FEATURES.map(([k]) => [k, true])) as Record<string, boolean> };
 

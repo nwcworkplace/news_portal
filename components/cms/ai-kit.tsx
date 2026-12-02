@@ -57,7 +57,7 @@ export async function saveStory(d: StoryDraft) {
     title: d.title, edition: d.edition, section: d.section || "national", type: "news", author: `${s.name}${d.origin === "ai" ? " (AI-assisted)" : ""}`, district: d.district ?? "",
     status: d.status ?? "Draft", priority: "Normal", flags: d.flags ?? [], publishAt: d.status === "Published" ? new Date().toISOString().slice(0, 16) : "",
     kicker: d.kicker ?? "", summary: d.summary ?? "", body: d.body.join("\n\n"), tags: d.tags ?? [], seoTitle: d.seoTitle ?? "", metaDescription: d.metaDescription ?? "", slug: d.slug ?? "",
-    imageRef: d.imageRef ?? "", imageAlt: d.imageAlt ?? "", audioRef: d.audioRef ?? "", videoRef: "", sources: d.sources ?? "", premium: false, aiAssisted: d.origin === "ai", origin: d.origin ?? "newsroom", views: 0, counterpart: d.counterpart ?? "",
+    imageRef: d.imageRef ?? "", imageAlt: d.imageAlt ?? "", audioRef: d.audioRef ?? "", videoRef: "", sources: d.sources ?? "", aiAssisted: d.origin === "ai", origin: d.origin ?? "newsroom", views: 0, counterpart: d.counterpart ?? "",
   });
 }
 

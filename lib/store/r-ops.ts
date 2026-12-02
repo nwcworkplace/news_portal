@@ -154,6 +154,6 @@ export const opsResources = [
     key: "utm-links", label: "Tracking links", singular: "Tracking link", group: "Platform", icon: "Link2", phase: "P2", ids: "ANL-01 · §35",
     description: "UTM-tagged links for social, newsletters and campaigns.", title: "label",
     fields: [text("label", "Label", LR), url("url", "Destination", L), text("source", "utm_source", L), text("medium", "utm_medium", L), text("campaign", "utm_campaign", L), num("clicks", "Clicks", L)],
-    seed: rows(["label", "url", "source", "medium", "campaign", "clicks"], [["Cyclone story on Facebook", "https://truenews.press/national/100101/coastal-cyclone-shelters", "facebook", "social", "breaking", 18402], ["Morning briefing link", "https://truenews.press/", "newsletter", "email", "morning_bn", 3120], ["Membership page from podcast", "https://truenews.press/membership", "podcast", "audio", "sponsor_read", 211]]),
+    seed: rows(["label", "url", "source", "medium", "campaign", "clicks"], [["Cyclone story on Facebook", "https://truenews.press/national/100101/coastal-cyclone-shelters", "facebook", "social", "breaking", 18402], ["Morning briefing link", "https://truenews.press/", "newsletter", "email", "morning_bn", 3120], ["Podcast show notes", "https://truenews.press/podcasts", "podcast", "audio", "show_notes", 211]]),
   }),
 ];

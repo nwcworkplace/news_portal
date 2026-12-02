@@ -39,7 +39,6 @@ const sectionHref = (lang: Lang, slug: string) =>
 
 export function services(lang: Lang) {
   return [
-    ["/epaper", L(lang, "ই-পেপার", "E-paper")],
     ["/jobs", L(lang, "চাকরি", "Jobs")],
     ["/classifieds", L(lang, "শ্রেণিবদ্ধ বিজ্ঞাপন", "Classifieds")],
     ["/directory", L(lang, "ব্যবসা নির্দেশিকা", "Business directory")],
@@ -58,8 +57,6 @@ export function services(lang: Lang) {
 
 export function joinLinks(lang: Lang) {
   return [
-    ["/membership", L(lang, "সদস্যপদ", "Membership")],
-    ["/donate", L(lang, "সহায়তা করুন", "Support us")],
     ["/advertise", L(lang, "বিজ্ঞাপন দিন", "Advertise")],
     ["/send-news", L(lang, "খবর পাঠান", "Send us news")],
     ["/secure-tip", L(lang, "গোপনে তথ্য দিন", "Send a secure tip")],
@@ -123,7 +120,6 @@ export function Header({ lang }: { lang: Lang }) {
               </Link>
             ))}
             <Link href={href(lang, "/tv")} className="shrink-0 rounded px-2.5 py-1 hover:bg-wash">{d.tv}</Link>
-            <Link href={href(lang, "/epaper")} className="shrink-0 rounded px-2.5 py-1 hover:bg-wash">{L(lang, "ই-পেপার", "E-paper")}</Link>
             <Link href={href(lang, "/fact-check")} className="shrink-0 rounded bg-brand-soft px-2.5 py-1 font-semibold text-brand-ink hover:bg-brand hover:text-white">{d.factCheck}</Link>
           </div>
           <NavSearch lang={lang} />

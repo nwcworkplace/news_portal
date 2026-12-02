@@ -24,7 +24,6 @@ export function Dashboard() {
   const runs = useCollection("pipeline-runs");
   const pipelines = useCollection("pipelines");
   const subs = useCollection("subscribers");
-  const members = useCollection("members");
   const [now, setNow] = useState<Date | null>(null);
   const [counters, setCounters] = useState({});
   useEffect(() => { setNow(new Date()); setCounters(readCounters()); }, []);
@@ -55,7 +54,7 @@ export function Dashboard() {
         <Stat label="AI requests today" value={aiToday.length} note={`${usd(aiToday.reduce((n, j) => n + Number(j.cost ?? 0), 0))} spent`} icon="Sparkles" tone="ai" />
         <Stat label="Ad revenue (live flights)" value={money(adRevenue)} note={`${direct.filter((c) => c.status === "Live").length} live campaigns`} icon="Megaphone" />
         <Stat label="Comments to moderate" value={(comments.rows ?? []).filter((c) => c.status === "Pending" || c.status === "Flagged").length} icon="MessagesSquare" tone="warn" />
-        <Stat label="Members & subscribers" value={((members.rows ?? []).filter((m) => m.status === "Active" || m.status === "Trial").length + (subs.rows ?? []).filter((s) => s.status === "Subscribed").length).toLocaleString()} note="paying + newsletter" icon="Users" />
+        <Stat label="Newsletter subscribers" value={(subs.rows ?? []).filter((s) => s.status === "Subscribed").length.toLocaleString()} note="confirmed sign-ups" icon="Users" />
       </div>
 
       <div className="grid gap-5 2xl:grid-cols-[1.5fr_1fr]">

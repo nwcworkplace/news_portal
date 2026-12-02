@@ -1,7 +1,7 @@
 import { articlePath, byLang, categories, divisions, type Article } from "./data";
 import { href, type Lang } from "./i18n";
 
-/** Compact story list passed to client widgets (assistant, e-paper, account, web stories). */
+/** Compact story list passed to client widgets (assistant, account, web stories). */
 export function storyIndex(lang: Lang, limit = 400) {
   return byLang(lang)
     .slice(0, limit)

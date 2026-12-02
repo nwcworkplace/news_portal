@@ -19,7 +19,6 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       { name: "সর্বশেষ", url: "/latest" },
-      { name: "ই-পেপার", url: "/epaper" },
       { name: "English", url: "/en" },
     ],
   };

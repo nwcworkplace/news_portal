@@ -44,7 +44,6 @@ export function AdsDashboard() {
       const name = ch.resource === "ad-campaigns" ? db.campaigns.find((x) => x.id === ch.id)?.name : db.creatives.find((x) => x.id === ch.id)?.name;
       lines.push(`${ch.rule}: ${String(name)} → ${Object.entries(ch.patch).map(([k, v]) => `${k} ${v}`).join(", ")}. ${ch.why}`);
     }
-    for (const inv of res.invoices) { await data.create("invoices", inv); lines.push(`Monthly invoices: created ${String(inv.number)} for ${money(Number(inv.amount))} + VAT.`); }
     for (const [ruleId, n] of Object.entries(res.fired)) {
       const r = (rules.rows ?? []).find((x) => x.id === ruleId);
       if (r) await data.update("ad-rules", ruleId, { fired: Number(r.fired ?? 0) + n, lastFired: new Date().toISOString().slice(0, 16) });
@@ -77,7 +76,7 @@ export function AdsDashboard() {
 
   return (
     <div>
-      <PageHeader title="Ads dashboard" icon="Gauge" sub="Ads run themselves: the engine fills every slot on the website by priority, pacing, targeting, frequency caps and brand safety, then backfill, then house ads. Rules pause weak creatives, stop campaigns at budget and raise invoices."
+      <PageHeader title="Ads dashboard" icon="Gauge" sub="Ads run themselves: the engine fills every slot on the website by priority, pacing, targeting, frequency caps and brand safety, then backfill, then house ads. Rules pause weak creatives, stop campaigns at budget or end date and check new creatives."
         actions={<Button tone="primary" icon="RefreshCw" busy={busy === "auto"} onClick={() => automate(true).then((n) => toast(n ? `${n} automatic changes` : "Nothing to change"))}>Run automation & sync</Button>} />
       <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Ad revenue (direct, this flight)" value={money(revenue)} note={`${liveCount} live campaigns`} icon="DollarSign" tone="good" />
