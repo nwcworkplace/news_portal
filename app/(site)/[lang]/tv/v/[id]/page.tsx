@@ -42,7 +42,7 @@ export default async function VideoPage({ params }: P) {
   };
   return (
     <div className="pb-6">
-      <AdBand lang={lang} />
+      <AdBand lang={lang} slot="video-top" />
       <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
         <article className="min-w-0">
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
@@ -69,7 +69,7 @@ export default async function VideoPage({ params }: P) {
           </details>
         </article>
         <aside className="grid content-start gap-5">
-          <SideAd lang={lang} />
+          <SideAd lang={lang} slot="article-sidebar" />
           <section>
             <SectionTitle lang={lang} title={L(lang, "পরের ভিডিও", "Up next")} />
             <div className="grid gap-4">{same.slice(0, 4).map((x) => <Link key={x.id} href={href(lang, `/tv/v/${x.id}`)} className="grid grid-cols-[8rem_1fr] gap-3 text-sm font-semibold hover:text-[#B00000]"><span className="block aspect-video rounded" style={{ background: `linear-gradient(135deg, ${x.tone[0]}, ${x.tone[1]})` }} /><span>{x.title}<span className="block text-xs font-normal text-slate-500">{ago(lang, x.published)}</span></span></Link>)}</div>

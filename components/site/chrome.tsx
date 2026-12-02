@@ -60,6 +60,7 @@ export function joinLinks(lang: Lang) {
   return [
     ["/membership", L(lang, "সদস্যপদ", "Membership")],
     ["/donate", L(lang, "সহায়তা করুন", "Support us")],
+    ["/advertise", L(lang, "বিজ্ঞাপন দিন", "Advertise")],
     ["/send-news", L(lang, "খবর পাঠান", "Send us news")],
     ["/secure-tip", L(lang, "গোপনে তথ্য দিন", "Send a secure tip")],
     ["/complaints", L(lang, "অভিযোগ ও সংশোধন", "Complaints & corrections")],

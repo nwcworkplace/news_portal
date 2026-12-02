@@ -52,6 +52,8 @@ export default async function ArticlePage({ params }: P) {
   const url = `https://truenews.press${href(lang, articlePath(a))}`;
   // Exclusive stories are premium in the demo, to show the metered paywall.
   const premium = !!a.exclusive;
+  // Brand safety: paid ads stay off stories about death, disasters, crime or courts.
+  const sensitive = !!a.breaking || a.section === "law-crime" || /ঘূর্ণিঝড়|দুর্ঘটনা|নিহত|মৃত্যু|হত্যা|cyclone|killed|death|murder|flood/i.test(`${a.title} ${a.summary}`);
   const more = byLang(lang).filter((x) => x.id !== a.id && x.section === a.section && !related.includes(x)).slice(0, 8);
   const popular = byLang(lang).filter((x) => x.id !== a.id).sort((p, q) => ((q.id * 7) % 13) - ((p.id * 7) % 13)).slice(0, 5);
 
@@ -89,7 +91,7 @@ export default async function ArticlePage({ params }: P) {
     <div key={i}>
       <p>{p}</p>
       {i === 0 && readAlso[0] && <ReadAlso lang={lang} a={readAlso[0]} />}
-      {i === 1 && a.type !== "sponsored" && <AdBand lang={lang} size="300×250 / fluid" h="h-[250px]" className="[&>div]:max-w-[300px]" />}
+      {i === 1 && a.type !== "sponsored" && <AdBand lang={lang} slot="article-inline" sensitive={sensitive} section={a.section} size="300×250 / fluid" h="h-[250px]" className="[&>div]:max-w-[300px]" />}
       {i === 2 && readAlso[1] && <ReadAlso lang={lang} a={readAlso[1]} />}
     </div>
   ));
@@ -98,7 +100,7 @@ export default async function ArticlePage({ params }: P) {
     <div>
       <ReadingProgress />
       <HistoryRecorder id={a.id} />
-      <AdBand lang={lang} />
+      <AdBand lang={lang} slot="article-top" sensitive={sensitive} section={a.section} />
       <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
         <article className="min-w-0">
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
@@ -206,7 +208,7 @@ export default async function ArticlePage({ params }: P) {
         </article>
 
         <aside className="grid content-start gap-6 print:hidden">
-          <SideAd lang={lang} />
+          <SideAd lang={lang} slot="article-sidebar" sensitive={sensitive} section={a.section} />
           <Tabs
             tabs={[
               { label: d.latest, content: <NumberedList items={latest} /> },
@@ -219,7 +221,7 @@ export default async function ArticlePage({ params }: P) {
               {related.map((r) => <ListItem key={r.id} a={r} summary={false} />)}
             </section>
           )}
-          <div className="lg:sticky lg:top-16"><SideAd lang={lang} size="300×600" h="h-[600px]" /></div>
+          <div className="lg:sticky lg:top-16"><SideAd lang={lang} slot="article-half-page" sensitive={sensitive} section={a.section} size="300×600" h="h-[600px]" /></div>
         </aside>
       </div>
 

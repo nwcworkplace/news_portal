@@ -1,6 +1,6 @@
 // Resource registry: one definition per entity drives the admin screens, the
 // demo data, the REST API (/api/v1) and the generated SQL schema.
-import type { Phase } from "@/lib/admin-nav";
+export type Phase = "P1" | "P2" | "P3";
 
 export type FieldType =
   | "text" | "textarea" | "number" | "money" | "percent" | "select" | "multiselect" | "date" | "datetime"
@@ -33,8 +33,8 @@ export interface Resource {
   singular: string;
   group: string;
   icon: string;
-  phase: Phase;
-  ids: string;
+  phase?: Phase;
+  ids?: string;
   description: string;
   title: string;
   status?: string;

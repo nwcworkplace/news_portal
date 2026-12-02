@@ -5,14 +5,14 @@ import { L, LR, area, bool, color, date, dt, email, multi, num, rel, res, rows, 
 const STATUSES = ["Assigned", "Draft", "Submitted", "Under review", "Fact checking", "Legal review", "Revision required", "Rejected", "Approved", "Embargoed", "Scheduled", "Published", "Updated", "Corrected", "Unpublished", "Retracted", "Archived"];
 const TYPES = ["news", "feature", "investigative", "explainer", "opinion", "editorial", "interview", "factcheck", "video", "obituary", "sponsored"];
 const SECTIONS = ["national", "politics", "economy", "international", "country", "sports", "entertainment", "education", "health", "technology", "environment", "probash", "opinion", "fact-check", "law-crime"];
-const FLAGS = ["Minors", "Sexual-violence victim", "Court matter", "Communal/religious", "National security", "Unverified viral claim", "Election"];
+const FLAGS = ["Minors", "Sexual-violence victim", "Court matter", "Communal/religious", "National security", "Unverified viral claim", "Election", "Death or disaster", "Health claim"];
 const DESKS = ["National", "Politics", "Economy", "Bangladesh", "International", "Sports", "Education", "Fact Check", "Studio", "English desk", "Investigations"];
 
 const articleSeed = [
   ...siteArticles.map((a) => ({
     id: `art-${a.id}`, title: a.title, edition: a.lang, section: a.section, type: a.type, author: siteAuthors.find((x) => x.slug === a.author)?.name[a.lang] ?? a.author,
     district: a.district ?? "", status: a.correction ? "Corrected" : "Published", priority: a.breaking ? "Breaking" : "Normal", flags: [], publishAt: a.published,
-    summary: a.summary, seoTitle: a.title, premium: a.id === 100112 || a.id === 200112, aiAssisted: Boolean(a.aiAssisted), views: 1000 + (a.id % 97) * 311,
+    summary: a.summary, body: a.body.join("\n\n"), kicker: a.shoulder ?? "", tags: a.tags, seoTitle: a.title, premium: a.id === 100112 || a.id === 200112, aiAssisted: Boolean(a.aiAssisted), views: 1000 + (a.id % 97) * 311,
   })),
   ...stories.filter((s) => !siteArticles.some((a) => a.id === s.id)).map((s) => ({
     id: `art-${s.id}`, title: s.title, edition: s.edition, section: "national", type: s.flags.includes("Investigative") ? "investigative" : "news", author: s.author, district: "",
@@ -55,7 +55,9 @@ export const newsroomResources = [
     title: "title", status: "status",
     fields: [text("title", "Headline", LR), sel("edition", "Edition", ["bn", "en"], L), sel("section", "Category", SECTIONS, L), sel("type", "Content type", TYPES), text("author", "Byline", L),
       text("district", "District"), sel("status", "Status", STATUSES, L), sel("priority", "Priority", ["Normal", "Developing", "Breaking"], L), multi("flags", "Sensitivity flags", FLAGS),
-      dt("publishAt", "Publish at"), area("summary", "Summary"), text("seoTitle", "SEO title"), bool("premium", "Premium (members only)"), bool("aiAssisted", "AI-assisted"), num("views", "Views", L)],
+      dt("publishAt", "Publish at"), text("kicker", "Kicker"), area("summary", "Standfirst / summary"), area("body", "Body (one paragraph per line)"), tags("tags", "Tags"),
+      text("seoTitle", "SEO title"), text("metaDescription", "Meta description"), text("slug", "URL slug"), text("imageRef", "Featured image"), text("imageAlt", "Image alt text"), text("audioRef", "Audio version"), text("videoRef", "Video"),
+      area("sources", "Sources (one per line)"), bool("premium", "Premium (members only)"), bool("aiAssisted", "AI-assisted", L), text("origin", "Origin"), num("views", "Views", L)],
     actions: [
       { label: "Submit for review", set: { status: "Submitted" }, when: ["Draft", "Revision required"] },
       { label: "Approve", set: { status: "Approved" }, when: ["Submitted", "Under review", "Fact checking", "Legal review"] },
@@ -179,7 +181,7 @@ export const newsroomResources = [
   res({
     key: "media", label: "Media library", singular: "Media item", group: "Content library", icon: "Image", phase: "P1", ids: "CMS-05 · SEC-05 · LEG-08 · §9",
     description: "Photos, video, audio and documents with credits, alt text and licences. GPS data is stripped on upload; images without rights cannot be published.", title: "title",
-    fields: [text("title", "Title", LR), sel("kind", "Kind", ["Photo", "Video", "Audio", "Document", "Graphic"], L), text("credit", "Credit", L), sel("licence", "Licence", ["Own photographer", "Agency", "Reader submission", "Handout", "Stock"], L), date("licenceExpiry", "Licence expiry", L),
+    fields: [text("title", "Title", LR), sel("kind", "Kind", ["Photo", "Video", "Audio", "Document", "Graphic", "AI image", "AI audio", "AI video"], L), text("credit", "Credit", L), bool("ai", "AI-generated", L), text("provider", "AI provider"), area("prompt", "AI prompt"), text("ref", "Stored file"), sel("licence", "Licence", ["Own photographer", "Agency", "Reader submission", "Handout", "Stock"], L), date("licenceExpiry", "Licence expiry", L),
       text("alt", "Alt text"), bool("exifStripped", "EXIF/GPS stripped", L), bool("watermark", "Watermarked"), sel("visibility", "Visibility", ["Public", "Private"], L), url("url", "File URL")],
     seed: rows(["title", "kind", "credit", "licence", "licenceExpiry", "alt", "exifStripped", "watermark", "visibility", "url"], [
       ["Cyclone shelter, Patuakhali", "Photo", "True News", "Own photographer", "", "Families entering a cyclone shelter", true, true, "Public", ""],

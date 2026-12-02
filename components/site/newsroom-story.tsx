@@ -1,0 +1,101 @@
+"use client";
+
+// Stories published from the admin (written by staff or with AI) appear on the
+// website straight away. With a database connected these come from the API;
+// in the demo they come from this browser's data.
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import type { Rec } from "@/lib/store";
+import { useCollection } from "@/lib/store/client";
+import { useFileUrl } from "@/lib/blobstore";
+import type { Lang } from "@/lib/i18n";
+import { AdBand, SideAd } from "./ad-slot";
+import { Comments } from "./live";
+import { ArticleTools, ReadingProgress, ShareIcons } from "./widgets";
+
+const L = (lang: Lang, bn: string, en: string) => (lang === "bn" ? bn : en);
+const PUB = /Published|Updated|Corrected/;
+const base = (lang: Lang, p: string) => (lang === "bn" ? p : `/en${p}`);
+
+export function useNewsroomStories(lang: Lang) {
+  const { rows } = useCollection("articles");
+  return (rows ?? []).filter((a) => a.edition === lang && a.origin && PUB.test(String(a.status))).sort((a, b) => String(b.publishAt || b.updatedAt).localeCompare(String(a.publishAt || a.updatedAt)));
+}
+
+function Img({ refId, alt, className }: { refId?: unknown; alt: string; className?: string }) {
+  const url = useFileUrl(typeof refId === "string" ? refId : null);
+  if (!url) return <div className={`bg-gradient-to-br from-slate-700 to-[#D40000] ${className ?? ""}`} />;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={url} alt={alt} className={`object-cover ${className ?? ""}`} data-keep-colour />;
+}
+
+function AiLabel({ lang }: { lang: Lang }) {
+  return <span className="inline-flex items-center gap-1 rounded bg-violet-100 px-2 py-0.5 text-xs font-semibold text-violet-800">✦ {L(lang, "এআই-সহায়তায় লেখা, সম্পাদক যাচাই করেছেন", "Written with AI assistance, checked by an editor")}</span>;
+}
+
+/** Homepage strip: the newest stories from the newsroom and AI desk. Hidden when there are none. */
+export function NewsroomFeed({ lang }: { lang: Lang }) {
+  const items = useNewsroomStories(lang).slice(0, 4);
+  if (!items.length) return null;
+  return (
+    <section className="mt-6 rounded-lg border-2 border-[#D40000]/20 p-4">
+      <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-[#D40000]"><span className="h-2 w-2 animate-pulse rounded-full bg-[#D40000] motion-reduce:animate-none" />{L(lang, "নিউজরুম থেকে সর্বশেষ", "Just in from the newsroom")}</h2>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {items.map((a) => (
+          <article key={a.id}>
+            <Link href={`${base(lang, "/story")}?id=${encodeURIComponent(a.id)}`} className="group block">
+              <Img refId={a.imageRef} alt={String(a.imageAlt ?? "")} className="aspect-[16/10] w-full rounded" />
+              <h3 className="mt-2 font-bold leading-snug group-hover:text-[#B00000]">{String(a.title)}</h3>
+            </Link>
+            {a.aiAssisted ? <p className="mt-1 text-xs text-violet-700">✦ {L(lang, "এআই-সহায়তায়", "AI-assisted")}</p> : null}
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function NewsroomStory({ lang }: { lang: Lang }) {
+  const { rows } = useCollection("articles");
+  const [id, setId] = useState<string | null>(null);
+  useEffect(() => setId(new URLSearchParams(window.location.search).get("id")), []);
+  const a: Rec | undefined = (rows ?? []).find((x) => x.id === id);
+  const audioUrl = useFileUrl(typeof a?.audioRef === "string" ? a.audioRef : null);
+  if (rows === null || id === null) return <p className="py-16 text-center text-slate-500">…</p>;
+  if (!a || !PUB.test(String(a.status))) {
+    return (
+      <div className="py-16 text-center">
+        <p className="text-lg font-semibold">{L(lang, "খবরটি পাওয়া যায়নি বা এখনো প্রকাশিত হয়নি।", "This story was not found or is not published yet.")}</p>
+        <Link href={base(lang, "/")} className="mt-3 inline-block text-[#B00000] underline">{L(lang, "প্রচ্ছদে ফিরুন", "Back to the homepage")}</Link>
+      </div>
+    );
+  }
+  const paras = String(a.body ?? "").split(/\n{2,}/).filter(Boolean);
+  const path = `${base(lang, "/story")}?id=${encodeURIComponent(a.id)}`;
+  return (
+    <div>
+      <ReadingProgress />
+      <AdBand lang={lang} slot="article-top" section={String(a.section)} sensitive={Array.isArray(a.flags) && (a.flags as string[]).length > 0} />
+      <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
+        <article className="min-w-0">
+          {a.kicker ? <p className="text-[1.05rem] font-semibold text-[#D40000]">{String(a.kicker)}</p> : null}
+          <h1 className="mt-1 text-[1.9rem] font-bold leading-tight sm:text-[2.5rem]">{String(a.title)}</h1>
+          {a.summary ? <p className="mt-3 text-lg text-slate-600">{String(a.summary)}</p> : null}
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-y border-slate-200 py-3">
+            <div className="text-sm"><b>{String(a.author ?? "")}</b><p className="text-slate-500">{L(lang, "প্রকাশ", "Published")}: {new Date(String(a.publishAt || a.updatedAt)).toLocaleString(lang === "bn" ? "bn-BD" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka" })}</p></div>
+            <ShareIcons lang={lang} title={String(a.title)} path={path} />
+          </div>
+          {a.aiAssisted ? <div className="mt-3"><AiLabel lang={lang} /></div> : null}
+          {a.imageRef ? <figure className="mt-4"><Img refId={a.imageRef} alt={String(a.imageAlt ?? "")} className="aspect-[16/9] w-full rounded" /><figcaption className="mt-2 text-sm text-slate-500">{String(a.imageAlt ?? "")}{a.aiAssisted ? ` · ${L(lang, "এআই দিয়ে তৈরি প্রতীকী ছবি", "AI-generated illustration")}` : ""}</figcaption></figure> : null}
+          {audioUrl && <div className="mt-4 rounded border border-slate-200 p-3"><p className="mb-2 text-sm font-semibold">🎧 {L(lang, "খবরটি শুনুন", "Listen to this story")}</p><audio controls src={audioUrl} className="w-full" /></div>}
+          <div className="mt-4"><ArticleTools lang={lang} id={Number(String(a.id).replace(/\D/g, "").slice(-9)) || 1} text={[a.title, ...paras].join("। ")} /></div>
+          <div className="news-body mt-5 max-w-[44rem]">{paras.map((p, i) => <div key={i}><p>{p}</p>{i === 1 && <AdBand lang={lang} slot="article-inline" size="300×250" h="h-[250px]" className="[&>div]:max-w-[300px]" />}</div>)}</div>
+          {a.sources ? <p className="mt-4 rounded bg-slate-50 p-3 text-sm text-slate-600"><b>{L(lang, "সূত্র", "Sources")}:</b> {String(a.sources)}</p> : null}
+          {Array.isArray(a.tags) && (a.tags as string[]).length > 0 && <div className="mt-5 flex flex-wrap gap-2">{(a.tags as string[]).map((t) => <Link key={t} href={`${base(lang, "/search")}?q=${encodeURIComponent(t)}`} className="rounded-full border border-slate-300 px-3 py-1 text-sm hover:border-[#D40000]">{t}</Link>)}</div>}
+          <div className="mt-8"><Comments lang={lang} articleId={Number(String(a.id).replace(/\D/g, "").slice(-9)) || 1} /></div>
+        </article>
+        <aside className="grid content-start gap-6"><SideAd lang={lang} slot="article-sidebar" /></aside>
+      </div>
+    </div>
+  );
+}

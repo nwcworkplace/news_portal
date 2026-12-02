@@ -22,7 +22,7 @@ export function Listing({ lang, title, intro, items, links, area, children }: {
 
   return (
     <div className="pb-6">
-      <AdBand lang={lang} />
+      <AdBand lang={lang} slot="category-top" />
       <PageTitle lang={lang} title={title} links={links} />
       {intro && <p className="-mt-2 mb-5 max-w-3xl text-slate-600">{intro}</p>}
       {children}
@@ -37,7 +37,7 @@ export function Listing({ lang, title, intro, items, links, area, children }: {
               {[s1, s2].filter(Boolean).map((a) => <Tile key={a.id} a={a} summary={false} size="sm" />)}
             </div>
             <div className="grid min-w-0 content-start gap-5 lg:border-l lg:border-slate-200 lg:pl-5">
-              {area ? <AreaPicker lang={lang} divisions={divs} /> : <SideAd lang={lang} />}
+              {area ? <AreaPicker lang={lang} divisions={divs} /> : <SideAd lang={lang} slot="category-sidebar" />}
             </div>
           </section>
 
@@ -47,7 +47,7 @@ export function Listing({ lang, title, intro, items, links, area, children }: {
             </section>
           )}
 
-          <AdBand lang={lang} size="970×250" h="h-[160px] sm:h-[250px]" className="[&>div]:max-w-[970px]" />
+          <AdBand lang={lang} slot="category-billboard" size="970×250" h="h-[160px] sm:h-[250px]" className="[&>div]:max-w-[970px]" />
 
           <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
             <section className="min-w-0">
@@ -58,18 +58,18 @@ export function Listing({ lang, title, intro, items, links, area, children }: {
                 <LoadMore label={L(lang, "আরও", "Load more")} initial={8} step={8}>
                   {more.flatMap((a, i) => {
                     const item = <ListItem key={a.id} a={a} />;
-                    return i === 4 ? [item, <AdBand key="in-list-ad" lang={lang} size="728×90 / 320×100" />] : [item];
+                    return i === 4 ? [item, <AdBand key="in-list-ad" lang={lang} slot="category-in-list" size="728×90 / 320×100" />] : [item];
                   })}
                 </LoadMore>
               )}
             </section>
             <aside className="grid content-start gap-6">
-              {area && <SideAd lang={lang} />}
+              {area && <SideAd lang={lang} slot="category-sidebar" />}
               <section>
                 <SectionTitle lang={lang} title={L(lang, "সর্বাধিক পঠিত", "Most read")} />
                 <NumberedList items={popular} />
               </section>
-              <div className="lg:sticky lg:top-16"><SideAd lang={lang} size="300×600" h="h-[600px]" /></div>
+              <div className="lg:sticky lg:top-16"><SideAd lang={lang} slot="half-page" size="300×600" h="h-[600px]" /></div>
             </aside>
           </div>
         </>

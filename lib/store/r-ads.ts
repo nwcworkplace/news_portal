@@ -1,0 +1,91 @@
+// Automated advertising: placements map to the ad slots on the website,
+// campaigns carry budgets, pacing and targeting, creatives are checked before
+// they serve, and rules let the ad engine optimise without manual work.
+import { L, LR, area, bool, color, date, dt, money, multi, num, rel, res, sel, text } from "./registry";
+
+export const AD_FORMATS = ["Leaderboard", "Billboard", "Box", "Half page", "Native"];
+export const AD_PAGES = ["Homepage", "Article", "Category", "Video"];
+
+export const adResources = [
+  res({
+    key: "ad-placements", label: "Ad slots", singular: "Ad slot", group: "Ads", icon: "PanelsTopLeft",
+    description: "Every ad slot on the website. The slot key matches the position on the page; the ad engine fills it from campaigns, then backfill, then house ads.", title: "name", status: "active",
+    fields: [text("name", "Slot", LR), text("slot", "Slot key", LR), sel("format", "Format", AD_FORMATS, L), text("size", "Size", L), sel("page", "Page", AD_PAGES, L), money("floor", "Floor CPM (৳)", L),
+      bool("active", "Active", L), bool("sensitiveOff", "Brand-safe (no paid ads next to sensitive stories)", L), bool("backfill", "Programmatic backfill"), bool("house", "House ads when unsold")],
+    seed: [
+      { id: "slot-top", name: "Top leaderboard", slot: "top-leaderboard", format: "Leaderboard", size: "728×90 / 320×100", page: "Homepage", floor: 160, active: true, sensitiveOff: true, backfill: true, house: true },
+      { id: "slot-rail", name: "Right rail box", slot: "right-rail", format: "Box", size: "300×250", page: "Homepage", floor: 150, active: true, sensitiveOff: true, backfill: true, house: true },
+      { id: "slot-bill", name: "Billboard", slot: "billboard", format: "Billboard", size: "970×250 / 300×250", page: "Homepage", floor: 260, active: true, sensitiveOff: true, backfill: true, house: true },
+      { id: "slot-mid", name: "Mid leaderboard", slot: "mid-leaderboard", format: "Leaderboard", size: "728×90 / 320×100", page: "Homepage", floor: 120, active: true, sensitiveOff: true, backfill: true, house: true },
+      { id: "slot-feed", name: "In-feed band", slot: "in-feed", format: "Native", size: "728×90 / 320×100", page: "Homepage", floor: 100, active: true, sensitiveOff: true, backfill: true, house: true },
+      { id: "slot-side", name: "Sidebar box", slot: "sidebar", format: "Box", size: "300×250", page: "Homepage", floor: 140, active: true, sensitiveOff: true, backfill: true, house: true },
+      { id: "slot-half", name: "Sticky half page", slot: "half-page", format: "Half page", size: "300×600", page: "Homepage", floor: 220, active: true, sensitiveOff: true, backfill: true, house: true },
+      { id: "slot-bottom", name: "Bottom leaderboard", slot: "bottom-leaderboard", format: "Leaderboard", size: "728×90 / 320×100", page: "Homepage", floor: 80, active: true, sensitiveOff: false, backfill: true, house: true },
+      { id: "slot-a-top", name: "Article top", slot: "article-top", format: "Leaderboard", size: "728×90 / 320×100", page: "Article", floor: 150, active: true, sensitiveOff: true, backfill: true, house: true },
+      { id: "slot-a-in", name: "In-article", slot: "article-inline", format: "Box", size: "300×250", page: "Article", floor: 170, active: true, sensitiveOff: true, backfill: true, house: true },
+      { id: "slot-a-side", name: "Article sidebar", slot: "article-sidebar", format: "Box", size: "300×250", page: "Article", floor: 150, active: true, sensitiveOff: true, backfill: true, house: true },
+      { id: "slot-a-half", name: "Article half page", slot: "article-half-page", format: "Half page", size: "300×600", page: "Article", floor: 200, active: true, sensitiveOff: true, backfill: true, house: true },
+      { id: "slot-c-top", name: "Category top", slot: "category-top", format: "Leaderboard", size: "728×90 / 320×100", page: "Category", floor: 120, active: true, sensitiveOff: true, backfill: true, house: true },
+      { id: "slot-c-bill", name: "Category billboard", slot: "category-billboard", format: "Billboard", size: "970×250", page: "Category", floor: 200, active: true, sensitiveOff: true, backfill: true, house: true },
+      { id: "slot-c-list", name: "Category in-list", slot: "category-in-list", format: "Native", size: "728×90 / 320×100", page: "Category", floor: 90, active: true, sensitiveOff: true, backfill: true, house: true },
+      { id: "slot-c-side", name: "Category sidebar", slot: "category-sidebar", format: "Box", size: "300×250", page: "Category", floor: 120, active: true, sensitiveOff: true, backfill: true, house: true },
+      { id: "slot-v-top", name: "Video page top", slot: "video-top", format: "Leaderboard", size: "728×90 / 320×100", page: "Video", floor: 140, active: true, sensitiveOff: false, backfill: true, house: true },
+    ],
+  }),
+  res({
+    key: "ad-campaigns", label: "Campaigns", singular: "Campaign", group: "Ads", icon: "Megaphone",
+    description: "Direct and house campaigns with budget, CPM, impression goal, pacing, frequency cap and targeting. Delivery numbers update as the ad engine serves.", title: "name", status: "status",
+    fields: [text("name", "Campaign", LR), rel("advertiser", "Advertiser", "advertisers", L), sel("priority", "Priority", ["Sponsorship", "Standard", "House"], L), multi("formats", "Formats", AD_FORMATS), multi("pages", "Pages", AD_PAGES),
+      date("start", "Start", L), date("end", "End", L), money("budget", "Budget (৳)", L), money("cpm", "CPM (৳)"), num("goal", "Impression goal"), num("delivered", "Impressions", L), num("clicks", "Clicks"), money("spend", "Spend (৳)"),
+      sel("pacing", "Pacing", ["Even", "As fast as possible", "Front-loaded"]), num("freqCap", "Max views per reader per day"), multi("targeting", "Targeting", ["Bangla edition", "English edition", "Mobile", "Desktop", "Economy", "Sports", "Education", "Technology", "Dhaka", "Chattogram"]),
+      bool("brandSafe", "Avoid sensitive stories"), bool("autoOptimise", "Auto-optimise"), sel("status", "Status", ["Draft", "Pending approval", "Scheduled", "Live", "Paused", "Completed"], L)],
+    actions: [{ label: "Approve", set: { status: "Live" }, when: ["Pending approval"], tone: "primary" }, { label: "Pause", set: { status: "Paused" }, when: ["Live"] }, { label: "Resume", set: { status: "Live" }, when: ["Paused"] }],
+    seed: [
+      { id: "cmp-1", name: "December data packs", advertiser: "adv-2", priority: "Standard", formats: ["Leaderboard", "Billboard"], pages: ["Homepage", "Article", "Video"], start: "2026-12-01", end: "2026-12-31", budget: 250000, cpm: 180, goal: 1400000, delivered: 61000, clicks: 520, spend: 10980, pacing: "Even", freqCap: 6, targeting: ["Bangla edition", "Mobile", "Desktop"], brandSafe: true, autoOptimise: true, status: "Live" },
+      { id: "cmp-2", name: "Bank digital-safety sponsorship", advertiser: "adv-1", priority: "Sponsorship", formats: ["Box", "Half page"], pages: ["Homepage", "Article", "Category"], start: "2026-11-30", end: "2026-12-07", budget: 80000, cpm: 220, goal: 360000, delivered: 64000, clicks: 790, spend: 14080, pacing: "Even", freqCap: 4, targeting: [], brandSafe: true, autoOptimise: true, status: "Live" },
+      { id: "cmp-3", name: "Winter housing fair", advertiser: "adv-3", priority: "Standard", formats: ["Box", "Native"], pages: ["Category", "Article"], start: "2026-12-05", end: "2026-12-20", budget: 45000, cpm: 150, goal: 300000, delivered: 0, clicks: 0, spend: 0, pacing: "Even", freqCap: 5, targeting: ["Dhaka"], brandSafe: true, autoOptimise: true, status: "Pending approval" },
+      { id: "cmp-4", name: "University admissions", advertiser: "adv-4", priority: "Standard", formats: ["Leaderboard", "Box", "Native"], pages: ["Homepage", "Category"], start: "2026-11-20", end: "2026-12-10", budget: 60000, cpm: 150, goal: 400000, delivered: 230000, clicks: 2100, spend: 34500, pacing: "Even", freqCap: 5, targeting: ["Education"], brandSafe: true, autoOptimise: true, status: "Live" },
+      { id: "house-member", name: "House: become a member", advertiser: "", priority: "House", formats: ["Leaderboard", "Billboard", "Box", "Half page", "Native"], pages: ["Homepage", "Article", "Category", "Video"], start: "2026-01-01", end: "2027-12-31", budget: 0, cpm: 0, goal: 0, delivered: 0, clicks: 0, spend: 0, pacing: "Even", freqCap: 10, targeting: [], brandSafe: false, autoOptimise: false, status: "Live" },
+      { id: "house-news", name: "House: morning newsletter", advertiser: "", priority: "House", formats: ["Leaderboard", "Box", "Native"], pages: ["Homepage", "Article", "Category"], start: "2026-01-01", end: "2027-12-31", budget: 0, cpm: 0, goal: 0, delivered: 0, clicks: 0, spend: 0, pacing: "Even", freqCap: 10, targeting: [], brandSafe: false, autoOptimise: false, status: "Live" },
+      { id: "house-ads", name: "House: advertise with True News", advertiser: "", priority: "House", formats: ["Leaderboard", "Billboard", "Box", "Half page"], pages: ["Homepage", "Article", "Category", "Video"], start: "2026-01-01", end: "2027-12-31", budget: 0, cpm: 0, goal: 0, delivered: 0, clicks: 0, spend: 0, pacing: "Even", freqCap: 10, targeting: [], brandSafe: false, autoOptimise: false, status: "Live" },
+    ],
+  }),
+  res({
+    key: "ad-creatives", label: "Creatives", singular: "Creative", group: "Ads", icon: "Image",
+    description: "Ad designs. New creatives are checked automatically (size, secure link, policy words) and approved or held for review. AI can write the copy.", title: "name", status: "status",
+    fields: [text("name", "Name", LR), rel("campaign", "Campaign", "ad-campaigns", L), sel("format", "Format", AD_FORMATS, L), text("headline", "Headline", L), text("body", "Body"), text("cta", "Button"), text("url", "Link"),
+      color("color", "Colour"), text("imageRef", "Image"), bool("aiGenerated", "AI-written", L), sel("safety", "Policy check", ["Not checked", "Passed", "Flagged"], L), num("weight", "Weight"), num("impressions", "Impressions", L), num("clicks", "Clicks", L),
+      sel("status", "Status", ["Pending review", "Approved", "Paused", "Rejected"], L)],
+    actions: [{ label: "Approve", set: { status: "Approved" }, when: ["Pending review"], tone: "primary" }, { label: "Pause", set: { status: "Paused" }, when: ["Approved"] }, { label: "Reject", set: { status: "Rejected" }, when: ["Pending review"], tone: "danger" }],
+    seed: [
+      { id: "cr-1", name: "Data packs leaderboard", campaign: "cmp-1", format: "Leaderboard", headline: "৩০ জিবি মাত্র ২৯৯ টাকায়", body: "ডিসেম্বর জুড়ে বিশেষ ডেটা অফার", cta: "এখনই নিন", url: "https://example.com/telecom", color: "#7C3AED", imageRef: "", aiGenerated: true, safety: "Passed", weight: 2, impressions: 41000, clicks: 390, status: "Approved" },
+      { id: "cr-2", name: "Data packs billboard", campaign: "cmp-1", format: "Billboard", headline: "Fast 5G across Dhaka", body: "Switch this December and get double data for 3 months.", cta: "See plans", url: "https://example.com/telecom", color: "#4C1D95", imageRef: "", aiGenerated: false, safety: "Passed", weight: 1, impressions: 20000, clicks: 130, status: "Approved" },
+      { id: "cr-3", name: "Digital safety box", campaign: "cmp-2", format: "Box", headline: "ওটিপি কাউকে বলবেন না", body: "অনলাইন লেনদেনে নিরাপদ থাকার ৫ উপায়", cta: "জানুন", url: "https://example.com/bank", color: "#0F766E", imageRef: "", aiGenerated: true, safety: "Passed", weight: 1, impressions: 52000, clicks: 690, status: "Approved" },
+      { id: "cr-4", name: "Digital safety half page", campaign: "cmp-2", format: "Half page", headline: "Bank safely from your phone", body: "Never share your PIN or OTP. Your bank will never ask for it.", cta: "Learn more", url: "https://example.com/bank", color: "#115E59", imageRef: "", aiGenerated: false, safety: "Passed", weight: 1, impressions: 12000, clicks: 100, status: "Approved" },
+      { id: "cr-5", name: "Admissions box", campaign: "cmp-4", format: "Box", headline: "ভর্তি চলছে: স্প্রিং ২০২৭", body: "৪০% পর্যন্ত বৃত্তি", cta: "আবেদন করুন", url: "https://example.com/university", color: "#1D4ED8", imageRef: "", aiGenerated: true, safety: "Passed", weight: 1, impressions: 150000, clicks: 1600, status: "Approved" },
+      { id: "cr-6", name: "Admissions leaderboard (weak)", campaign: "cmp-4", format: "Leaderboard", headline: "Admissions open", body: "Apply today", cta: "Apply", url: "https://example.com/university", color: "#1E3A8A", imageRef: "", aiGenerated: false, safety: "Passed", weight: 1, impressions: 80000, clicks: 90, status: "Approved" },
+      { id: "cr-7", name: "Housing fair box", campaign: "cmp-3", format: "Box", headline: "শীতকালীন আবাসন মেলা", body: "৫–২০ ডিসেম্বর, ঢাকা", cta: "বিস্তারিত", url: "http://example.com/fair", color: "#B45309", imageRef: "", aiGenerated: true, safety: "Not checked", weight: 1, impressions: 0, clicks: 0, status: "Pending review" },
+      { id: "h-1", name: "Membership", campaign: "house-member", format: "Box", headline: "সত্য খবরের পাশে থাকুন", body: "সদস্য হলে বিজ্ঞাপন ছাড়া পড়ুন — মাসে ৯৯ টাকা", cta: "সদস্য হোন", url: "/membership", color: "#D40000", imageRef: "", aiGenerated: false, safety: "Passed", weight: 1, impressions: 0, clicks: 0, status: "Approved" },
+      { id: "h-2", name: "Membership leaderboard", campaign: "house-member", format: "Leaderboard", headline: "বিজ্ঞাপন ছাড়া পড়তে সদস্য হোন", body: "মাসে ৯৯ টাকা · যেকোনো সময় বাতিল", cta: "সদস্য হোন", url: "/membership", color: "#B00000", imageRef: "", aiGenerated: false, safety: "Passed", weight: 1, impressions: 0, clicks: 0, status: "Approved" },
+      { id: "h-3", name: "Newsletter", campaign: "house-news", format: "Native", headline: "প্রতিদিন সকালে সেরা খবর ইমেইলে", body: "ট্রু নিউজ মর্নিং ব্রিফিং — ফ্রি", cta: "সাবস্ক্রাইব", url: "/account", color: "#0F172A", imageRef: "", aiGenerated: false, safety: "Passed", weight: 1, impressions: 0, clicks: 0, status: "Approved" },
+      { id: "h-4", name: "Advertise with us", campaign: "house-ads", format: "Half page", headline: "আপনার ব্র্যান্ড পৌঁছে দিন লাখো পাঠকের কাছে", body: "স্বয়ংক্রিয় বুকিং, রিয়েল-টাইম রিপোর্ট", cta: "বিজ্ঞাপন দিন", url: "/info/advertise", color: "#1E293B", imageRef: "", aiGenerated: false, safety: "Passed", weight: 1, impressions: 0, clicks: 0, status: "Approved" },
+      { id: "h-5", name: "Advertise billboard", campaign: "house-ads", format: "Billboard", headline: "Reach readers across all 64 districts", body: "Self-serve booking, automatic reports, Bangla and English editions.", cta: "Advertise", url: "/info/advertise", color: "#334155", imageRef: "", aiGenerated: false, safety: "Passed", weight: 1, impressions: 0, clicks: 0, status: "Approved" },
+    ],
+  }),
+  res({
+    key: "ad-rules", label: "Ad automation rules", singular: "Rule", group: "Ads", icon: "Workflow",
+    description: "What the ad engine does on its own. Rules run every time the ad dashboard opens and on each serve; each firing is logged.", title: "name", status: "active",
+    fields: [text("name", "Rule", LR), sel("kind", "Kind", ["Pacing", "Budget", "Optimisation", "Brand safety", "Frequency", "Fill", "Approval", "Billing"], L), area("condition", "When"), area("action", "Then"), bool("active", "Active", L), num("fired", "Times fired", L), dt("lastFired", "Last fired", L)],
+    seed: [
+      { id: "rule-pacing", name: "Even pacing", kind: "Pacing", condition: "Delivery is more than 10% behind schedule", action: "Raise the campaign's serving weight until it catches up; slow it down when ahead", active: true, fired: 42, lastFired: "2026-12-01T09:20" },
+      { id: "rule-budget", name: "Stop at budget", kind: "Budget", condition: "Spend reaches the budget", action: "Mark the campaign Completed and stop serving", active: true, fired: 3, lastFired: "2026-11-28T17:00" },
+      { id: "rule-end", name: "End date", kind: "Budget", condition: "End date has passed", action: "Mark Completed and raise the final invoice", active: true, fired: 5, lastFired: "2026-11-30T23:59" },
+      { id: "rule-ctr", name: "Pause weak creatives", kind: "Optimisation", condition: "CTR below 0.15% after 20,000 impressions, and the campaign has another approved creative", action: "Pause the creative so better ones get the traffic", active: true, fired: 2, lastFired: "2026-11-29T10:00" },
+      { id: "rule-safety", name: "Brand safety", kind: "Brand safety", condition: "Story has sensitivity flags or is about death, disaster, crime or communal tension", action: "Serve only house ads in that story's slots", active: true, fired: 118, lastFired: "2026-12-01T09:25" },
+      { id: "rule-freq", name: "Frequency cap", kind: "Frequency", condition: "Reader has seen the campaign as many times today as its cap", action: "Skip the campaign for that reader", active: true, fired: 960, lastFired: "2026-12-01T09:25" },
+      { id: "rule-fill", name: "Unsold inventory", kind: "Fill", condition: "No direct campaign is eligible for the slot", action: "Programmatic backfill (Google Ad Manager) if enabled, otherwise a house ad", active: true, fired: 2300, lastFired: "2026-12-01T09:25" },
+      { id: "rule-approve", name: "Auto-approve creatives", kind: "Approval", condition: "Creative has a secure https link, a known format and no policy words", action: "Approve it; otherwise hold for review", active: true, fired: 14, lastFired: "2026-11-30T15:00" },
+      { id: "rule-invoice", name: "Monthly invoices", kind: "Billing", condition: "A campaign completes, or the month ends with delivery", action: "Create the invoice with 15% VAT for the delivered amount", active: true, fired: 9, lastFired: "2026-11-30T23:59" },
+    ],
+  }),
+];

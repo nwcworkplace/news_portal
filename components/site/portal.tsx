@@ -129,25 +129,8 @@ export function SectionTitle({ title, link, lang, tone = "text-[#D40000]" }: { t
   );
 }
 
-export function AdBand({ lang, size = "728×90", h = "h-[90px]", className }: { lang: Lang; size?: string; h?: string; className?: string }) {
-  return (
-    <div className={cx("mx-auto w-full py-4 text-center", className)}>
-      <span className="mb-1 block text-[0.7rem] text-slate-400">{L(lang, "বিজ্ঞাপন", "Advertisement")}</span>
-      <div className={cx("mx-auto grid max-w-[728px] place-items-center border border-dashed border-slate-300 bg-slate-50 text-xs text-slate-400", h)}>
-        <span className="font-mono">{size} · Google Ad Manager</span>
-      </div>
-    </div>
-  );
-}
-
-export function SideAd({ lang, size = "300×250", h = "h-[250px]" }: { lang: Lang; size?: string; h?: string }) {
-  return (
-    <div className="text-center">
-      <span className="mb-1 block text-[0.7rem] text-slate-400">{L(lang, "বিজ্ঞাপন", "Advertisement")}</span>
-      <div className={cx("grid place-items-center border border-dashed border-slate-300 bg-slate-50 font-mono text-xs text-slate-400", h)}>{size}</div>
-    </div>
-  );
-}
+// Ad slots are client components filled by the ad engine.
+export { AdBand, SideAd } from "./ad-slot";
 
 export function PageTitle({ lang, title, links }: { lang: Lang; title: string; links?: { label: string; href: string }[] }) {
   return (

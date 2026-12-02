@@ -116,31 +116,6 @@ export const businessResources = [
     ],
   }),
   res({
-    key: "ad-campaigns", label: "Ad campaigns", singular: "Campaign", group: "Revenue", icon: "Megaphone", phase: "P1", ids: "REV-01 · REV-02 · §28",
-    description: "Direct campaigns with dates, targeting, goals and delivery. Delivery runs through Google Ad Manager.", title: "name", status: "status",
-    fields: [text("name", "Campaign", LR), rel("advertiser", "Advertiser", "advertisers", L), sel("type", "Format", ["Display", "Sponsored article", "Video pre-roll", "Newsletter", "Podcast", "Takeover", "Native", "Classified"], L), text("placement", "Placement"),
-      date("start", "Start", L), date("end", "End", L), text("goal", "Goal"), money("budget", "Budget", L), pct("delivered", "Delivered", L), multi("targeting", "Targeting", ["Bangla edition", "English edition", "Mobile", "Desktop", "Dhaka", "Chattogram", "Economy", "Sports"]),
-      sel("status", "Status", ["Draft", "Pending approval", "Live", "Paused", "Completed"], L)],
-    actions: [{ label: "Approve", set: { status: "Live" }, when: ["Pending approval"], tone: "primary" }, { label: "Pause", set: { status: "Paused" }, when: ["Live"] }, { label: "Resume", set: { status: "Live" }, when: ["Paused"] }],
-    seed: rows(["name", "advertiser", "type", "placement", "start", "end", "goal", "budget", "delivered", "targeting", "status"], [
-      ["December leaderboard", "adv-2", "Display", "Header leaderboard", "2026-12-01", "2026-12-31", "500,000 impressions", 250000, 38, ["Bangla edition", "Mobile"], "Live"],
-      ["Digital safety tips", "adv-1", "Sponsored article", "Sponsored article", "2026-11-30", "2026-12-07", "Fixed", 80000, 100, ["Bangla edition"], "Live"],
-      ["Podcast sponsorship", "adv-3", "Podcast", "Podcast pre-roll", "2026-12-10", "2027-01-10", "4 episodes", 60000, 0, [], "Pending approval"],
-      ["Admissions season", "adv-4", "Display", "Education section", "2027-01-05", "2027-02-05", "300,000 impressions", 150000, 0, ["Education" as never], "Draft"],
-      ["Year-end sale", "adv-5", "Takeover", "Homepage takeover", "2026-11-20", "2026-11-27", "1 day", 90000, 100, ["Bangla edition"], "Completed"],
-    ]),
-  }),
-  res({
-    key: "ad-placements", label: "Ad inventory", singular: "Placement", group: "Revenue", icon: "PanelsTopLeft", phase: "P1", ids: "REV-01 · §28",
-    description: "Every ad slot with size, page, fill rate, viewability and rate. Slots reserve their space so pages don't jump.", title: "name",
-    fields: [text("name", "Placement", LR), text("size", "Size", L), sel("page", "Page", ["Homepage", "Article", "Category", "Mobile", "Newsletter", "Podcast", "App"], L), pct("fill", "Fill", L), pct("viewability", "Viewability", L), money("rate", "Rate (CPM)", L), bool("active", "Active", L), bool("sensitiveOff", "Off on sensitive stories")],
-    seed: rows(["name", "size", "page", "fill", "viewability", "rate", "active", "sensitiveOff"], [
-      ["Header leaderboard", "728×90 / 320×100", "Homepage", 92, 71, 180, true, true], ["Homepage sidebar", "300×250", "Homepage", 88, 64, 150, true, true], ["In-article", "300×250 / fluid", "Article", 95, 68, 160, true, true],
-      ["In-feed native", "fluid", "Category", 80, 60, 120, true, true], ["Footer banner", "970×90", "Homepage", 70, 35, 60, true, false], ["Mobile anchor", "320×50", "Mobile", 90, 82, 140, true, true],
-      ["Homepage takeover", "Wallpaper + 970×250", "Homepage", 20, 90, 900, true, true], ["Newsletter slot", "600×200", "Newsletter", 50, 0, 80, true, false], ["Podcast pre-roll", "30s audio", "Podcast", 30, 0, 400, true, false],
-    ]),
-  }),
-  res({
     key: "sponsored", label: "Sponsored content", singular: "Sponsored item", group: "Revenue", icon: "Handshake", phase: "P2", ids: "REV-04 · §28 §32 §36 (automation)",
     description: "Labelled sponsored articles and videos, excluded from Google News, with advertiser approval and deliverable tracking.", title: "title", status: "status",
     fields: [text("title", "Title", LR), rel("sponsor", "Sponsor", "advertisers", L), bool("disclosure", "Disclosure label shown", L), text("editor", "Sponsored-content editor"), sel("status", "Status", ["Brief", "Draft", "Advertiser review", "Scheduled", "Published"], L), money("price", "Price", L), text("deliverables", "Deliverables")],
@@ -254,11 +229,5 @@ export const businessResources = [
     fields: [rel("event", "Event", "events", L), text("attendee", "Attendee", LR), email("email", "Email", L), sel("ticket", "Ticket", ["Free", "Standard", "VIP"], L), bool("paid", "Paid", L), bool("checkedIn", "Checked in", L), text("code", "Ticket code", L)],
     actions: [{ label: "Check in", set: { checkedIn: true } }],
     seed: rows(["event", "attendee", "email", "ticket", "paid", "checkedIn", "code"], [["evt-1", "Attendee A (sample)", "a@example.com", "Free", true, false, "TN-EVT1-0001"], ["evt-2", "Attendee B (sample)", "b@example.com", "VIP", true, false, "TN-EVT2-0044"], ["evt-3", "Attendee C (sample)", "c@example.com", "Standard", false, false, "TN-EVT3-0007"]]),
-  }),
-  res({
-    key: "brands", label: "Brands & sites", singular: "Brand", group: "Marketplace", icon: "Globe", phase: "P3", ids: "BIZ-01 · §66",
-    description: "Multi-brand expansion under one CMS: each brand with its own domain, languages and editor.", title: "name", status: "status",
-    fields: [text("name", "Brand", LR), text("domain", "Domain", L), sel("kind", "Type", ["Main", "TV", "Fact Check", "Sports", "Business", "Jobs", "Audio", "E-paper", "Education", "Global"], L), multi("languages", "Languages", ["bn", "en"], L), sel("status", "Status", ["Live", "Planned"], L), text("editor", "Editor")],
-    seed: rows(["name", "domain", "kind", "languages", "status", "editor"], [["True News", "truenews.press", "Main", ["bn", "en"], "Live", "Editor-in-Chief"], ["True News TV", "tv.truenews.press", "TV", ["bn"], "Planned", ""], ["True News Fact Check", "factcheck.truenews.press", "Fact Check", ["bn", "en"], "Planned", ""], ["True News Sports", "sports.truenews.press", "Sports", ["bn"], "Planned", ""], ["True News Business", "business.truenews.press", "Business", ["bn", "en"], "Planned", ""], ["True News Jobs", "jobs.truenews.press", "Jobs", ["bn"], "Planned", ""], ["True News Audio", "audio.truenews.press", "Audio", ["bn"], "Planned", ""], ["True News E-Paper", "epaper.truenews.press", "E-paper", ["bn"], "Planned", ""], ["True News Education", "education.truenews.press", "Education", ["bn"], "Planned", ""], ["True News Global", "global.truenews.press", "Global", ["en"], "Planned", ""]]),
   }),
 ];

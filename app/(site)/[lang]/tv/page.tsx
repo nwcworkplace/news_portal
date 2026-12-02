@@ -24,7 +24,7 @@ export default async function VideoHub({ params }: { params: Promise<{ lang: str
   const picks = [...vids].sort((a, b) => ((b.id * 5) % 11) - ((a.id * 5) % 11)).slice(0, 4);
   return (
     <div className="pb-6">
-      <AdBand lang={lang} />
+      <AdBand lang={lang} slot="video-top" />
       <PageTitle lang={lang} title={L(lang, "ভিডিও", "Video")} links={GROUPS.map((g) => ({ label: L(lang, g.bn, g.en), href: `#${g.key}` })).concat(shows.map((s) => ({ label: s.name[lang], href: href(lang, `/tv/${s.slug}`) })))} />
 
       {hero && (
@@ -77,7 +77,7 @@ export default async function VideoHub({ params }: { params: Promise<{ lang: str
         </div>
       </section>
 
-      <AdBand lang={lang} />
+      <AdBand lang={lang} slot="video-top" />
 
       <section>
         <SectionTitle lang={lang} title={`${L(lang, "আরও", "More")} - ${L(lang, "ভিডিও", "Video")}`} />
