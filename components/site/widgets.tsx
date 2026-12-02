@@ -438,58 +438,13 @@ export function ShareIcons({ lang, title, path }: { lang: Lang; title: string; p
   );
 }
 
-/* ---------------- article: history and paywall ---------------- */
+/* ---------------- article: reading history ---------------- */
 
 export function HistoryRecorder({ id }: { id: number }) {
   useEffect(() => {
     import("@/lib/reader").then((m) => m.recordHistory(id));
   }, [id]);
   return null;
-}
-
-/** Metered paywall for premium stories. The full text stays in the HTML for search engines (isAccessibleForFree=false). */
-export function Paywall({ lang, id, children }: { lang: Lang; id: number; children: ReactNode }) {
-  const { reader, ready } = useReader();
-  const [state, setState] = useState<{ s: "checking" | "open" | "metered" | "blocked"; used: number }>({ s: "checking", used: 0 });
-  useEffect(() => {
-    if (!ready) return;
-    let paywallOn = true;
-    try {
-      paywallOn = JSON.parse(localStorage.getItem("tn:settings") ?? "{}")?.features?.paywall !== false;
-    } catch {
-      /* ignore */
-    }
-    if (!paywallOn || (reader && reader.plan && reader.plan !== "plan-free")) return setState({ s: "open", used: 0 });
-    import("@/lib/reader").then(({ meterRead }) => {
-      const m = meterRead(id);
-      setState({ s: m.allowed ? "metered" : "blocked", used: m.used });
-    });
-  }, [ready, reader, id]);
-  if (state.s === "blocked")
-    return (
-      <div className="relative">
-        <div aria-hidden="true" className="paywalled pointer-events-none max-h-40 select-none overflow-hidden [mask-image:linear-gradient(to_bottom,black,transparent)]">{children}</div>
-        <div className="rounded border-2 border-[#D40000] bg-white p-5 text-center">
-          <div className="text-lg font-bold">⭐ {L(lang, "এটি প্রিমিয়াম প্রতিবেদন", "This is a premium story")}</div>
-          <div className="mt-1 text-sm text-slate-600">{L(lang, `এই মাসের ${bnNum(lang, 3)}টি ফ্রি প্রিমিয়াম লেখা পড়া শেষ। সদস্য হলে সীমাহীন পড়ুন, বিজ্ঞাপন ছাড়া।`, "You've read your 3 free premium stories this month. Members read without limits and without ads.")}</div>
-          <div className="mt-3 flex flex-wrap justify-center gap-2">
-            <Link href={base(lang, "/membership")} className="rounded bg-[#D40000] px-4 py-2 font-semibold text-white">{L(lang, "সদস্য হোন — ৯৯ টাকা/মাস", "Join — ৳99/month")}</Link>
-            <Link href={base(lang, "/account")} className="rounded border border-slate-300 px-4 py-2 font-semibold">{L(lang, "লগইন", "Log in")}</Link>
-          </div>
-        </div>
-      </div>
-    );
-  return (
-    <div className="paywalled">
-      {children}
-      {state.s === "metered" && (
-        <p className="mt-2 rounded bg-amber-50 p-3 text-sm text-amber-900">
-          ⭐ {L(lang, `প্রিমিয়াম লেখা: এই মাসে ${bnNum(lang, state.used)}/${bnNum(lang, 3)}টি ফ্রি পড়েছেন।`, `Premium story: ${state.used} of 3 free this month.`)}{" "}
-          <Link href={base(lang, "/membership")} className="font-semibold underline">{L(lang, "সদস্য হোন", "Become a member")}</Link>
-        </p>
-      )}
-    </div>
-  );
 }
 
 /** Follow a section, district, author or topic (saved to the reader profile; drives the personal feed and alerts). */

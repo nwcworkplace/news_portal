@@ -1,8 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight, Play } from "lucide-react";
 import type { Article } from "@/lib/data";
 import { articlePath, categories } from "@/lib/data";
 import { fmtDateTime, href, num, type Lang } from "@/lib/i18n";
+import { storyImage, type PhotoInput } from "@/lib/photos";
 
 export const L = (lang: Lang, bn: string, en: string) => (lang === "bn" ? bn : en);
 export function cx(...c: (string | false | null | undefined)[]) {
@@ -21,14 +23,29 @@ export function ago(lang: Lang, iso: string) {
   return fmtDateTime(lang, iso);
 }
 
-export function Thumb({ tone, ratio = "aspect-[16/10]", play, label, className, title }: { tone: [string, string]; ratio?: string; play?: boolean; label?: string; className?: string; title?: string }) {
+/**
+ * Story picture. Pass `story` to show its real photo (its own upload, or a
+ * topic-matched free photo from the built-in library); the colour tone is the
+ * placeholder while it loads.
+ */
+export function Thumb({ tone, ratio = "aspect-[16/10]", play, label, className, title, story, src, sizes = "(max-width: 640px) 45vw, 300px", priority }: { tone: [string, string]; ratio?: string; play?: boolean; label?: string; className?: string; title?: string; story?: PhotoInput & { lang?: Lang }; src?: string; sizes?: string; priority?: boolean }) {
+  const img = src ? { src, alt: title ?? "" } : story ? storyImage(story, story.lang ?? "bn") : null;
   return (
-    <div role="img" aria-label={title ?? ""} className={cx("photo relative w-full overflow-hidden bg-slate-200", ratio, className)} style={{ background: `linear-gradient(135deg, ${tone[0]}, ${tone[1]})` }}>
-      <svg aria-hidden="true" viewBox="0 0 160 100" className="absolute inset-0 h-full w-full opacity-[0.16]" preserveAspectRatio="xMidYMid slice">
-        <path d="M0 78 Q40 58 80 70 T160 62 V100 H0Z" fill="#fff" />
-        <path d="M0 88 Q50 74 100 84 T160 80 V100 H0Z" fill="#fff" opacity=".6" />
-        <circle cx="122" cy="26" r="11" fill="#fff" />
-      </svg>
+    <div role="img" aria-label={title ?? img?.alt ?? ""} className={cx("photo relative w-full overflow-hidden bg-slate-200", ratio, className)} style={{ background: `linear-gradient(135deg, ${tone[0]}, ${tone[1]})` }}>
+      {img ? (
+        img.src.startsWith("/") ? (
+          <Image src={img.src} alt="" fill sizes={sizes} priority={priority} className="object-cover" />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element -- uploaded or AI images (data:/blob: URLs) bypass the optimiser
+          <img src={img.src} alt="" className="absolute inset-0 h-full w-full object-cover" loading={priority ? "eager" : "lazy"} />
+        )
+      ) : (
+        <svg aria-hidden="true" viewBox="0 0 160 100" className="absolute inset-0 h-full w-full opacity-[0.16]" preserveAspectRatio="xMidYMid slice">
+          <path d="M0 78 Q40 58 80 70 T160 62 V100 H0Z" fill="#fff" />
+          <path d="M0 88 Q50 74 100 84 T160 80 V100 H0Z" fill="#fff" opacity=".6" />
+          <circle cx="122" cy="26" r="11" fill="#fff" />
+        </svg>
+      )}
       {play && (
         <span className="absolute left-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-[#D40000] text-white shadow">
           <Play size={15} fill="currentColor" className="translate-x-[1px]" />
@@ -74,7 +91,7 @@ export function ListItem({ a, summary = true, thumb = true }: { a: Article; summ
         {summary && <p className="mt-1 line-clamp-2 text-[0.88rem] text-slate-600">{a.summary}</p>}
         <Time a={a} />
       </div>
-      {thumb && <Link href={href(a.lang, articlePath(a))} tabIndex={-1} aria-hidden="true" className="w-[6.5rem] shrink-0 sm:w-28"><Thumb tone={a.tone} play={a.type === "video"} /></Link>}
+      {thumb && <Link href={href(a.lang, articlePath(a))} tabIndex={-1} aria-hidden="true" className="w-[6.5rem] shrink-0 sm:w-28"><Thumb tone={a.tone} story={a} play={a.type === "video"} /></Link>}
     </article>
   );
 }
@@ -83,7 +100,7 @@ export function ListItem({ a, summary = true, thumb = true }: { a: Article; summ
 export function Tile({ a, summary = true, size = "md" }: { a: Article; summary?: boolean; size?: "sm" | "md" | "lg" }) {
   return (
     <article className="min-w-0">
-      <Link href={href(a.lang, articlePath(a))} tabIndex={-1} aria-hidden="true"><Thumb tone={a.tone} play={a.type === "video"} /></Link>
+      <Link href={href(a.lang, articlePath(a))} tabIndex={-1} aria-hidden="true"><Thumb tone={a.tone} story={a} play={a.type === "video"} /></Link>
       <Headline a={a} size={size} className="mt-2.5" />
       {summary && <p className="mt-1.5 line-clamp-3 text-[0.9rem] text-slate-600">{a.summary}</p>}
       <Time a={a} />
@@ -95,7 +112,7 @@ export function Tile({ a, summary = true, size = "md" }: { a: Article; summary?:
 export function Lead({ a }: { a: Article }) {
   return (
     <article className="grid gap-4 md:grid-cols-[1.15fr_1fr]">
-      <Link href={href(a.lang, articlePath(a))} tabIndex={-1} aria-hidden="true"><Thumb tone={a.tone} ratio="aspect-[4/3]" play={a.type === "video"} /></Link>
+      <Link href={href(a.lang, articlePath(a))} tabIndex={-1} aria-hidden="true"><Thumb tone={a.tone} story={a} ratio="aspect-[4/3]" play={a.type === "video"} priority sizes="(max-width: 768px) 100vw, 560px" /></Link>
       <div className="min-w-0">
         <Headline a={a} size="xl" className="!text-[1.75rem] sm:!text-[2rem]" />
         <p className="mt-3 text-[0.98rem] leading-relaxed text-slate-700">{a.summary}</p>
@@ -109,7 +126,7 @@ export function Lead({ a }: { a: Article }) {
 export function Overlay({ a, ratio = "aspect-[16/10]", big }: { a: Article; ratio?: string; big?: boolean }) {
   return (
     <article className="relative min-w-0 overflow-hidden">
-      <Thumb tone={a.tone} ratio={ratio} play={a.type === "video"} />
+      <Thumb tone={a.tone} story={a} ratio={ratio} play={a.type === "video"} sizes="(max-width: 768px) 100vw, 640px" />
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4 pt-16">
         <h3 className={cx("font-bold leading-snug text-white", a.lang === "bn" ? "font-bn" : "font-sans", big ? "text-[1.5rem] sm:text-[1.8rem]" : "text-[1.05rem]")}>
           <Link href={href(a.lang, articlePath(a))} className="hover:underline">{a.title}</Link>
@@ -129,25 +146,8 @@ export function SectionTitle({ title, link, lang, tone = "text-[#D40000]" }: { t
   );
 }
 
-export function AdBand({ lang, size = "728×90", h = "h-[90px]", className }: { lang: Lang; size?: string; h?: string; className?: string }) {
-  return (
-    <div className={cx("mx-auto w-full py-4 text-center", className)}>
-      <span className="mb-1 block text-[0.7rem] text-slate-400">{L(lang, "বিজ্ঞাপন", "Advertisement")}</span>
-      <div className={cx("mx-auto grid max-w-[728px] place-items-center border border-dashed border-slate-300 bg-slate-50 text-xs text-slate-400", h)}>
-        <span className="font-mono">{size} · Google Ad Manager</span>
-      </div>
-    </div>
-  );
-}
-
-export function SideAd({ lang, size = "300×250", h = "h-[250px]" }: { lang: Lang; size?: string; h?: string }) {
-  return (
-    <div className="text-center">
-      <span className="mb-1 block text-[0.7rem] text-slate-400">{L(lang, "বিজ্ঞাপন", "Advertisement")}</span>
-      <div className={cx("grid place-items-center border border-dashed border-slate-300 bg-slate-50 font-mono text-xs text-slate-400", h)}>{size}</div>
-    </div>
-  );
-}
+// Ad slots are client components filled by the ad engine.
+export { AdBand, SideAd } from "./ad-slot";
 
 export function PageTitle({ lang, title, links }: { lang: Lang; title: string; links?: { label: string; href: string }[] }) {
   return (
@@ -167,7 +167,7 @@ export const catName = (slug: string, lang: Lang) => categories.find((c) => c.sl
 export function VideoCard({ v, lang, dark, wide }: { v: { id: number; title: string; minutes: number; published: string; tone: [string, string] }; lang: Lang; dark?: boolean; wide?: boolean }) {
   return (
     <article className={cx("min-w-0 shrink-0 snap-start", wide ? "w-full" : "w-[15.5rem] sm:w-[17rem]")}>
-      <Link href={href(lang, `/tv/v/${v.id}`)} tabIndex={-1} aria-hidden="true"><Thumb tone={v.tone} ratio="aspect-video" play label={`${num(lang, v.minutes)}:${num(lang, "00")}`} /></Link>
+      <Link href={href(lang, `/tv/v/${v.id}`)} tabIndex={-1} aria-hidden="true"><Thumb tone={v.tone} story={v} ratio="aspect-video" play label={`${num(lang, v.minutes)}:${num(lang, "00")}`} /></Link>
       <h3 className={cx("mt-2 font-bold leading-snug", lang === "bn" ? "font-bn" : "font-sans", dark ? "text-white" : "text-slate-900")}>
         <Link href={href(lang, `/tv/v/${v.id}`)} className="hover:underline">{v.title}</Link>
       </h3>

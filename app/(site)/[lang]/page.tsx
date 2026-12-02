@@ -1,8 +1,10 @@
+import { TrendingBar } from "@/components/site/desk-widgets";
 import Link from "next/link";
 import { SectionHead, StoryCard, cx, headFont } from "@/components/site/ui";
 import { AdBand, SideAd } from "@/components/site/portal";
 import { Ticker } from "@/components/site/client";
 import { MarketBox, NewsletterBox, PollBox } from "@/components/site/live";
+import { NewsroomFeed } from "@/components/site/newsroom-story";
 import { articlePath, byLang, categories, divisions, episodes, liveBlogs, shows } from "@/lib/data";
 import { href, num, t, type Lang } from "@/lib/i18n";
 
@@ -28,8 +30,9 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
     <div className="pb-5">
       {/* Ad positions follow the usual Bangladeshi portal layout: top leaderboard, billboard,
           right-rail boxes, in-feed bands between sections and a sticky half-page. Managed in Admin → Ad inventory. */}
-      <AdBand lang={lang} size="728×90 / 320×100 · Top leaderboard" />
+      <AdBand lang={lang} slot="top-leaderboard" size="728×90 / 320×100" />
       <Ticker lang={lang} items={latest.slice(0, 5).map((a) => ({ title: a.title, href: href(lang, articlePath(a)) }))} />
+      <TrendingBar lang={lang} />
 
       {live.status === "live" && (
         <Link href={href(lang, "/live/cyclone")} className="mt-3 flex items-center gap-3 rounded border border-brand bg-brand-soft px-4 py-2.5 hover:bg-brand hover:text-white">
@@ -37,6 +40,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           <span className={cx("font-semibold", headFont(lang))}>{live.title[lang]}</span>
         </Link>
       )}
+
+      <NewsroomFeed lang={lang} />
 
       <section className="mt-6 grid gap-6 lg:grid-cols-[1.6fr_1fr_0.9fr]">
         <div className="min-w-0">
@@ -49,7 +54,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           {top.slice(0, 2).map((a) => <StoryCard key={a.id} a={a} />)}
         </div>
         <div className="grid content-start gap-5">
-          <SideAd lang={lang} size="300×250 · Right rail" />
+          <SideAd lang={lang} slot="right-rail" />
           <aside aria-labelledby="latest-h" className="rounded border border-line p-4">
             <h2 id="latest-h" className={cx("mb-1 text-lg font-bold", headFont(lang))}>{d.latest}</h2>
             {latest.map((a) => <StoryCard key={a.id} a={a} variant="compact" />)}
@@ -58,13 +63,13 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </div>
       </section>
 
-      <AdBand lang={lang} size="970×250 / 300×250 · Billboard" h="h-[160px] sm:h-[250px]" className="my-4 [&>div]:max-w-[970px]" />
+      <AdBand lang={lang} slot="billboard" size="970×250 / 300×250" h="h-[160px] sm:h-[250px]" className="my-4 [&>div]:max-w-[970px]" />
 
       <section className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {top.slice(2, 4).concat(exclusive.filter((x) => !top.includes(x)).slice(0, 2)).map((a) => <StoryCard key={a.id} a={a} />)}
       </section>
 
-      <AdBand lang={lang} size="728×90 / 320×100 · Mid leaderboard" className="mt-6" />
+      <AdBand lang={lang} slot="mid-leaderboard" size="728×90 / 320×100" className="mt-6" />
 
       <section className="mt-4 rounded-lg bg-ink p-5 text-white">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
@@ -99,7 +104,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               </section>
             );
             // In-feed ad after every second section block.
-            return i % 2 === 1 && i < sectionBlocks.length - 1 ? [block, <AdBand key={`feed-${i}`} lang={lang} size="728×90 / 320×100 · In-feed" className="!py-0" />] : [block];
+            return i % 2 === 1 && i < sectionBlocks.length - 1 ? [block, <AdBand key={`feed-${i}`} lang={lang} slot="in-feed" size="728×90 / 320×100" className="!py-0" />] : [block];
           })}
         </div>
         <aside className="grid content-start gap-8">
@@ -108,7 +113,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             {facts.slice(0, 4).map((a) => <StoryCard key={a.id} a={a} variant="compact" />)}
             <Link href={href(lang, "/fact-check")} className="text-sm font-medium text-brand-ink hover:underline">{d.viewAll} →</Link>
           </section>
-          <SideAd lang={lang} size="300×250 · Sidebar" />
+          <SideAd lang={lang} slot="sidebar" />
           {opinion.length > 0 && (
             <section>
               <SectionHead lang={lang} title={d.opinion} link={href(lang, "/category/opinion")} />
@@ -131,11 +136,11 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           <NewsletterBox lang={lang} />
           <PollBox lang={lang} />
           <MarketBox lang={lang} />
-          <div className="lg:sticky lg:top-16"><SideAd lang={lang} size="300×600 · Half page (sticky)" h="h-[600px]" /></div>
+          <div className="lg:sticky lg:top-16"><SideAd lang={lang} slot="half-page" size="300×600" h="h-[600px]" /></div>
         </aside>
       </div>
 
-      <AdBand lang={lang} size="728×90 / 320×100 · Bottom leaderboard" className="mt-8" />
+      <AdBand lang={lang} slot="bottom-leaderboard" size="728×90 / 320×100" className="mt-8" />
     </div>
   );
 }

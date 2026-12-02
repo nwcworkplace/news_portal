@@ -5,17 +5,21 @@
   "description": "True News (truenews.press) bilingual news platform: website and newsroom system template",
   "scripts": {
     "dev": "next dev",
-    "build": "npm run plan:data && next build",
+    "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "plan:data": "node scripts/build-plan-data.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
+    "@vercel/blob": "^1.1.1",
     "lucide-react": "1.85.0",
     "next": "15.5.29",
     "qrcode": "1.5.4",
     "react": "19.1.10",
-    "react-dom": "19.1.10"
+    "react-dom": "19.1.10",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "22.20.7",

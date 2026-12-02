@@ -4,90 +4,12 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useCollection } from "@/lib/store/client";
-import { useReader } from "@/lib/reader";
 import type { Lang } from "@/lib/i18n";
 import { AudioPlayer } from "./media";
 import { useFeature } from "./live";
-import { Field, L, Off, base, bnNum, btnLine, btnRed, inp } from "./services-a";
+import { Field, L, Off, base, bnNum, btnRed, inp } from "./services-a";
 
 type Story = { id: number; title: string; summary: string; href: string; section: string; sectionName: string; district?: string; tone: [string, string]; published: string };
-
-/* ================= e-paper ================= */
-
-export function EpaperPage({ lang, stories }: { lang: Lang; stories: Story[] }) {
-  const on = useFeature("epaper");
-  const { rows } = useCollection("epaper");
-  const { reader } = useReader();
-  const editions = (rows ?? []).filter((e) => e.status === "Published");
-  const [ed, setEd] = useState<string>("");
-  const [page, setPage] = useState(1);
-  const [zoom, setZoom] = useState(1);
-  const edition = editions.find((e) => e.id === ed) ?? editions[0];
-  if (!on) return <Off lang={lang} what={L(lang, "ই-পেপার", "E-paper")} />;
-  if (!edition) return <p className="text-slate-500">…</p>;
-  const pages = Number(edition.pages) || 8;
-  const locked = !!edition.premium && (!reader || reader.plan === "plan-free");
-  const per = 5;
-  const pageStories = stories.slice(((page - 1) * per) % Math.max(1, stories.length - per), (((page - 1) * per) % Math.max(1, stories.length - per)) + per);
-  const names = [L(lang, "প্রথম পাতা", "Front page"), L(lang, "শেষ পাতা", "Back page")];
-  return (
-    <div className="grid gap-5 lg:grid-cols-[11rem_1fr]">
-      <aside className="grid content-start gap-3">
-        <Field label={L(lang, "সংস্করণ", "Edition")}>
-          <select className={inp} value={edition.id} onChange={(e) => { setEd(e.target.value); setPage(1); }}>
-            {editions.map((e) => <option key={e.id} value={e.id}>{bnNum(lang, String(e.editionDate))} · {String(e.region)}{e.premium ? " ⭐" : ""}</option>)}
-          </select>
-        </Field>
-        <div className="grid max-h-[32rem] grid-cols-3 gap-2 overflow-y-auto pr-1 lg:grid-cols-2">
-          {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
-            <button key={p} type="button" onClick={() => setPage(p)} aria-label={`${L(lang, "পাতা", "Page")} ${p}`} className={`aspect-[3/4] rounded border bg-white p-1 text-[0.6rem] ${page === p ? "border-[#D40000] ring-2 ring-[#D40000]/30" : "border-slate-200"}`}>
-              <span className="block h-2 bg-[#D40000]" /><span className="mt-1 block h-1 bg-slate-300" /><span className="mt-0.5 block h-1 w-2/3 bg-slate-200" /><span className="mt-1 block text-slate-500">{bnNum(lang, p)}</span>
-            </button>
-          ))}
-        </div>
-        <a href="#" onClick={(e) => e.preventDefault()} className={`${btnLine} text-center text-sm`}>⬇ PDF</a>
-      </aside>
-      <section className="min-w-0">
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          <button type="button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className={btnLine} aria-label={L(lang, "আগের পাতা", "Previous page")}><ChevronLeft size={16} /></button>
-          <span className="text-sm">{L(lang, "পাতা", "Page")} {bnNum(lang, page)}/{bnNum(lang, pages)} {page === 1 ? `· ${names[0]}` : page === pages ? `· ${names[1]}` : ""}</span>
-          <button type="button" disabled={page >= pages} onClick={() => setPage((p) => p + 1)} className={btnLine} aria-label={L(lang, "পরের পাতা", "Next page")}><ChevronRight size={16} /></button>
-          <span className="ml-auto flex gap-1">
-            <button type="button" onClick={() => setZoom((z) => Math.max(0.8, z - 0.2))} className={btnLine}>−</button>
-            <button type="button" onClick={() => setZoom((z) => Math.min(1.8, z + 0.2))} className={btnLine}>＋</button>
-          </span>
-        </div>
-        {locked ? (
-          <div className="rounded border-2 border-[#D40000] p-8 text-center">
-            <p className="text-lg font-bold">⭐ {L(lang, "এই আঞ্চলিক সংস্করণ শুধু সদস্যদের জন্য", "This regional edition is for members")}</p>
-            <Link href={base(lang, "/membership")} className={`${btnRed} mt-3 inline-block`}>{L(lang, "সদস্য হোন", "Become a member")}</Link>
-          </div>
-        ) : (
-          <div className="overflow-auto rounded border border-slate-300 bg-[#fbfaf6] shadow-inner">
-            <article className="origin-top-left p-6" style={{ transform: `scale(${zoom})`, width: `${100 / zoom}%` }}>
-              {page === 1 && (
-                <header className="mb-3 flex items-end justify-between border-b-4 border-double border-slate-900 pb-2">
-                  <span className="rounded-sm bg-[#D40000] px-2 py-1 font-display text-xl font-extrabold leading-none text-white">True News.</span>
-                  <span className="text-xs">{bnNum(lang, String(edition.editionDate))} · {String(edition.region)}</span>
-                </header>
-              )}
-              <div className="columns-1 gap-5 sm:columns-2 lg:columns-3 [column-rule:1px_solid_#ddd]">
-                {pageStories.map((s, i) => (
-                  <div key={s.id} className="mb-4 break-inside-avoid">
-                    {i === 0 && <div className="mb-2 aspect-[16/10]" style={{ background: `linear-gradient(135deg, ${s.tone[0]}, ${s.tone[1]})` }} />}
-                    <h3 className={`font-bold leading-snug ${i === 0 ? "text-2xl" : "text-lg"}`}><Link href={s.href} className="hover:underline">{s.title}</Link></h3>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-700">{s.summary} {L(lang, "বিস্তারিত অনলাইনে।", "More online.")}</p>
-                  </div>
-                ))}
-                <div className="mb-4 grid h-28 break-inside-avoid place-items-center border border-dashed border-slate-400 text-xs text-slate-500">{L(lang, "বিজ্ঞাপন", "Advertisement")}</div>
-              </div>
-            </article>
-          </div>
-        )}
-      </section>
-    </div>
-  );
-}
 
 /* ================= elections ================= */
 
@@ -429,8 +351,8 @@ export function AssistantPage({ lang, stories }: { lang: Lang; stories: Story[] 
 /* ================= help centre ================= */
 
 const FAQ: { k: RegExp; bn: string; en: string }[] = [
-  { k: /pay|bkash|nagad|rocket|টাকা|পেমেন্ট|বিকাশ|নগদ|subscri|সদস্য|member/i, bn: "সদস্যপদ: মাসিক ৯৯ টাকা বা বার্ষিক ৯৯৯ টাকা। বিকাশ, নগদ, রকেট, কার্ড বা ব্যাংকে পরিশোধ করা যায়। টাকা কেটে গেলে কিন্তু সক্রিয় না হলে টিকিট খুলুন; ২৪ ঘণ্টার মধ্যে সমাধান।", en: "Membership is ৳99 a month or ৳999 a year, payable by bKash, Nagad, Rocket, card or bank. If you were charged but not activated, open a ticket; we fix it within 24 hours." },
-  { k: /cancel|refund|বাতিল|ফেরত/i, bn: "অ্যাকাউন্ট → সদস্যপদ থেকে যেকোনো সময় বাতিল করুন। ৭ দিনের মধ্যে বাতিলে পুরো টাকা ফেরত।", en: "Cancel any time in Account → Membership. Cancel within 7 days for a full refund." },
+  { k: /account|login|লগইন|অ্যাকাউন্ট|otp|কোড/i, bn: "লগইন করতে ‘আমার অ্যাকাউন্ট’-এ মোবাইল নম্বর দিন, এসএমএসে আসা কোড লিখুন। সেখানে সংরক্ষিত খবর, অনুসরণ ও নোটিফিকেশন পাবেন।", en: "To log in, enter your mobile number in My account and type the code we text you. Saved stories, follows and alerts are there." },
+  { k: /ai|এআই|assistant|সহকারী|ভুয়া|fake/i, bn: "ট্রু নিউজের এআই সহকারী শুধু প্রকাশিত খবর থেকে উত্তর দেয় ও সূত্র দেখায়। এআই-সহায়তায় লেখা খবরে লেবেল থাকে এবং সম্পাদক যাচাই করে প্রকাশ করেন।", en: "The True News AI assistant answers only from published stories and shows its sources. AI-assisted stories are labelled and checked by an editor before publishing." },
   { k: /advert|বিজ্ঞাপন|rate|sponsor/i, bn: "বিজ্ঞাপনের জন্য ‘বিজ্ঞাপন দিন’ পাতা দেখুন বা ads@truenews.press-এ লিখুন। রেট কার্ড স্বয়ংক্রিয়ভাবে পাঠানো হয়।", en: "See the Advertise page or write to ads@truenews.press. The rate card is sent automatically." },
   { k: /send|tip|খবর পাঠা|ছবি|তথ্য দি/i, bn: "‘খবর পাঠান’ পাতা থেকে ছবি ও তথ্য পাঠান। স্পর্শকাতর তথ্যের জন্য ‘গোপনে তথ্য দিন’ দেখুন।", en: "Use Send us news for tips and photos. For sensitive information, see Send a secure tip." },
   { k: /correct|ভুল|সংশোধ|complain|অভিযোগ/i, bn: "ভুল তথ্য পেলে খবরের নিচে ‘ভুল তথ্য জানান’ চাপুন বা ‘অভিযোগ ও সংশোধন’ পাতায় যান। ৭২ ঘণ্টার মধ্যে উত্তর দিই।", en: "Tap ‘Report an error’ under any story or use Complaints & corrections. We reply within 72 hours." },
@@ -441,7 +363,7 @@ const FAQ: { k: RegExp; bn: string; en: string }[] = [
 
 export function SupportPage({ lang }: { lang: Lang }) {
   const tickets = useCollection("tickets");
-  const [chat, setChat] = useState<{ me: boolean; t: string }[]>([{ me: false, t: L(lang, "কীভাবে সাহায্য করতে পারি? সদস্যপদ, পেমেন্ট, বিজ্ঞাপন, সংশোধন বা অ্যাপ নিয়ে জিজ্ঞেস করুন।", "How can I help? Ask about membership, payments, advertising, corrections or the app.") }]);
+  const [chat, setChat] = useState<{ me: boolean; t: string }[]>([{ me: false, t: L(lang, "কীভাবে সাহায্য করতে পারি? অ্যাকাউন্ট, বিজ্ঞাপন, সংশোধন, এআই সহকারী বা অ্যাপ নিয়ে জিজ্ঞেস করুন।", "How can I help? Ask about your account, advertising, corrections, the AI assistant or the app.") }]);
   const [q, setQ] = useState("");
   const [ticket, setTicket] = useState("");
   return (
@@ -459,9 +381,9 @@ export function SupportPage({ lang }: { lang: Lang }) {
       <section className="rounded border border-slate-200 p-4">
         <h2 className="mb-2 font-bold">🎫 {L(lang, "টিকিট খুলুন", "Open a ticket")}</h2>
         {ticket ? <p className="rounded bg-green-50 p-3 text-sm text-green-800">✓ {L(lang, `টিকিট নম্বর ${ticket}। ইমেইলে উত্তর পাবেন (সাধারণত ২৪ ঘণ্টায়)।`, `Ticket ${ticket} opened. We'll reply by email (usually within 24 hours).`)}</p> : (
-          <form className="grid gap-2" onSubmit={async (e) => { e.preventDefault(); const f = new FormData(e.currentTarget); const rec = await tickets.create({ subject: f.get("subject"), channel: "Web form", category: f.get("category"), priority: f.get("category") === "Subscription" ? "High" : "Normal", status: "Open", assignee: "", csat: 0 }); setTicket(rec.id.toUpperCase()); }}>
+          <form className="grid gap-2" onSubmit={async (e) => { e.preventDefault(); const f = new FormData(e.currentTarget); const rec = await tickets.create({ subject: f.get("subject"), channel: "Web form", category: f.get("category"), priority: f.get("category") === "News complaint" ? "High" : "Normal", status: "Open", assignee: "", csat: 0 }); setTicket(rec.id.toUpperCase()); }}>
             <Field label={L(lang, "বিষয়", "Subject")}><input name="subject" required className={inp} /></Field>
-            <Field label={L(lang, "ধরন", "Category")}><select name="category" className={inp}>{["Subscription", "Advertising", "Technical", "News complaint", "Jobs", "Other"].map((c) => <option key={c}>{c}</option>)}</select></Field>
+            <Field label={L(lang, "ধরন", "Category")}><select name="category" className={inp}>{["Advertising", "Technical", "News complaint", "Jobs", "Account", "Other"].map((c) => <option key={c}>{c}</option>)}</select></Field>
             <Field label={L(lang, "ইমেইল", "Email")}><input name="email" type="email" required className={inp} /></Field>
             <Field label={L(lang, "বিস্তারিত", "Details")}><textarea name="details" rows={4} className={inp} /></Field>
             <button className={btnRed}>{L(lang, "জমা দিন", "Submit")}</button>

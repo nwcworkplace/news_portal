@@ -1,6 +1,6 @@
 # True News (truenews.press)
 
-A bilingual (Bangla + English), Bangladesh-focused news platform. This repository holds the launch plans and a **Next.js template** that shows the full system: the public website in both editions and the newsroom system behind it.
+A bilingual (Bangla + English), Bangladesh-focused news platform with an **AI-powered newsroom**. This repository holds the launch plans and a Next.js app: the public website in both editions and an admin panel where Claude or ChatGPT write the stories, OpenAI creates images, voice and video, and the ad system runs itself.
 
 | Plans | |
 |---|---|
@@ -23,9 +23,9 @@ Then open:
 
 - **http://localhost:3000**: Bangla edition (lives at the root)
 - **http://localhost:3000/en**: English edition
-- **http://localhost:3000/admin**: newsroom and business system (87 modules)
+- **http://localhost:3000/admin**: AI-powered newsroom and business system
 
-`npm run build` regenerates `lib/plan.json` from the two plan documents and builds the production site. `npm run typecheck` runs TypeScript.
+`npm run build` builds the production site and `npm run typecheck` runs TypeScript. Copy `.env.example` to `.env.local` to connect AI (see **Connect AI** below); without it everything runs in demo mode.
 
 ## Screens
 
@@ -33,72 +33,152 @@ Then open:
 |---|---|---|
 | ![Bangla homepage](docs/screenshots/home-bn-desktop.jpg) | ![Article page](docs/screenshots/article-bn-desktop.jpg) | ![Phone](docs/screenshots/home-bn-mobile.jpg) |
 
-| Category | Video | E-paper |
+| Category | Video | English edition |
 |---|---|---|
-| ![Category page](docs/screenshots/category-bn-desktop.jpg) | ![Video page](docs/screenshots/video-bn-desktop.jpg) | ![E-paper](docs/screenshots/epaper-bn.jpg) |
+| ![Category page](docs/screenshots/category-bn-desktop.jpg) | ![Video page](docs/screenshots/video-bn-desktop.jpg) | ![English edition](docs/screenshots/home-en-desktop.jpg) |
 
-| Admin dashboard | Story editor | Comment moderation |
+| Admin dashboard | AI Writer | Story editor with AI assistant |
 |---|---|---|
-| ![Admin dashboard](docs/screenshots/admin-dashboard.jpg) | ![Editor](docs/screenshots/admin-editor.jpg) | ![Comments](docs/screenshots/admin-comments.jpg) |
+| ![Admin dashboard](docs/screenshots/admin-dashboard.jpg) | ![AI Writer](docs/screenshots/admin-ai-writer.jpg) | ![Editor](docs/screenshots/admin-editor.jpg) |
+
+| Autopilot | Video Studio | Ads dashboard |
+|---|---|---|
+| ![Autopilot](docs/screenshots/admin-autopilot.jpg) | ![Video Studio](docs/screenshots/admin-video.jpg) | ![Ads](docs/screenshots/admin-ads.jpg) |
+
+| Social auto-share & accounts | Photocards & AI captions (story editor) | Social post queue |
+|---|---|---|
+| ![Social accounts](docs/screenshots/admin-social.jpg) | ![Photocards and captions](docs/screenshots/admin-share-preview.jpg) | ![Post queue](docs/screenshots/admin-social-queue.jpg) |
+
+| Post list | Sort news (lead and top stories) | Daily website report |
+|---|---|---|
+| ![Post list](docs/screenshots/admin-posts.jpg) | ![Sort news](docs/screenshots/admin-sort-news.jpg) | ![Daily report](docs/screenshots/admin-daily-report.jpg) |
+
+| Comment cards & quotes | | |
+|---|---|---|
+| ![Comment cards](docs/screenshots/admin-comment-cards.jpg) | | |
+
+| Photocard designer | AI settings & keys | Article on a phone |
+|---|---|---|
+| ![Photocard designer](docs/screenshots/admin-cards.jpg) | ![AI settings](docs/screenshots/admin-ai-settings.jpg) | ![Article on a phone](docs/screenshots/article-bn-mobile.jpg) |
 
 ## Try it (demo data)
 
-Everything works without a database. Demo data lives in your browser, so the website and the admin panel share it: a comment posted on a story shows up in **Admin → Comments**, a membership bought at `/checkout` shows up in **Admin → Payments, Invoices and Subscriptions**, and so on.
+Everything works without a database. Demo data lives in your browser, so the website and the admin panel share it: a comment posted on a story shows up in **Admin → Comments**, a job application in **Admin → Job applications**, a self-serve ad booking in **Admin → Campaigns**, and so on.
 
 | To try | Do this |
 |---|---|
 | Reader login | `/account` → any mobile number like `01711000000` → code **123456** |
 | Save, follow, history | Tap **সংরক্ষণ** on a story; follow a section or district; see them in `/account` |
 | Comment moderation | Post a comment on a story, then approve it in `/admin/comments` |
-| Membership and paywall | Premium (⭐) stories allow 3 free reads a month; buy a plan at `/membership` with any gateway (demo PIN: any 4–5 digits) |
 | Jobs, classifieds, events | Apply for a job, post an ad (goes to review), register for an event to get a QR ticket |
 | Press card check | `/verify` → `TN-PC-0001` |
+| AI story | `/admin/ai/writer` → **Fill with an example** → **Write the story** → **Send for approval**; then approve and publish it in the editor and see it on the homepage under “নিউজরুম থেকে সর্বশেষ” |
+| Autopilot | `/admin/ai/autopilot` → **Run now** on “Market rates” (publishes automatically) or “Agency wire” (drafts wait for an editor) |
+| AI image, voice, video | `/admin/ai/images`, `/admin/ai/voice`, `/admin/ai/video` (script → scene illustrations → narration → preview → **Render video file**) |
+| Social auto-share | `/admin/social` shows the connected accounts (demo). Publish a story and, within seconds, `/admin/social/queue` shows a photocard and AI caption for every matching account; design cards at `/admin/social/cards` |
+| Free photos | Every story shows a topic-matched real photo; in the story editor use **Free photos** or **Auto-pick photo** |
+| Automatic ads | Ads on the website are served by the engine; `/admin/ads` shows pacing, the automation log and what each slot will show; book an ad yourself at `/advertise` |
 | Admin roles | Switch role from the user menu (top right of `/admin`) to see permissions change |
-| Feature switches | `/admin/settings` → turn off comments, paywall, jobs, e-paper, AI assistant, cookie banner |
+| Feature switches | `/admin/settings` → turn off comments, jobs, classifieds, AI assistant, cookie banner |
 | Start over | `/admin/settings` → **Reset demo data** |
 
 ## What the template shows
-
-Every admin screen carries its plan phase (**P1** Must-have, **P2** Should-have, **P3** Later) and the backlog IDs it demonstrates.
 
 **Website (both editions).** Bangla is served at the root and English under `/en` by `middleware.ts`. Dates use Asia/Dhaka time, Bangla numerals, the Bangla calendar (বঙ্গাব্দ) and Hijri dates.
 
 | Route | What it shows |
 |---|---|
 | `/`, `/en` | Homepage: red True News header with date line, menu with every section and service, search, language, dark mode and login; breaking ticker; live banner; lead, top stories and latest; True News TV; section blocks; Fact Check, opinion, divisions, newsletter, poll and markets. Ad positions: top leaderboard, right-rail box, billboard, mid and bottom leaderboards, in-feed bands between sections, sidebar box and a sticky half-page |
-| `/{section}/{id}/{slug}` | Article: kicker, byline, share buttons, Google News follow, listen (text-to-speech), text size, save, print, reading progress, “read also” inserts, in-article ads, metered paywall on premium stories, reactions, moderated comments, WhatsApp channel prompt, related and more-in-section, JSON-LD, hreflang |
+| `/{section}/{id}/{slug}` | Article: kicker, byline, share buttons, Google News follow, listen (text-to-speech), text size, save, print, reading progress, “read also” inserts, in-article ads, reactions, moderated comments, WhatsApp channel prompt, related and more-in-section, JSON-LD, hreflang |
 | `/category/{slug}`, `/latest`, `/author/{slug}` | Category page: sub-section links, follow button, lead grid, row of four, large ad, “more” list with in-list ad and **load more** |
 | `/country`, `/country/{district}`, `/map` | All 8 divisions and 64 districts, district pages with follow, and an interactive division map |
 | `/tv`, `/tv/v/{id}`, `/tv/{show}` | Video hub (dark hero, section rows, carousels, editor's picks, load more), video page with click-to-load player, chapters and transcript; studio shows |
-| `/account` | OTP or email login, profile, saved stories, reading history, follows, newsletters, browser notifications, membership, data download and deletion |
-| `/membership`, `/checkout`, `/donate` | Plans from the admin, checkout with bKash, Nagad, Rocket, card (SSLCommerz) and bank transfer (simulated), VAT receipt, donations |
+| `/account` | OTP or email login, profile, saved stories, reading history, follows, newsletters, browser notifications, data download and deletion |
 | `/jobs`, `/classifieds`, `/directory`, `/events` | Job search and applications, post a job, classifieds with fraud reports, business directory, events with QR tickets |
-| `/epaper`, `/stories`, `/gallery`, `/podcasts` | E-paper viewer (pages, zoom, premium editions), web stories, photo galleries with lightbox, podcast player |
+| `/stories`, `/gallery`, `/podcasts` | Web stories, photo galleries with lightbox, podcast player |
 | `/elections`, `/sports`, `/markets`, `/education` | Election results, live scores and table, market rates with converter and gold calculator, exam result checker and calendar |
 | `/assistant`, `/support`, `/verify`, `/secure-tip` | AI news assistant that answers only from published stories with sources, help chat and tickets, press card verification, whistleblower guidance |
 | `/search` | Bangla-aware search with phonetic matching (type `dhaka`, `nirbachon`), voice search in the header |
 | `/fact-check`, `/live/cyclone`, `/send-news`, `/complaints`, `/corrections`, `/archive`, `/info/*` | Fact Check hub, live blog, reader tips and complaints (saved to the admin queues), corrections, archive, policy pages |
 | PWA | `manifest.webmanifest`, icons, service worker with offline page (`public/sw.js`) |
-| SEO | `/sitemap.xml`, `/news-sitemap.xml`, `/feed.xml`, `/robots.txt`, NewsArticle, VideoObject, ClaimReview and paywall markup |
+| SEO | `/sitemap.xml`, `/news-sitemap.xml`, `/feed.xml`, `/robots.txt`, NewsArticle, VideoObject and ClaimReview markup |
 
-**Newsroom system (`/admin`).** Light slate sidebar with a page filter and collapsible groups, breadcrumb top bar, notifications and role switcher. 87 modules across Newsroom, Content library, Fact Check & trust, Audience, Revenue, Marketplace, Live data, Automation & AI, People & HR, Operations and Platform. Every module has a list (search, status filters, sorting, bulk actions, CSV export), create and edit forms with validation, record pages with workflow actions, and an activity history from the audit log. Special screens: dashboard (key numbers, stories by desk and stage, review queue, assignments), story editor with publish checklist, approval board, homepage curation, distribution, automation hub with emergency stop, AI gateway, SEO, analytics, roles matrix, developer page, settings and the roadmap of every planned feature.
+**AI-powered admin (`/admin`).** Built from scratch on the approved light slate, blue and green colours.
+
+| Area | What it does |
+|---|---|
+| **AI Writer** | Brief, wire copy or press release → complete story package: 3 headline options, kicker, standfirst, body, tags, section, district, SEO title/description/slug, illustration prompt, social post, push alert, the claims an editor must verify, sensitivity flags and a confidence rating. Optional featured illustration, audio version and translation for the other edition |
+| **Story editor** | AI assistant beside the story: headline ideas, rewrite (tighten, expand, simplify, fix grammar, neutral tone), standfirst, SEO, tags, translation, fact-check assistant, social posts, push alert, image and audio. Workflow with automatic routing (court matters → legal review, unverified or health claims → fact checking), publish checklist, scheduling and revisions |
+| **Autopilot** | Pipelines that run on their own: agency wire → drafts, market data → story, weather and prayer times, match results, translation of every Bangla story, audio for every story, illustrations, a daily video, social posts, the morning newsletter and comment moderation. Each has a trigger, steps, daily cap, budget and a review policy; every run is logged |
+| **Image / Voice / Video Studio** | AI featured images and illustrations (labelled, never real people); text-to-speech for the “Listen” button (OpenAI or ElevenLabs, browser voice in demo); news videos from a story: script, scene illustrations, narration, captions, preview and an in-browser render to a video file, plus Sora B-roll clips |
+| **Social media auto-share** | Connect any number of Facebook Pages, Instagram, X, LinkedIn Pages, Threads, Telegram channels and Pinterest boards (several of the same network too). Each account has rules: edition, sections, breaking only, photocard template, caption style, hashtags, delay, link placement and a daily cap. On publish, AI writes a caption per network, a photocard is drawn from the template, and posts go out or are scheduled; failures are logged with the reason and can be retried. The story editor shows which accounts will post, lets you change the template, card headline and captions, and **Share now** |
+| **Photocard designer** | Six layouts (Classic, Breaking, Bold band, Quote, Minimal, Split) in square, portrait, landscape and story sizes; colours, headline size, photo darkening, logo position, badge and footer; live preview with any story; duplicate, set default, download JPEG. Text colours are corrected automatically when they would be hard to read |
+| **Free photos** | 55 self-hosted photos (Unsplash License) matched to every story by topic in Bangla and English. Editors can search Unsplash and Pexels (with free API keys) or the built-in library; AI Writer and Autopilot pick a matching photo automatically, with the credit in the caption |
+| **AI settings & keys** | Connection status, Claude/ChatGPT model choice, house image style, voices, daily and monthly budgets with spend by task, publishing policy (what may auto-publish), test button and setup steps |
+| **Ads (automatic)** | Ad engine with priority (sponsorship → standard → backfill → house), even pacing, targeting, frequency caps and brand safety; rules that stop campaigns at budget or end date, pause weak creatives and auto-approve creatives that pass checks; slot simulator; AI ad copy; self-serve booking at `/advertise` |
+| **Daily desk** | **Post list** (filters, place badge, photo, created/updated by, photocard download, send push / send again), **draft, photo and video lists**, **Sort news** (drag the lead and Top 1–10 for the homepage or any category; stories being edited show who is editing), **news archive** search (ID, headline, reporter, author, category, incident, live, dates), **scrolls** (ticker), **live updates** (can replace the story's headline or picture), **trending topics**, **special tags** with hand-picked stories, **popular news** (pulled from story views or added by hand), **event hubs**, **incidents**, **polls** (yes / no / no opinion), **quotes and comment cards** (person's photo + quote card), **pull news** from RSS feeds into AI-written drafts, **push notifications** with send counts |
+| **Story editor (desk fields)** | Shoulder and hanger, rich-text body (headings, lists, quotes, links, images, YouTube, tables, HTML view, full screen), authors/reporters and source line, home and category placement, extra categories, division/district/upazila, featured, editor's pick, pin, ticker, latest, live story, incident, photocard caption and sponsor strip, headline limit switch, edit lock |
+| **SEO & settings** | Bulk **post meta tags** (description, keywords, news tags, AI fill), **topic pages** with their own meta title/description/keywords/share image at `/topic?slug=…`; **settings** tabs for general details and pages (about, contact, terms, privacy, ad tariff, comment policy, logos), meta & SEO (verification codes, GA4 ID, header/body code), social links (shown in the site footer) and features; **my profile**; **purge cache / clear cache** and quick links in the top bar |
+| **Reports** | Task report (stories per person and department), hit report (with Google Analytics CSV import), daily and monthly website performance reports and a month-versus-month comparison, each with **Download PDF** |
+| **Newsroom** | Dashboard (users, active breaking, today's news and hits, stories by category), analytics, approval queue board, homepage and breaking banners with expiry, emergency mode, live blogs, corrections, translations, fact checks, assignments, calendar |
+| **Everything else** | Modules for media, audience, marketplace, data, SEO, team and settings with search, filters, sorting, bulk actions, CSV export, forms with validation, workflow actions and history; roles and permissions; system health; developer API and SQL schema |
+
+## Connect AI (Claude or ChatGPT)
+
+1. Get keys: **Claude** at console.anthropic.com, **ChatGPT / OpenAI** (also images, voice and Sora video) at platform.openai.com, optionally **ElevenLabs** for voices.
+2. Add them as environment variables (Vercel → Project → Settings → Environment Variables), with an admin password:
+
+   | Variable | Purpose |
+   |---|---|
+   | `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` | Required for live AI. Locks `/admin` and admin API writes behind sign-in |
+   | `ANTHROPIC_API_KEY` | Claude for stories, translation, SEO, fact-check help and moderation (default model `claude-opus-5-5`; Sonnet 5.5 and Haiku 5.5 selectable in AI settings) |
+   | `OPENAI_API_KEY` | ChatGPT text (optional), `gpt-image-1` images, `gpt-4o-mini-tts` voice, `sora-2` video |
+   | `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` | Optional multilingual voices |
+   | `AI_DAILY_BUDGET_USD` | Server-side spending cap per day (default 20) |
+   | `UNSPLASH_ACCESS_KEY`, `PEXELS_API_KEY` | Optional: search millions of free photos from the editor (the built-in library works without them) |
+
+3. Redeploy, sign in at `/admin/login`, open **AI settings & keys** and press **Test connection**.
+
+**Safety built in:** keys stay on the server; live AI runs only for signed-in staff (a public deployment without `ADMIN_PASSWORD` stays in free demo mode); per-IP rate limits and daily budgets; every request is logged with its cost; AI stories are drafts until an editor approves them, and only low-risk data topics (weather, prayer times, market rates, sports results) may auto-publish, never politics, crime, health, opinion or anything flagged sensitive; stories, images and videos carry “AI-assisted / AI-generated” labels; images never show real people. Claude requests use structured output and an automatic fallback model if a request is declined.
+
+## Connect social media
+
+Demo accounts work straight away (posts are simulated). To post for real:
+
+1. Set `ADMIN_PASSWORD` (connections are encrypted with `SOCIAL_TOKEN_SECRET`, or `ADMIN_SESSION_SECRET` if that is not set) and `SITE_URL` / `NEXT_PUBLIC_SITE_URL` to your domain.
+2. Create an app with each network and register the redirect URL `https://YOUR-DOMAIN/api/social/callback/<network>`:
+
+   | Network | Variables | Notes |
+   |---|---|---|
+   | Facebook Pages + Instagram | `META_APP_ID`, `META_APP_SECRET` | Facebook Login for Business with `pages_manage_posts`, `instagram_content_publish`. One sign-in adds every Page you manage and its Instagram account |
+   | X | `X_CLIENT_ID`, `X_CLIENT_SECRET` | OAuth 2.0 with `tweet.write`, `media.write`, `offline.access` (posting volume depends on your X API plan) |
+   | LinkedIn Pages | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | Community Management API access |
+   | Threads | `THREADS_APP_ID`, `THREADS_APP_SECRET` | |
+   | Telegram | none | Paste a bot token (from @BotFather) and the channel name |
+   | Pinterest | none | Paste an access token with `pins:write` |
+
+3. Instagram and Threads download the photocard from a public link, so connect **Vercel Blob** (`BLOB_READ_WRITE_TOKEN`).
+4. In **Admin → Social media** press **Connect** on each network, then set each account's rules.
+
+Auto-share runs while an admin page is open (it checks every 15 seconds). For round-the-clock posting with a database, call the same steps from a scheduled job (Vercel Cron).
 
 ## Connect a database
 
 The app talks to data through one registry (`lib/store/`), so screens do not change when you connect a database.
 
-1. **Get the schema.** `GET /api/v1/_schema` returns PostgreSQL `CREATE TABLE` statements for all 87 modules (also on `/admin/developer`). Run them on your database (PostgreSQL, Supabase or Neon).
+1. **Get the schema.** `GET /api/v1/_schema` returns PostgreSQL `CREATE TABLE` statements for every module (also on `/admin/developer`). Run them on your database (PostgreSQL, Supabase or Neon).
 2. **Implement the server store.** Replace the five functions in `lib/store/server.ts` (`list`, `get`, `create`, `update`, `remove`) with queries, for example using Prisma, Drizzle or the Supabase client. The REST API at `/api/v1/{resource}` and `/api/v1/{resource}/{id}` already calls them.
 3. **Switch the browser to the API.** Set `NEXT_PUBLIC_DATA_SOURCE=api` so the admin panel and the public widgets use the REST API instead of browser storage.
-4. **Add real sign-in and permissions.** Put `/admin` and `/api/v1` behind company SSO with two-step verification, check roles on the server (the same `can()` rules in `lib/store/index.ts`), and replace the demo reader login in `lib/reader.ts` with OTP or Auth.js.
-5. **Plug in services.** Payment gateways (bKash, Nagad, Rocket, SSLCommerz), email and SMS, web push, Google Ad Manager, YouTube IDs for videos, data feeds and an LLM for the assistant. Each demo screen notes where the live service plugs in.
+4. **Sign-in and permissions.** `ADMIN_PASSWORD` already locks `/admin`, `/api/ai` and admin writes to `/api/v1`. For a larger team, switch to SSO with two-step verification, check roles on the server (the same `can()` rules in `lib/store/index.ts`), and replace the demo reader login in `lib/reader.ts` with OTP or Auth.js. Move AI media from browser storage (`lib/blobstore.ts`) to S3, R2 or Vercel Blob.
+5. **Plug in services.** Email and SMS, web push, Google Ad Manager backfill, YouTube IDs for videos, data feeds and agency wires for Autopilot, and a scheduler (Vercel Cron or a queue worker) to run Autopilot pipelines server-side. Each demo screen notes where the live service plugs in.
 
 ## What is sample, and what production needs
 
 - **All stories, names and figures are sample content**, not real news. The site shows a banner saying so.
-- **No database or real authentication yet.** Do not treat the template's `/admin` as secure until step 4 above is done.
-- **Payments, OTP, push and AI are simulated.** No money moves and no messages are sent.
-- Images are placeholders; production uses the media pipeline.
+- **No database yet.** Demo data, AI images, audio and videos live in your browser until a database and object storage are connected.
+- **Set `ADMIN_PASSWORD` before going live.** Without it `/admin` is open (demo mode).
+- **AI is real once keys are added**, and social posting once accounts are connected; OTP and push are still simulated. Autopilot runs from the browser in the demo; schedule it on the server for production.
+- Story photos are free, symbolic Unsplash photos captioned as such; replace them with your own photographs as you publish.
 
 ## Project structure
 
@@ -108,11 +188,13 @@ app/(admin)/admin/   Newsroom system
 app/api/v1/          REST API for every module, plus /_schema
 app/*.ts, *.xml/     robots, sitemap, Google News sitemap, RSS, manifest
 components/site/     Website UI: portal blocks, widgets, services, media
-components/admin/    Admin shell, generic module screens, editor, panels
-lib/store/           Module registry, demo data, browser and API adapters, SQL
+components/cms/      Admin: shell, generic module screens, AI Writer, studios, Autopilot, editor, ads
+app/api/ai/          AI gateway (text, image, voice, video, status) · app/api/auth: sign-in
+lib/ai/              AI tasks and schemas, demo generators, Claude / OpenAI / ElevenLabs providers
+lib/ads/             Ad decision engine and automation rules
+lib/store/           Module registry (incl. AI and ads modules), demo data, adapters, SQL
 lib/                 i18n and Bangla dates, sample stories, reader state
 public/              Icons, service worker, offline page
-scripts/             build-plan-data.mjs (plans → lib/plan.json)
 docs/                Plans and screenshots
-middleware.ts        Bangla at /, English at /en
+middleware.ts        Bangla at /, English at /en; admin and API protection
 ```

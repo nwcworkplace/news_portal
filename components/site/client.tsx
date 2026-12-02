@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { bongabdo, fmtDate, hijri, otherEditionPath, t, type Lang } from "@/lib/i18n";
-import { data } from "@/lib/store/client";
+import { data, useCollection } from "@/lib/store/client";
 
 /** Date line: Gregorian, Bangla calendar and Hijri dates, rendered on the client so it never goes stale. */
 export function DateLine({ lang }: { lang: Lang }) {
@@ -34,9 +34,26 @@ export function LangSwitch({ lang }: { lang: Lang }) {
 }
 
 /** Breaking ticker with a visible pause control (WCAG 2.2.2). */
-export function Ticker({ lang, items }: { lang: Lang; items: { title: string; href: string }[] }) {
+export function Ticker({ lang, items: fallback }: { lang: Lang; items: { title: string; href: string }[] }) {
   const [paused, setPaused] = useState(false);
   const d = t(lang);
+  // Scrolls managed in Admin → Desk → Scrolls replace the automatic list when there are any.
+  const { rows } = useCollection("scrolls");
+  const [off, setOff] = useState(false);
+  useEffect(() => {
+    try {
+      setOff(JSON.parse(localStorage.getItem("tn:settings") ?? "{}")?.features?.ticker === false);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+  const now = new Date().toISOString().slice(0, 16);
+  const managed = (rows ?? [])
+    .filter((x) => x.status === "Active" && (x.edition === "Both" || x.edition === (lang === "bn" ? "Bangla" : "English")) && (!x.startsAt || String(x.startsAt) <= now) && (!x.expiresAt || String(x.expiresAt) >= now))
+    .sort((a, b) => Number(a.order ?? 99) - Number(b.order ?? 99))
+    .map((x) => ({ title: String(x.text), href: String(x.link || (lang === "bn" ? "/latest" : "/en/latest")), breaking: x.type === "Breaking" }));
+  const items: { title: string; href: string; breaking?: boolean }[] = managed.length ? managed : fallback;
+  if (off) return null;
   return (
     <div className="flex items-stretch overflow-hidden rounded border border-line bg-white">
       <span className="flex shrink-0 items-center bg-brand px-3 text-sm font-bold text-white">{d.breaking}</span>
@@ -45,7 +62,7 @@ export function Ticker({ lang, items }: { lang: Lang; items: { title: string; hr
           {[...items, ...items].map((it, i) => (
             <Link key={i} href={it.href} className="hover:text-brand-ink" tabIndex={i >= items.length ? -1 : 0} aria-hidden={i >= items.length}>
               <span className="mr-2 text-brand">●</span>
-              {it.title}
+              <span className={it.breaking ? "font-semibold text-brand-ink" : undefined}>{it.title}</span>
             </Link>
           ))}
         </div>

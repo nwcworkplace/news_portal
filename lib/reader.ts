@@ -1,7 +1,7 @@
 "use client";
 
-// Reader-side state for the demo: account, bookmarks, history, follows,
-// reading preferences and the metered paywall. Stored in this browser only.
+// Reader-side state for the demo: account, bookmarks, history, follows
+// and reading preferences. Stored in this browser only.
 // Replace with the readers API (Auth.js / OTP) when the database is connected.
 import { useCallback, useEffect, useState } from "react";
 
@@ -10,7 +10,6 @@ export type Reader = {
   email: string;
   phone: string;
   district: string;
-  plan: string; // plan-free, plan-monthly ...
   follows: string[]; // section slugs, district slugs, author slugs, tags
   bookmarks: number[];
   history: number[];
@@ -22,7 +21,6 @@ export type Prefs = { font: number; theme: "light" | "dark" | "system"; dataSave
 
 const KEY = "tn:reader";
 const PREFS = "tn:prefs";
-const METER = "tn:meter";
 const ev = "tn:reader-change";
 
 function readJSON<T>(k: string, fallback: T): T {
@@ -42,7 +40,7 @@ function writeJSON(k: string, v: unknown) {
   window.dispatchEvent(new Event(ev));
 }
 
-export const emptyReader: Reader = { name: "", email: "", phone: "", district: "", plan: "plan-free", follows: [], bookmarks: [], history: [], newsletters: [], push: false };
+export const emptyReader: Reader = { name: "", email: "", phone: "", district: "", follows: [], bookmarks: [], history: [], newsletters: [], push: false };
 
 export function useReader() {
   const [reader, setR] = useState<Reader | null>(null);
@@ -123,19 +121,4 @@ export function applyPrefs(p?: Prefs) {
   const dark = prefs.theme === "dark" || (prefs.theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   root.classList.toggle("dark", dark);
   root.style.setProperty("--tn-font-step", String(prefs.font));
-}
-
-/** Metered paywall: a number of free premium stories per month, counted in this browser. */
-export const FREE_PER_MONTH = 3;
-export function meterRead(id: number): { used: number; allowed: boolean } {
-  const month = new Date().toISOString().slice(0, 7);
-  const m = readJSON<{ month: string; ids: number[] }>(METER, { month, ids: [] });
-  const ids = m.month === month ? m.ids : [];
-  if (!ids.includes(id) && ids.length < FREE_PER_MONTH) ids.push(id);
-  try {
-    window.localStorage.setItem(METER, JSON.stringify({ month, ids }));
-  } catch {
-    /* ignore */
-  }
-  return { used: ids.length, allowed: ids.includes(id) };
 }

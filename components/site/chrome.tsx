@@ -2,7 +2,8 @@ import Link from "next/link";
 import { categories, divisions, navCategories } from "@/lib/data";
 import { href, t, type Lang } from "@/lib/i18n";
 import { DateLine, LangSwitch } from "./client";
-import { CookieBar, LoginLink, MenuDrawer, NavSearch, PrefsBoot, SocialIcon, ThemeToggle, type MenuGroup } from "./widgets";
+import { SocialLinks } from "./desk-widgets";
+import { CookieBar, LoginLink, MenuDrawer, NavSearch, PrefsBoot, ThemeToggle, type MenuGroup } from "./widgets";
 
 const L = (lang: Lang, bn: string, en: string) => (lang === "bn" ? bn : en);
 
@@ -39,7 +40,6 @@ const sectionHref = (lang: Lang, slug: string) =>
 
 export function services(lang: Lang) {
   return [
-    ["/epaper", L(lang, "ই-পেপার", "E-paper")],
     ["/jobs", L(lang, "চাকরি", "Jobs")],
     ["/classifieds", L(lang, "শ্রেণিবদ্ধ বিজ্ঞাপন", "Classifieds")],
     ["/directory", L(lang, "ব্যবসা নির্দেশিকা", "Business directory")],
@@ -58,8 +58,7 @@ export function services(lang: Lang) {
 
 export function joinLinks(lang: Lang) {
   return [
-    ["/membership", L(lang, "সদস্যপদ", "Membership")],
-    ["/donate", L(lang, "সহায়তা করুন", "Support us")],
+    ["/advertise", L(lang, "বিজ্ঞাপন দিন", "Advertise")],
     ["/send-news", L(lang, "খবর পাঠান", "Send us news")],
     ["/secure-tip", L(lang, "গোপনে তথ্য দিন", "Send a secure tip")],
     ["/complaints", L(lang, "অভিযোগ ও সংশোধন", "Complaints & corrections")],
@@ -122,7 +121,6 @@ export function Header({ lang }: { lang: Lang }) {
               </Link>
             ))}
             <Link href={href(lang, "/tv")} className="shrink-0 rounded px-2.5 py-1 hover:bg-wash">{d.tv}</Link>
-            <Link href={href(lang, "/epaper")} className="shrink-0 rounded px-2.5 py-1 hover:bg-wash">{L(lang, "ই-পেপার", "E-paper")}</Link>
             <Link href={href(lang, "/fact-check")} className="shrink-0 rounded bg-brand-soft px-2.5 py-1 font-semibold text-brand-ink hover:bg-brand hover:text-white">{d.factCheck}</Link>
           </div>
           <NavSearch lang={lang} />
@@ -153,9 +151,7 @@ export function Footer({ lang }: { lang: Lang }) {
           <div>
             <p className="mb-2 text-sm font-semibold">{L(lang, "আমাদের অনুসরণ করুন", "Follow us")}</p>
             <div className="flex gap-2">
-              {(["facebook", "youtube", "x", "instagram", "linkedin", "tiktok", "whatsapp", "telegram"] as const).map((n) => (
-                <a key={n} href={`https://example.com/truenews/${n}`} aria-label={n} rel="noopener noreferrer" className="transition hover:scale-110"><SocialIcon name={n} /></a>
-              ))}
+              <SocialLinks />
             </div>
           </div>
           <div>

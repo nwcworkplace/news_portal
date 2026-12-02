@@ -17,10 +17,8 @@ export const base = (lang: Lang, p: string) => (lang === "bn" ? p : `/en${p === 
 export const inp = "w-full rounded border border-slate-300 bg-white px-3 py-2 text-[0.95rem] focus:border-[#D40000] focus:outline-none";
 export const btnRed = "rounded bg-[#D40000] px-4 py-2 font-semibold text-white hover:bg-[#B00000] disabled:opacity-50";
 export const btnLine = "rounded border border-slate-300 px-4 py-2 font-semibold hover:border-slate-900";
-const money = (lang: Lang, n: number) => `৳${bnNum(lang, n.toLocaleString("en-IN"))}`;
 const today = () => new Date().toISOString().slice(0, 10);
 const plusDays = (d: number) => new Date(Date.now() + d * 86400000).toISOString().slice(0, 10);
-const ref = (p: string) => `${p}-${Date.now().toString(36).toUpperCase().slice(-6)}`;
 
 export function Title({ lang, title, intro, children }: { lang: Lang; title: string; intro?: string; children?: ReactNode }) {
   return (
@@ -55,10 +53,10 @@ export function AccountPage({ lang, stories, districts, sections }: { lang: Lang
   const readers = useCollection("readers");
   const [tab, setTab] = useState("profile");
   if (!ready) return <p className="py-10 text-slate-500">…</p>;
-  if (!signedIn) return <SignIn lang={lang} districts={districts} onDone={async (r) => { save(r); await readers.create({ name: r.name, email: r.email, phone: r.phone, district: r.district, plan: "Free", joined: today(), verified: true, language: lang, follows: [], status: "Active" }); }} />;
+  if (!signedIn) return <SignIn lang={lang} districts={districts} onDone={async (r) => { save(r); await readers.create({ name: r.name, email: r.email, phone: r.phone, district: r.district, joined: today(), verified: true, language: lang, follows: [], status: "Active" }); }} />;
   const r = reader as Reader;
   const byId = (id: number) => stories.find((s) => s.id === id);
-  const tabs: [string, string][] = [["profile", L(lang, "প্রোফাইল", "Profile")], ["saved", L(lang, "সংরক্ষিত", "Saved")], ["history", L(lang, "পড়ার ইতিহাস", "History")], ["follows", L(lang, "অনুসরণ", "Following")], ["alerts", L(lang, "নিউজলেটার ও নোটিফিকেশন", "Newsletters & alerts")], ["plan", L(lang, "সদস্যপদ", "Membership")], ["privacy", L(lang, "গোপনীয়তা", "Privacy")]];
+  const tabs: [string, string][] = [["profile", L(lang, "প্রোফাইল", "Profile")], ["saved", L(lang, "সংরক্ষিত", "Saved")], ["history", L(lang, "পড়ার ইতিহাস", "History")], ["follows", L(lang, "অনুসরণ", "Following")], ["alerts", L(lang, "নিউজলেটার ও নোটিফিকেশন", "Newsletters & alerts")], ["privacy", L(lang, "গোপনীয়তা", "Privacy")]];
   const label = (f: string) => {
     const [k, v] = f.split(":");
     return k === "section" ? sections.find((s) => s.slug === v)?.name ?? v : k === "district" ? districts.find((d) => d.slug === v)?.name ?? v : v;
@@ -119,16 +117,6 @@ export function AccountPage({ lang, stories, districts, sections }: { lang: Lang
           </div>
         )}
         {tab === "alerts" && <Alerts lang={lang} r={r} toggle={toggle} patch={patch} />}
-        {tab === "plan" && (
-          <div className="max-w-lg">
-            <h2 className="mb-3 text-xl font-bold">{L(lang, "সদস্যপদ", "Membership")}</h2>
-            <p className="rounded border border-slate-200 p-4">{L(lang, "বর্তমান প্ল্যান", "Current plan")}: <b>{r.plan === "plan-free" ? L(lang, "ফ্রি", "Free") : r.plan.replace("plan-", "").toUpperCase()}</b></p>
-            <div className="mt-3 flex gap-2">
-              <Link href={base(lang, "/membership")} className={btnRed}>{r.plan === "plan-free" ? L(lang, "আপগ্রেড করুন", "Upgrade") : L(lang, "প্ল্যান বদলান", "Change plan")}</Link>
-              {r.plan !== "plan-free" && <button type="button" onClick={() => patch({ plan: "plan-free" })} className={btnLine}>{L(lang, "বাতিল করুন", "Cancel")}</button>}
-            </div>
-          </div>
-        )}
         {tab === "privacy" && (
           <div className="max-w-lg">
             <h2 className="mb-3 text-xl font-bold">{L(lang, "গোপনীয়তা ও তথ্য", "Privacy and your data")}</h2>
@@ -188,7 +176,7 @@ function SignIn({ lang, districts, onDone }: { lang: Lang; districts: { slug: st
   return (
     <div className="mx-auto max-w-md rounded border border-slate-200 p-6 shadow-sm">
       <h2 className="text-xl font-bold">{L(lang, "লগইন / নিবন্ধন", "Log in / Sign up")}</h2>
-      <p className="mt-1 text-sm text-slate-600">{L(lang, "খবর সংরক্ষণ, জেলা অনুসরণ, মন্তব্য ও সদস্যপদের জন্য।", "Save stories, follow districts, comment and manage membership.")}</p>
+      <p className="mt-1 text-sm text-slate-600">{L(lang, "খবর সংরক্ষণ, জেলা অনুসরণ, মন্তব্য ও নোটিফিকেশনের জন্য।", "Save stories, follow districts, comment and get alerts.")}</p>
       {step === "id" && (
         <>
           <div className="mt-4 grid grid-cols-2 rounded border border-slate-200 p-1 text-sm">
@@ -220,207 +208,6 @@ function SignIn({ lang, districts, onDone }: { lang: Lang; districts: { slug: st
           <button className={btnRed}>{L(lang, "শুরু করুন", "Get started")}</button>
         </form>
       )}
-    </div>
-  );
-}
-
-/* ================= membership & checkout ================= */
-
-export function MembershipPage({ lang }: { lang: Lang }) {
-  const on = useFeature("memberships");
-  const { rows } = useCollection("plans");
-  const { reader } = useReader();
-  if (!on) return <Off lang={lang} what={L(lang, "সদস্যপদ", "Membership")} />;
-  const plans = (rows ?? []).filter((p) => p.active);
-  return (
-    <>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {plans.map((p) => {
-          const current = reader?.plan === p.id;
-          const featured = p.id === "plan-annual";
-          return (
-            <section key={p.id} className={`relative flex flex-col rounded border p-5 ${featured ? "border-2 border-[#D40000]" : "border-slate-200"}`}>
-              {featured && <span className="absolute -top-3 left-4 rounded bg-[#D40000] px-2 py-0.5 text-xs font-bold text-white">{L(lang, "সেরা মূল্য", "Best value")}</span>}
-              <h2 className="text-lg font-bold">{String(p.name)}</h2>
-              <p className="mt-2 text-3xl font-bold">{Number(p.price) === 0 ? L(lang, "ফ্রি", "Free") : money(lang, Number(p.price))}<span className="text-sm font-normal text-slate-500">{p.period === "Monthly" ? L(lang, "/মাস", "/month") : p.period === "Annual" ? L(lang, "/বছর", "/year") : ""}</span></p>
-              {Number(p.trialDays) > 0 && <p className="text-sm text-green-700">{L(lang, `${bnNum(lang, Number(p.trialDays))} দিন ফ্রি ট্রায়াল`, `${p.trialDays}-day free trial`)}</p>}
-              <ul className="mt-3 grid flex-1 content-start gap-1.5 text-sm">{((p.benefits as string[]) ?? []).map((b) => <li key={b}>✓ {b}</li>)}{p.adFree ? <li>✓ {L(lang, "বিজ্ঞাপনমুক্ত", "Ad-free")}</li> : null}</ul>
-              {current ? <span className="mt-4 rounded bg-slate-100 py-2 text-center font-semibold">{L(lang, "বর্তমান প্ল্যান", "Current plan")}</span>
-                : Number(p.price) === 0 ? <Link href={base(lang, "/account")} className={`${btnLine} mt-4 text-center`}>{L(lang, "ফ্রি অ্যাকাউন্ট", "Free account")}</Link>
-                : p.id === "plan-corporate" ? <Link href={base(lang, "/support")} className={`${btnLine} mt-4 text-center`}>{L(lang, "যোগাযোগ করুন", "Contact sales")}</Link>
-                : <Link href={`${base(lang, "/checkout")}?plan=${p.id}`} className={`${btnRed} mt-4 text-center`}>{L(lang, "বেছে নিন", "Choose")}</Link>}
-            </section>
-          );
-        })}
-      </div>
-      <p className="mt-4 text-sm text-slate-500">{L(lang, "দাম অ্যাডমিন → মেম্বারশিপ প্ল্যান থেকে বদলানো যায়। মূল্যে ভ্যাট অন্তর্ভুক্ত। যেকোনো সময় বাতিল করা যায়।", "Prices are managed in Admin → Membership plans. VAT included. Cancel any time.")}</p>
-    </>
-  );
-}
-
-const GATEWAYS = [
-  { k: "bKash", c: "#E2136E", bn: "বিকাশ", en: "bKash" },
-  { k: "Nagad", c: "#F6921E", bn: "নগদ", en: "Nagad" },
-  { k: "Rocket", c: "#8C3494", bn: "রকেট", en: "Rocket" },
-  { k: "SSLCommerz", c: "#2B6CB0", bn: "কার্ড (SSLCommerz)", en: "Card (SSLCommerz)" },
-  { k: "Bank transfer", c: "#334155", bn: "ব্যাংক ট্রান্সফার", en: "Bank transfer" },
-];
-
-/** Gateway picker plus a simulated hosted-payment step. Calls onPaid with the gateway and transaction ref. */
-export function PayBox({ lang, amount, label, onPaid }: { lang: Lang; amount: number; label: string; onPaid: (gateway: string, txn: string) => Promise<void> | void }) {
-  const [gw, setGw] = useState("bKash");
-  const [step, setStep] = useState<"pick" | "gateway" | "done">("pick");
-  const [acct, setAcct] = useState("");
-  const [pin, setPin] = useState("");
-  const [busy, setBusy] = useState(false);
-  const g = GATEWAYS.find((x) => x.k === gw)!;
-  const mobile = ["bKash", "Nagad", "Rocket"].includes(gw);
-  if (step === "done") return null;
-  return (
-    <div className="rounded border border-slate-200 p-4">
-      {step === "pick" && (
-        <>
-          <p className="mb-2 font-semibold">{L(lang, "পেমেন্ট পদ্ধতি", "Payment method")}</p>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {GATEWAYS.map((x) => (
-              <label key={x.k} className={`flex cursor-pointer items-center gap-3 rounded border p-3 ${gw === x.k ? "border-[#D40000] bg-[#FCEBEB]" : "border-slate-200"}`}>
-                <input type="radio" name="gw" checked={gw === x.k} onChange={() => setGw(x.k)} />
-                <span className="grid h-8 w-8 place-items-center rounded text-xs font-bold text-white" style={{ background: x.c }}>{x.en.slice(0, 1)}</span>
-                {lang === "bn" ? x.bn : x.en}
-              </label>
-            ))}
-          </div>
-          <button type="button" onClick={() => setStep("gateway")} className={`${btnRed} mt-4 w-full`}>{L(lang, `${money(lang, amount)} পরিশোধ করুন`, `Pay ${money(lang, amount)}`)}</button>
-          <p className="mt-2 text-center text-xs text-slate-500">🔒 {L(lang, "ডেমো: কোনো টাকা কাটা হবে না।", "Demo: no money is taken.")}</p>
-        </>
-      )}
-      {step === "gateway" && (
-        <form
-          className="grid gap-3"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            setBusy(true);
-            await new Promise((r) => setTimeout(r, 900));
-            await onPaid(gw, `${gw.slice(0, 2).toUpperCase()}${Date.now().toString(36).toUpperCase()}`);
-            setBusy(false);
-            setStep("done");
-          }}
-        >
-          <div className="rounded p-3 text-white" style={{ background: g.c }}>
-            <p className="text-sm opacity-90">{lang === "bn" ? g.bn : g.en} · {L(lang, "নিরাপদ পেমেন্ট পাতা (ডেমো)", "Secure payment page (demo)")}</p>
-            <p className="text-xl font-bold">{money(lang, amount)}</p>
-            <p className="text-xs opacity-90">{label}</p>
-          </div>
-          {mobile ? (
-            <>
-              <Field label={L(lang, `${g.bn} অ্যাকাউন্ট নম্বর`, `${g.en} account number`)}><input required value={acct} onChange={(e) => setAcct(e.target.value)} className={inp} inputMode="tel" placeholder="01XXXXXXXXX" /></Field>
-              <Field label={L(lang, "পিন (ডেমো: যেকোনো ৪–৫ সংখ্যা)", "PIN (demo: any 4–5 digits)")}><input required type="password" value={pin} onChange={(e) => setPin(e.target.value)} className={inp} inputMode="numeric" minLength={4} maxLength={5} /></Field>
-            </>
-          ) : gw === "SSLCommerz" ? (
-            <>
-              <Field label={L(lang, "কার্ড নম্বর (ডেমো)", "Card number (demo)")}><input required className={inp} inputMode="numeric" placeholder="4111 1111 1111 1111" /></Field>
-              <div className="grid grid-cols-2 gap-2"><Field label="MM/YY"><input required className={inp} placeholder="12/29" /></Field><Field label="CVV"><input required className={inp} inputMode="numeric" maxLength={4} /></Field></div>
-            </>
-          ) : (
-            <p className="rounded bg-slate-50 p-3 text-sm">{L(lang, "ব্যাংক: [ব্যাংকের নাম], হিসাব: [নম্বর]। রেফারেন্সে ইমেইল লিখুন। হিসাব বিভাগ যাচাইয়ের পর সক্রিয় হবে।", "Bank: [Bank name], account: [number]. Use your email as reference. Activated after Accounts verifies it.")}</p>
-          )}
-          <button disabled={busy} className={btnRed}>{busy ? L(lang, "প্রক্রিয়াধীন…", "Processing…") : L(lang, "নিশ্চিত করুন", "Confirm")}</button>
-          <button type="button" onClick={() => setStep("pick")} className="text-sm text-slate-500">← {L(lang, "পদ্ধতি বদলান", "Change method")}</button>
-        </form>
-      )}
-    </div>
-  );
-}
-
-export function CheckoutPage({ lang }: { lang: Lang }) {
-  const { rows } = useCollection("plans");
-  const members = useCollection("members");
-  const payments = useCollection("payments");
-  const invoices = useCollection("invoices");
-  const { reader, patch, save } = useReader();
-  const [planId, setPlanId] = useState("plan-monthly");
-  const [email, setEmail] = useState("");
-  const [receipt, setReceipt] = useState<{ inv: string; txn: string; gw: string } | null>(null);
-  useEffect(() => {
-    const p = new URLSearchParams(window.location.search).get("plan");
-    if (p) setPlanId(p);
-  }, []);
-  const plan = (rows ?? []).find((p) => p.id === planId);
-  if (!rows) return <p className="text-slate-500">…</p>;
-  if (!plan) return <p>{L(lang, "প্ল্যান পাওয়া যায়নি।", "Plan not found.")} <Link href={base(lang, "/membership")} className="text-[#B00000] underline">{L(lang, "প্ল্যান দেখুন", "See plans")}</Link></p>;
-  const price = Number(plan.price);
-  const vat = Math.round((price * 15) / 115);
-  if (receipt)
-    return (
-      <div className="mx-auto max-w-lg rounded border-2 border-green-600 p-6 text-center">
-        <p className="text-4xl">✅</p>
-        <h2 className="mt-2 text-2xl font-bold">{L(lang, "সদস্যপদ সক্রিয় হয়েছে!", "Your membership is active!")}</h2>
-        <dl className="mt-4 grid grid-cols-2 gap-1 text-left text-sm">
-          <dt className="text-slate-500">{L(lang, "প্ল্যান", "Plan")}</dt><dd>{String(plan.name)}</dd>
-          <dt className="text-slate-500">{L(lang, "ইনভয়েস", "Invoice")}</dt><dd className="font-mono">{receipt.inv}</dd>
-          <dt className="text-slate-500">{L(lang, "লেনদেন", "Transaction")}</dt><dd className="font-mono">{receipt.txn} ({receipt.gw})</dd>
-          <dt className="text-slate-500">{L(lang, "মোট (ভ্যাটসহ)", "Total (incl. VAT)")}</dt><dd>{money(lang, price)} ({L(lang, "ভ্যাট", "VAT")} {money(lang, vat)})</dd>
-        </dl>
-        <p className="mt-3 text-xs text-slate-500">{L(lang, "মূসক-৬.৩ চালান ইমেইলে পাঠানো হবে (ডেমো)।", "A Mushak-6.3 VAT invoice will be emailed (demo).")}</p>
-        <div className="mt-4 flex justify-center gap-2"><Link href={base(lang, "/")} className={btnRed}>{L(lang, "পড়া শুরু করুন", "Start reading")}</Link><Link href={base(lang, "/account")} className={btnLine}>{L(lang, "অ্যাকাউন্ট", "Account")}</Link></div>
-      </div>
-    );
-  return (
-    <div className="grid gap-6 md:grid-cols-[1fr_22rem]">
-      <div className="grid content-start gap-4">
-        {!reader && (
-          <Field label={L(lang, "ইমেইল (রসিদ ও লগইনের জন্য)", "Email (for receipt and login)")}><input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={inp} /></Field>
-        )}
-        <PayBox
-          lang={lang}
-          amount={price}
-          label={`True News · ${String(plan.name)}`}
-          onPaid={async (gw, txn) => {
-            const who = reader?.name || reader?.email || email || "Reader (demo)";
-            const inv = `TN-INV-${new Date().getFullYear()}-${String(Date.now()).slice(-4)}`;
-            await invoices.create({ number: inv, customer: who, kind: "Subscription", amount: price - vat, vat, issued: today(), due: today(), status: "Paid", mushak: true });
-            await payments.create({ ref: txn, gateway: gw, amount: price, invoice: inv, payer: who, receivedAt: new Date().toISOString().slice(0, 16), status: gw === "Bank transfer" ? "Pending" : "Verified" });
-            await members.create({ reader: who, plan: plan.id, status: Number(plan.trialDays) > 0 ? "Trial" : "Active", started: today(), renews: plusDays(plan.period === "Annual" ? 365 : 30), gateway: gw, autoRenew: true });
-            if (reader) patch({ plan: plan.id });
-            else save({ ...emptyReader, name: email.split("@")[0], email, plan: plan.id });
-            setReceipt({ inv, txn, gw });
-          }}
-        />
-      </div>
-      <aside className="h-fit rounded bg-slate-50 p-4">
-        <h2 className="font-bold">{L(lang, "অর্ডার সারাংশ", "Order summary")}</h2>
-        <select value={planId} onChange={(e) => setPlanId(e.target.value)} className={`${inp} mt-2`}>
-          {(rows ?? []).filter((p) => p.active && Number(p.price) > 0 && p.id !== "plan-corporate").map((p) => <option key={p.id} value={p.id}>{String(p.name)}</option>)}
-        </select>
-        <dl className="mt-3 grid grid-cols-2 gap-1 text-sm">
-          <dt>{L(lang, "মূল্য", "Price")}</dt><dd className="text-right">{money(lang, price - vat)}</dd>
-          <dt>{L(lang, "ভ্যাট (১৫%)", "VAT (15%)")}</dt><dd className="text-right">{money(lang, vat)}</dd>
-          <dt className="border-t border-slate-200 pt-1 font-bold">{L(lang, "মোট", "Total")}</dt><dd className="border-t border-slate-200 pt-1 text-right font-bold">{money(lang, price)}</dd>
-        </dl>
-        {Number(plan.trialDays) > 0 && <p className="mt-2 text-sm text-green-700">{L(lang, `প্রথম ${bnNum(lang, Number(plan.trialDays))} দিন ফ্রি; এরপর স্বয়ংক্রিয় নবায়ন। যেকোনো সময় বাতিল।`, `First ${plan.trialDays} days free, then renews automatically. Cancel any time.`)}</p>}
-      </aside>
-    </div>
-  );
-}
-
-export function DonatePage({ lang }: { lang: Lang }) {
-  const { create } = useCollection("donations");
-  const [amount, setAmount] = useState(500);
-  const [monthly, setMonthly] = useState(false);
-  const [anon, setAnon] = useState(false);
-  const [name, setName] = useState("");
-  const [done, setDone] = useState(false);
-  if (done) return <p className="rounded border-2 border-green-600 p-6 text-center text-lg">💚 {L(lang, "আপনার সহায়তার জন্য ধন্যবাদ! রসিদ ইমেইলে যাবে।", "Thank you for supporting independent journalism! A receipt is on its way.")}</p>;
-  return (
-    <div className="grid max-w-2xl gap-4">
-      <div className="flex flex-wrap gap-2">
-        {[200, 500, 1000, 2000, 5000].map((a) => <button key={a} type="button" onClick={() => setAmount(a)} className={`rounded border px-4 py-2 font-semibold ${amount === a ? "border-[#D40000] bg-[#FCEBEB] text-[#B00000]" : "border-slate-300"}`}>{money(lang, a)}</button>)}
-        <input type="number" min={50} value={amount} onChange={(e) => setAmount(Number(e.target.value))} className={`${inp} w-32`} aria-label={L(lang, "অন্য পরিমাণ", "Other amount")} />
-      </div>
-      <label className="flex items-center gap-2"><input type="checkbox" checked={monthly} onChange={(e) => setMonthly(e.target.checked)} />{L(lang, "প্রতি মাসে দিন", "Give monthly")}</label>
-      <Field label={L(lang, "নাম", "Name")}><input value={name} onChange={(e) => setName(e.target.value)} className={inp} disabled={anon} /></Field>
-      <label className="flex items-center gap-2"><input type="checkbox" checked={anon} onChange={(e) => setAnon(e.target.checked)} />{L(lang, "নাম প্রকাশ করবেন না", "Keep me anonymous")}</label>
-      <PayBox lang={lang} amount={amount} label={L(lang, "ট্রু নিউজকে সহায়তা", "Support True News")} onPaid={async (gw) => { await create({ donor: anon ? "Anonymous" : name || "Reader", amount, gateway: gw, recurring: monthly, date: today(), anonymous: anon }); setDone(true); }} />
     </div>
   );
 }
@@ -586,10 +373,10 @@ export function EventsPage({ lang }: { lang: Lang }) {
   const [open, setOpen] = useState<string | null>(null);
   const [ticket, setTicket] = useState<{ code: string; qr: string; event: string; name: string } | null>(null);
   const list = (events.rows ?? []).filter((e) => e.status === "Open" || e.status === "Sold out");
-  const register = async (ev: Record<string, unknown> & { id: string }, name: string, email: string, gw?: string) => {
+  const register = async (ev: Record<string, unknown> & { id: string }, name: string, email: string) => {
     const n = (regs.rows ?? []).filter((r) => r.event === ev.id).length + 1;
     const code = `TN-${ev.id.toUpperCase().replace("-", "")}-${String(n + 100).padStart(4, "0")}`;
-    await regs.create({ event: ev.id, attendee: name, email, ticket: Number(ev.price) > 0 ? "Standard" : "Free", paid: Number(ev.price) === 0 || !!gw, checkedIn: false, code });
+    await regs.create({ event: ev.id, attendee: name, email, ticket: Number(ev.price) > 0 ? "Standard" : "Free", paid: false, checkedIn: false, code });
     await events.update(ev.id, { registered: Number(ev.registered ?? 0) + 1 });
     const qr = await QRCode.toDataURL(`https://truenews.press/verify-ticket/${code}`, { margin: 1, width: 220 });
     setTicket({ code, qr, event: String(ev.title), name });
@@ -624,7 +411,7 @@ export function EventsPage({ lang }: { lang: Lang }) {
               {ev.sponsor ? <p className="mt-1 text-xs text-slate-500">{L(lang, "পৃষ্ঠপোষক", "Sponsor")}: {String(ev.sponsor)}</p> : null}
               <div className="mt-3 h-2 rounded bg-slate-100"><div className="h-2 rounded bg-[#D40000]" style={{ width: `${pct}%` }} /></div>
               <p className="mt-1 text-xs text-slate-500">{bnNum(lang, Number(ev.registered))}/{bnNum(lang, Number(ev.capacity))} {L(lang, "নিবন্ধিত", "registered")}</p>
-              <p className="mt-2 font-bold">{Number(ev.price) === 0 ? L(lang, "ফ্রি", "Free") : money(lang, Number(ev.price))}</p>
+              <p className="mt-2 font-bold">{Number(ev.price) === 0 ? L(lang, "ফ্রি", "Free") : L(lang, `টিকিট ৳${bnNum(lang, Number(ev.price).toLocaleString("en-IN"))} (প্রবেশপথে)`, `Ticket ৳${Number(ev.price).toLocaleString("en-IN")} (pay at entry)`)}</p>
               <div className="mt-auto pt-3">
                 {full ? <span className="block rounded bg-slate-100 py-2 text-center font-semibold text-slate-500">{L(lang, "আসন শেষ", "Sold out")}</span>
                   : open === ev.id ? <EventForm lang={lang} ev={ev} onRegister={register} />
@@ -638,17 +425,14 @@ export function EventsPage({ lang }: { lang: Lang }) {
   );
 }
 
-function EventForm({ lang, ev, onRegister }: { lang: Lang; ev: Record<string, unknown> & { id: string }; onRegister: (ev: Record<string, unknown> & { id: string }, name: string, email: string, gw?: string) => Promise<void> }) {
+function EventForm({ lang, ev, onRegister }: { lang: Lang; ev: Record<string, unknown> & { id: string }; onRegister: (ev: Record<string, unknown> & { id: string }, name: string, email: string) => Promise<void> }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [pay, setPay] = useState(false);
-  const price = Number(ev.price);
-  if (pay) return <PayBox lang={lang} amount={price} label={String(ev.title)} onPaid={(gw) => onRegister(ev, name, email, gw)} />;
   return (
-    <form className="grid gap-2" onSubmit={async (e) => { e.preventDefault(); if (price > 0) setPay(true); else await onRegister(ev, name, email); }}>
+    <form className="grid gap-2" onSubmit={async (e) => { e.preventDefault(); await onRegister(ev, name, email); }}>
       <input required value={name} onChange={(e) => setName(e.target.value)} placeholder={L(lang, "নাম", "Name")} className={inp} />
       <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={L(lang, "ইমেইল", "Email")} className={inp} />
-      <button className={btnRed}>{price > 0 ? L(lang, "পরিশোধে যান", "Continue to payment") : L(lang, "টিকিট নিন", "Get ticket")}</button>
+      <button className={btnRed}>{L(lang, "টিকিট নিন", "Get ticket")}</button>
     </form>
   );
 }

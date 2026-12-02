@@ -82,7 +82,7 @@ export const infoPages: InfoPage[] = [
   {
     slug: "app",
     title: { bn: "ট্রু নিউজ অ্যাপ", en: "The True News app" },
-    intro: { bn: "অ্যান্ড্রয়েড ও আইফোনের অ্যাপে ব্রেকিং নিউজ, জেলার খবর, ভিডিও ও ই-পেপার। এই ওয়েবসাইটও অ্যাপের মতো ইনস্টল করা যায় (PWA) এবং অফলাইনে সংরক্ষিত খবর পড়া যায়।", en: "Breaking news, district news, video and the e-paper on Android and iPhone. This website also installs like an app (PWA) and opens saved stories offline." },
+    intro: { bn: "অ্যান্ড্রয়েড ও আইফোনের অ্যাপে ব্রেকিং নিউজ, জেলার খবর, ভিডিও ও অডিও খবর। এই ওয়েবসাইটও অ্যাপের মতো ইনস্টল করা যায় (PWA) এবং অফলাইনে সংরক্ষিত খবর পড়া যায়।", en: "Breaking news, district news, video and audio news on Android and iPhone. This website also installs like an app (PWA) and opens saved stories offline." },
     points: {
       bn: ["গুগল প্লে ও অ্যাপ স্টোর লিংক চালুর সময় যুক্ত হবে।", "ব্রাউজারের মেনু থেকে ‘হোম স্ক্রিনে যোগ করুন’ চাপলে ওয়েবসাইটটি অ্যাপের মতো খুলবে।", "ডেটা সাশ্রয়ী মোড ও ডার্ক মোড আছে।"],
       en: ["Google Play and App Store links are added at launch.", "Choose ‘Add to home screen’ in your browser to open the site like an app.", "Includes a data saver and dark mode."],

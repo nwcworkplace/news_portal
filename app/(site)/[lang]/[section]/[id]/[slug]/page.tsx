@@ -3,10 +3,11 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { cx } from "@/components/site/ui";
 import { AdBand, Headline, L, ListItem, NumberedList, SectionTitle, SideAd, Thumb, Tile, catName } from "@/components/site/portal";
-import { ArticleTools, HistoryRecorder, Paywall, Reactions, ReadingProgress, ShareIcons, Tabs } from "@/components/site/widgets";
+import { ArticleTools, HistoryRecorder, Reactions, ReadingProgress, ShareIcons, Tabs } from "@/components/site/widgets";
 import { Comments } from "@/components/site/live";
 import { articlePath, articles, byLang, categories, findArticle, findAuthor, findById, findDistrict, ratings, readingMinutes, shows } from "@/lib/data";
 import { fmtDateTime, href, num, t, type Lang } from "@/lib/i18n";
+import { storyImage } from "@/lib/photos";
 
 type P = { params: Promise<{ lang: string; section: string; id: string; slug: string }> };
 
@@ -23,12 +24,13 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const self = href(a.lang, articlePath(a));
   const languages: Record<string, string> = { [a.lang === "bn" ? "bn-BD" : "en"]: self };
   if (other) languages[other.lang === "bn" ? "bn-BD" : "en"] = href(other.lang, articlePath(other));
+  const img = storyImage(a, a.lang);
   return {
     title: a.title,
     description: a.summary,
     alternates: { canonical: self, languages },
-    openGraph: { type: "article", title: a.title, description: a.summary, publishedTime: a.published, modifiedTime: a.updated ?? a.published, section: a.section, tags: a.tags },
-    twitter: { card: "summary_large_image", title: a.title, description: a.summary },
+    openGraph: { type: "article", title: a.title, description: a.summary, publishedTime: a.published, modifiedTime: a.updated ?? a.published, section: a.section, tags: a.tags, images: [{ url: img.src, width: 1200, height: 800, alt: img.alt }] },
+    twitter: { card: "summary_large_image", title: a.title, description: a.summary, images: [img.src] },
     robots: a.type === "sponsored" ? { index: true, follow: false } : undefined,
   };
 }
@@ -41,6 +43,7 @@ export default async function ArticlePage({ params }: P) {
   if (a.slug !== slug || a.section !== section) permanentRedirect(href(lang, articlePath(a)));
 
   const d = t(lang);
+  const hero = storyImage(a, lang);
   const author = findAuthor(a.author)!;
   const dist = a.district ? findDistrict(a.district) : undefined;
   const cat = categories.find((c) => c.slug === a.section);
@@ -50,8 +53,8 @@ export default async function ArticlePage({ params }: P) {
   const readAlso = related.slice(0, 2);
   const show = a.show ? shows.find((s) => s.slug === a.show) : undefined;
   const url = `https://truenews.press${href(lang, articlePath(a))}`;
-  // Exclusive stories are premium in the demo, to show the metered paywall.
-  const premium = !!a.exclusive;
+  // Brand safety: paid ads stay off stories about death, disasters, crime or courts.
+  const sensitive = !!a.breaking || a.section === "law-crime" || /ঘূর্ণিঝড়|দুর্ঘটনা|নিহত|মৃত্যু|হত্যা|cyclone|killed|death|murder|flood/i.test(`${a.title} ${a.summary}`);
   const more = byLang(lang).filter((x) => x.id !== a.id && x.section === a.section && !related.includes(x)).slice(0, 8);
   const popular = byLang(lang).filter((x) => x.id !== a.id).sort((p, q) => ((q.id * 7) % 13) - ((p.id * 7) % 13)).slice(0, 5);
 
@@ -80,7 +83,6 @@ export default async function ArticlePage({ params }: P) {
         publisher: { "@id": "https://truenews.press/#org" },
         mainEntityOfPage: url,
         image: [`https://truenews.press/og/${a.id}.jpg`],
-        ...(premium ? { isAccessibleForFree: false, hasPart: { "@type": "WebPageElement", isAccessibleForFree: false, cssSelector: ".paywalled" } } : {}),
       };
 
   const kicker = a.shoulder ?? cat?.name[lang];
@@ -89,7 +91,7 @@ export default async function ArticlePage({ params }: P) {
     <div key={i}>
       <p>{p}</p>
       {i === 0 && readAlso[0] && <ReadAlso lang={lang} a={readAlso[0]} />}
-      {i === 1 && a.type !== "sponsored" && <AdBand lang={lang} size="300×250 / fluid" h="h-[250px]" className="[&>div]:max-w-[300px]" />}
+      {i === 1 && a.type !== "sponsored" && <AdBand lang={lang} slot="article-inline" sensitive={sensitive} section={a.section} size="300×250 / fluid" h="h-[250px]" className="[&>div]:max-w-[300px]" />}
       {i === 2 && readAlso[1] && <ReadAlso lang={lang} a={readAlso[1]} />}
     </div>
   ));
@@ -98,7 +100,7 @@ export default async function ArticlePage({ params }: P) {
     <div>
       <ReadingProgress />
       <HistoryRecorder id={a.id} />
-      <AdBand lang={lang} />
+      <AdBand lang={lang} slot="article-top" sensitive={sensitive} section={a.section} />
       <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
         <article className="min-w-0">
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
@@ -111,7 +113,6 @@ export default async function ArticlePage({ params }: P) {
           <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold">
             {a.breaking && <span className="rounded bg-[#D40000] px-2 py-0.5 text-white">{d.breaking}</span>}
             {a.exclusive && <span className="rounded bg-slate-900 px-2 py-0.5 text-white">{L(lang, "এক্সক্লুসিভ", "Exclusive")}</span>}
-            {premium && <span className="rounded bg-amber-100 px-2 py-0.5 text-amber-900">⭐ {L(lang, "প্রিমিয়াম", "Premium")}</span>}
             {a.type === "explainer" && <span className="rounded bg-slate-100 px-2 py-0.5">{L(lang, "ব্যাখ্যা", "Explainer")}</span>}
             {a.type === "sponsored" && <span className="rounded bg-amber-100 px-2 py-0.5 text-amber-900">{d.sponsored}{a.sponsor ? ` · ${a.sponsor}` : ""}</span>}
           </div>
@@ -143,8 +144,8 @@ export default async function ArticlePage({ params }: P) {
           </div>
 
           <figure className="mt-5">
-            <Thumb tone={a.tone} ratio="aspect-[16/9]" play={a.type === "video"} title={a.caption} />
-            <figcaption className="mt-2 border-b border-slate-200 pb-2 text-sm text-slate-500">{a.caption}</figcaption>
+            <Thumb tone={a.tone} story={a} ratio="aspect-[16/9]" play={a.type === "video"} title={hero.alt} priority sizes="(max-width: 768px) 100vw, 760px" />
+            <figcaption className="mt-2 border-b border-slate-200 pb-2 text-sm text-slate-500">{hero.caption}</figcaption>
           </figure>
 
           <div className="mt-4"><ArticleTools lang={lang} id={a.id} text={`${a.title}। ${a.body.join(" ")}`} /></div>
@@ -173,7 +174,7 @@ export default async function ArticlePage({ params }: P) {
           )}
 
           <div className="news-body mt-5 max-w-[44rem]">
-            {premium ? <><div>{paras[0]}</div><Paywall lang={lang} id={a.id}>{paras.slice(1)}</Paywall></> : paras}
+            {paras}
           </div>
 
           {a.type === "opinion" && <p className="mt-2 border-l-4 border-slate-200 pl-3 text-sm italic text-slate-500">{d.opinionNote}</p>}
@@ -206,7 +207,7 @@ export default async function ArticlePage({ params }: P) {
         </article>
 
         <aside className="grid content-start gap-6 print:hidden">
-          <SideAd lang={lang} />
+          <SideAd lang={lang} slot="article-sidebar" sensitive={sensitive} section={a.section} />
           <Tabs
             tabs={[
               { label: d.latest, content: <NumberedList items={latest} /> },
@@ -219,7 +220,7 @@ export default async function ArticlePage({ params }: P) {
               {related.map((r) => <ListItem key={r.id} a={r} summary={false} />)}
             </section>
           )}
-          <div className="lg:sticky lg:top-16"><SideAd lang={lang} size="300×600" h="h-[600px]" /></div>
+          <div className="lg:sticky lg:top-16"><SideAd lang={lang} slot="article-half-page" sensitive={sensitive} section={a.section} size="300×600" h="h-[600px]" /></div>
         </aside>
       </div>
 
@@ -238,7 +239,7 @@ function ReadAlso({ lang, a }: { lang: Lang; a: Parameters<typeof Headline>[0]["
     <aside className="my-5 flex gap-3 border-y border-slate-200 py-3 print:hidden" aria-label={L(lang, "আরও পড়ুন", "Read also")}>
       <span className="shrink-0 text-sm font-bold text-[#D40000]">{L(lang, "আরও পড়ুন", "Read also")}</span>
       <div className="flex min-w-0 flex-1 gap-3">
-        <Link href={href(lang, articlePath(a))} tabIndex={-1} aria-hidden="true" className="w-24 shrink-0"><Thumb tone={a.tone} /></Link>
+        <Link href={href(lang, articlePath(a))} tabIndex={-1} aria-hidden="true" className="w-24 shrink-0"><Thumb tone={a.tone} story={a} /></Link>
         <Headline a={a} size="sm" className="!text-[1rem]" />
       </div>
     </aside>

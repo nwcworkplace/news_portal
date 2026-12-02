@@ -1,15 +1,11 @@
-import { SettingsPanel } from "@/components/admin/extra";
-import { PageHeader } from "@/components/admin/ui";
+import { Suspense } from "react";
+import { SiteSettings } from "@/components/cms/admin-pages";
 
 export const metadata = { title: "Settings" };
-
-export default function SettingsPage() {
+export default function Page() {
   return (
-    <div>
-      <PageHeader title="Settings" phase="P1" ids="SITE-01 · §37">
-        Site configuration, restricted to Super Admin and IT Administrator, with every change audited. Brand colours and fonts stay in code so contrast and Bangla rendering cannot break.
-      </PageHeader>
-      <SettingsPanel />
-    </div>
+    <Suspense>
+      <SiteSettings />
+    </Suspense>
   );
 }
