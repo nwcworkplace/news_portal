@@ -3,13 +3,14 @@ import { aiResources } from "./r-ai";
 import { businessResources } from "./r-business";
 import { newsroomResources } from "./r-newsroom";
 import { opsResources } from "./r-ops";
+import { socialResources } from "./r-social";
 import type { Resource } from "./registry";
 
 export * from "./registry";
 export { ROLES } from "./r-ops";
 
 /** Admin sections, in sidebar order. */
-export const GROUP_ORDER = ["AI Studio", "Content", "Media", "Ads", "Audience", "Marketplace", "Data", "Growth & SEO", "Team & security", "Settings"];
+export const GROUP_ORDER = ["AI Studio", "Content", "Media", "Social media", "Ads", "Audience", "Marketplace", "Data", "Growth & SEO", "Team & security", "Settings"];
 
 /** Which admin section each module lives in. */
 const SECTION: Record<string, string> = {
@@ -19,7 +20,7 @@ const SECTION: Record<string, string> = {
   media: "Media", videos: "Media", podcasts: "Media", galleries: "Media", "web-stories": "Media",
   "ai-jobs": "AI Studio", prompts: "AI Studio", pipelines: "AI Studio", "pipeline-runs": "AI Studio", voices: "AI Studio", "video-projects": "AI Studio",
   advertisers: "Ads", "ad-campaigns": "Ads", "ad-creatives": "Ads", "ad-placements": "Ads", "ad-rules": "Ads", sponsored: "Ads", "crm-leads": "Ads",
-  readers: "Audience", comments: "Audience", newsletters: "Audience", subscribers: "Audience", push: "Audience", "social-posts": "Audience", polls: "Audience", quizzes: "Audience", submissions: "Audience", tickets: "Audience",
+  readers: "Audience", comments: "Audience", newsletters: "Audience", subscribers: "Audience", push: "Audience", polls: "Audience", quizzes: "Audience", submissions: "Audience", tickets: "Audience",
   jobs: "Marketplace", "job-applications": "Marketplace", classifieds: "Marketplace", businesses: "Marketplace", events: "Marketplace", registrations: "Marketplace",
   elections: "Data", matches: "Data", "market-rates": "Data", "data-feeds": "Data", sources: "Data", "news-leads": "Data",
   "seo-issues": "Growth & SEO", experiments: "Growth & SEO", campaigns: "Growth & SEO", "utm-links": "Growth & SEO",
@@ -27,7 +28,7 @@ const SECTION: Record<string, string> = {
   languages: "Settings", integrations: "Settings", "api-keys": "Settings", webhooks: "Settings", backups: "Settings",
 };
 
-export const resources: Resource[] = [...aiResources, ...newsroomResources, ...adResources, ...businessResources, ...opsResources].map((r) => ({ ...r, group: SECTION[r.key] ?? r.group }));
+export const resources: Resource[] = [...aiResources, ...newsroomResources, ...socialResources, ...adResources, ...businessResources, ...opsResources].map((r) => ({ ...r, group: SECTION[r.key] ?? r.group }));
 export const resourceMap: Record<string, Resource> = Object.fromEntries(resources.map((r) => [r.key, r]));
 export const getResource = (key: string) => resourceMap[key];
 
@@ -36,6 +37,7 @@ const GROUP_WRITERS: Record<string, string[]> = {
   "AI Studio": ["Editor-in-Chief", "Executive Editor", "Shift-in-charge", "Desk Editor", "IT Administrator"],
   Content: ["Editor-in-Chief", "Executive Editor", "Shift-in-charge", "Desk Editor", "Sub-editor", "Reporter", "Correspondent", "Translator", "Contributor", "Fact Checker"],
   Media: ["Editor-in-Chief", "Executive Editor", "Shift-in-charge", "Desk Editor", "Sub-editor", "Photojournalist", "Video Journalist", "SEO Manager"],
+  "Social media": ["Editor-in-Chief", "Executive Editor", "Shift-in-charge", "Desk Editor", "Social Media Manager"],
   Ads: ["Managing Director", "Ad Manager", "Accounts Manager"],
   Audience: ["Editor-in-Chief", "Shift-in-charge", "Social Media Manager", "Moderator"],
   Marketplace: ["Managing Director", "Ad Manager", "Moderator"],

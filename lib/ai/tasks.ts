@@ -51,7 +51,7 @@ export const schemas = {
     missingAttribution: z.array(z.string()),
     overall: z.string(),
   }),
-  social: z.object({ facebook: z.string(), x: z.string(), linkedin: z.string(), whatsapp: z.string(), hashtags: z.array(z.string()) }),
+  social: z.object({ cardHeadline: z.string(), facebook: z.string(), instagram: z.string(), x: z.string(), linkedin: z.string(), threads: z.string(), telegram: z.string(), pinterest: z.string(), whatsapp: z.string(), hashtags: z.array(z.string()) }),
   push: z.object({ title: z.string(), body: z.string() }),
   newsletter: z.object({ subject: z.string(), preheader: z.string(), intro: z.string(), items: z.array(z.object({ title: z.string(), blurb: z.string() })), signoff: z.string() }),
   moderate: z.object({ decision: z.enum(["approve", "reject", "review"]), categories: z.array(z.string()), reason: z.string() }),
@@ -117,7 +117,7 @@ export function userPrompt(task: TaskName, i: TextInputT): string {
     case "factcheck":
       return `Act as a fact-checking editor. List every factual claim in this draft with its risk level and how to verify it, legal risks (defamation, sub judice, privacy, communal), and statements missing attribution. Write in ${lang}.\n\n${i.text}${src}`;
     case "social":
-      return `Write posts in ${lang} for Facebook, X (under 260 characters), LinkedIn and WhatsApp, plus 3 hashtags, for this story. No engagement bait.\n\n${i.text}`;
+      return `Write social media captions in ${lang} for this story, to go out with a photocard. Style: ${i.mode || "Standard news"}.${i.extra ? ` House hashtags or notes: ${i.extra}.` : ""}\n- cardHeadline: the headline for the photocard image, under 70 characters, factual.\n- facebook: 1–3 short sentences with the key fact; no link (it is added separately).\n- instagram: 2–4 sentences, then a line break and up to 5 hashtags; say the full story is on truenews.press.\n- x: under 240 characters including hashtags; no link.\n- linkedin: 2–4 sentences on why it matters, professional tone.\n- threads: under 400 characters, conversational but factual.\n- telegram: one bold-worthy first line, then one sentence.\n- pinterest: a 1–2 sentence description.\n- whatsapp: one line.\n- hashtags: 3–5.\nNo engagement bait, no emojis that trivialise tragedy, never add facts that are not in the story.\n\n${i.text}`;
     case "push":
       return `Write a push notification in ${lang}: title under 50 characters, body under 110 characters. Factual, no clickbait.\n\n${i.text}`;
     case "newsletter":

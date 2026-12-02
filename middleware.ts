@@ -6,6 +6,9 @@ import { SESSION_COOKIE, authEnabled, verifySession } from "@/lib/auth";
 // Self-serve ad bookings arrive as Prospect / Pending approval / Pending review and do nothing until staff approve them.
 const PUBLIC_WRITES = new Set(["comments", "subscribers", "submissions", "complaints", "tickets", "job-applications", "registrations", "classifieds", "businesses", "readers", "advertisers", "ad-campaigns", "ad-creatives", "crm-leads"]);
 
+// Readable only by signed-in staff (social accounts hold sealed access tokens).
+const PRIVATE_READS = new Set(["social-accounts", "api-keys", "audit", "staff", "integrations", "webhooks", "backups"]);
+
 async function guard(req: NextRequest) {
   const { pathname } = req.nextUrl;
   if (!authEnabled()) return NextResponse.next(); // Demo mode: open, and AI stays in demo.
@@ -19,14 +22,24 @@ async function guard(req: NextRequest) {
     url.search = `?next=${encodeURIComponent(pathname)}`;
     return NextResponse.redirect(url);
   }
+  if (pathname.startsWith("/api/social/")) {
+    // Connecting accounts and posting are admin-only. Sign-in redirects come back through the admin login.
+    if (/^\/api\/social\/(connect|callback)\//.test(pathname)) {
+      const url = req.nextUrl.clone();
+      url.pathname = "/admin/login";
+      url.search = "?next=/admin/social";
+      return NextResponse.redirect(url);
+    }
+    return NextResponse.json({ error: "Sign in to manage social media." }, { status: 401 });
+  }
   if (pathname.startsWith("/api/ai/")) {
     // Status is public so the login screen can show which providers are connected.
     if (pathname === "/api/ai/status") return NextResponse.next();
     return NextResponse.json({ error: "Sign in to use AI." }, { status: 401 });
   }
   if (pathname.startsWith("/api/v1/")) {
-    if (req.method === "GET") return NextResponse.next();
     const resource = pathname.split("/")[3] ?? "";
+    if (req.method === "GET" && !PRIVATE_READS.has(resource)) return NextResponse.next();
     if (req.method === "POST" && PUBLIC_WRITES.has(resource)) return NextResponse.next();
     return NextResponse.json({ error: "Sign in to change data." }, { status: 401 });
   }

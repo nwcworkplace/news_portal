@@ -9,6 +9,7 @@ import { data, onChange, resetDemoData } from "@/lib/store/client";
 import { setSession, useSession } from "@/lib/store/session";
 import { aiStatus, type AiStatus } from "@/lib/ai/client";
 import { Icon } from "./icons";
+import { SocialAutopilotRunner } from "./social";
 import { Button, Field, Toaster, cx, inputCls } from "./ui";
 
 const OPEN_KEY = "tn:cms-nav";
@@ -213,6 +214,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </header>
         <main className="px-4 py-6 lg:px-10 lg:py-8" onClick={() => menu && setMenu(null)}>{children}</main>
       </div>
+      <SocialAutopilotRunner />
       <Toaster />
     </div>
   );

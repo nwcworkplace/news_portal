@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { aiImage, aiText, aiVoice, autoPhoto, AiCallError } from "@/lib/ai/client";
+import { shareStory } from "@/lib/social/client";
 import { publishDecision, type AiSettings } from "@/lib/ai/config";
 import { putFile } from "@/lib/blobstore";
 import { getResource, type Rec } from "@/lib/store";
@@ -129,14 +130,15 @@ async function runPipeline(p: Rec, settings: AiSettings, log: Log): Promise<Resu
       break;
     }
     case "pl-social": {
-      const latest = articles.filter(isPub).slice(0, 2);
-      for (const a of latest) {
-        const s = await aiText("social", { language: a.edition === "en" ? "en" : "bn", text: text(a) }, { title: `Social: ${a.title}` });
-        for (const [platform, t] of [["Facebook", s.output.facebook], ["X", s.output.x]] as const) await data.create("social-posts", { platform, text: t, link: `https://truenews.press/story?id=${a.id}`, scheduledAt: "", status: "Awaiting approval", utm: "utm_source=social&utm_medium=autopilot" });
-        res.drafts += 2; res.held += 2;
-        log(`⏸ 2 social posts for approval: ${a.title}`);
+      // Auto-share runs on publish; this catches published stories that were never shared (e.g. published before an account was connected).
+      const todo = articles.filter((a) => isPub(a) && a.origin && !a.socialSharedAt).slice(0, 3);
+      for (const a of todo) {
+        await data.update("articles", a.id, { socialSharedAt: new Date().toISOString() });
+        const made = await shareStory(a, { log });
+        res.drafts += made.length;
+        log(`✓ ${made.length} photocard post${made.length === 1 ? "" : "s"}: ${a.title}`);
       }
-      res.summary = `${latest.length * 2} social posts`;
+      res.summary = todo.length ? `${todo.length} stories shared` : "Every published story is already on social media";
       break;
     }
     case "pl-newsletter": {

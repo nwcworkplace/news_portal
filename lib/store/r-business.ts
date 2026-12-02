@@ -1,7 +1,5 @@
 import { L, LR, area, bool, date, dt, email, money, multi, num, pct, phone, rating, rel, res, rows, sel, tags, text, url } from "./registry";
 
-const PLATFORMS = ["Facebook", "Telegram", "WhatsApp Channel", "X", "LinkedIn", "Instagram", "TikTok", "YouTube", "Threads"];
-
 export const businessResources = [
   // ---------- Audience ----------
   res({
@@ -78,19 +76,6 @@ export const businessResources = [
     fields: [text("title", "Alert text", LR), sel("audience", "Audience", ["All Bangla readers", "All English readers", "District: Patuakhali", "District: Bhola", "Topic: Fact Check", "Topic: Sports"], L), dt("sentAt", "Sent / scheduled", L), sel("status", "Status", ["Draft", "Scheduled", "Sent", "Cancelled"], L), pct("ctr", "Click-through", L), text("sentBy", "Sent by", L)],
     actions: [{ label: "Send now", set: { status: "Sent" }, when: ["Draft", "Scheduled"], tone: "primary" }, { label: "Cancel", set: { status: "Cancelled" }, when: ["Scheduled"], tone: "danger" }],
     seed: rows(["title", "audience", "sentAt", "status", "ctr", "sentBy"], [["ব্রেকিং: উপকূলে ঘূর্ণিঝড় সতর্কসংকেত", "All Bangla readers", "2026-12-01T08:05", "Sent", 12.4, "Shift-in-charge"], ["Cyclone: shelters open", "All English readers", "2026-12-01T08:20", "Sent", 9.1, "Shift-in-charge"], ["পটুয়াখালী: আশ্রয়কেন্দ্রের তালিকা", "District: Patuakhali", "", "Draft", 0, ""]]),
-  }),
-  res({
-    key: "social-posts", label: "Social posts", singular: "Social post", group: "Audience", icon: "Share2", phase: "P2", ids: "AUT-18 · ENG-03 · §16 §23",
-    description: "Publish once, distribute everywhere. Posts wait for the social editor's approval (L3) before going out.", title: "text", status: "status",
-    fields: [sel("platform", "Platform", PLATFORMS, L), area("text", "Post text", { required: true, list: true }), url("link", "Link"), dt("scheduledAt", "Scheduled", L), sel("status", "Status", ["Awaiting approval", "Scheduled", "Published", "Failed", "Rejected"], L), text("utm", "UTM campaign")],
-    actions: [{ label: "Approve & post", set: { status: "Published" }, when: ["Awaiting approval"], tone: "primary" }, { label: "Reject", set: { status: "Rejected" }, when: ["Awaiting approval"], tone: "danger" }, { label: "Retry", set: { status: "Scheduled" }, when: ["Failed"] }],
-    seed: rows(["platform", "text", "link", "scheduledAt", "status", "utm"], [
-      ["Facebook", "উপকূলে ঘূর্ণিঝড় সতর্কসংকেত, খোলা হচ্ছে আশ্রয়কেন্দ্র", "https://truenews.press/national/100101/coastal-cyclone-shelters", "2026-12-01T08:10", "Published", "breaking"],
-      ["Telegram", "ভাইরাল ছবিটি এ বছরের বন্যার নয়", "https://truenews.press/fact-check/100110/viral-flood-photo-old", "2026-12-01T11:00", "Awaiting approval", "factcheck"],
-      ["X", "Coastal districts open cyclone shelters", "https://truenews.press/en/national/200101/coastal-cyclone-shelters", "2026-12-01T08:25", "Failed", "breaking"],
-      ["WhatsApp Channel", "আজকের শীর্ষ ৫ খবর", "https://truenews.press/", "2026-12-01T12:00", "Awaiting approval", "digest"],
-      ["LinkedIn", "Freelancing training spreads beyond Dhaka", "https://truenews.press/en/technology/200105/freelancing-training-districts", "2026-12-01T15:00", "Scheduled", "feature"],
-    ]),
   }),
   res({
     key: "tickets", label: "Support tickets", singular: "Ticket", group: "Audience", icon: "LifeBuoy", phase: "P2", ids: "AUT-23 · AUT-38 · §31 §64",

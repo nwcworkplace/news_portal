@@ -1,0 +1,385 @@
+"use client";
+
+// Photocard renderer. Draws a story card (photo, headline, section, date,
+// logo, footer) on a canvas from a template, in the browser, so editors see
+// exactly what will be posted. Output is a JPEG data URL.
+import { getBlob } from "@/lib/blobstore";
+import { stockSrc } from "@/lib/photos";
+import { CARD_SIZES } from "./platforms";
+
+export type CardTemplate = {
+  size: string; layout: string; primary: string; accent: string; ink: string; paper: string;
+  fontScale: number; overlay: number; logo: string; showCategory: boolean; showDate: boolean; showWebsite: boolean; footer: string; badge: string;
+};
+
+export type CardData = { headline: string; category?: string; date?: string; photo?: string | null; lang: "bn" | "en"; breaking?: boolean };
+
+export const DEFAULT_TEMPLATE: CardTemplate = {
+  size: "Square 1080×1080", layout: "Classic", primary: "#D40000", accent: "#FFD400", ink: "#111111", paper: "#FFFFFF",
+  fontScale: 100, overlay: 0, logo: "Top left", showCategory: true, showDate: true, showWebsite: true, footer: "truenews.press", badge: "",
+};
+
+export function toTemplate(r: Record<string, unknown> | undefined | null): CardTemplate {
+  const t = { ...DEFAULT_TEMPLATE } as Record<string, unknown>;
+  if (r) for (const k of Object.keys(DEFAULT_TEMPLATE)) if (r[k] !== undefined && r[k] !== null && r[k] !== "") t[k] = r[k];
+  return { ...(t as CardTemplate), fontScale: Number(t.fontScale) || 100, overlay: Number(t.overlay) || 0, showCategory: !!t.showCategory, showDate: !!t.showDate, showWebsite: !!t.showWebsite };
+}
+
+/* ---------- helpers ---------- */
+
+function rgb(c: string): [number, number, number] | null {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c.trim());
+  if (!m) return null;
+  const h = m[1].length === 3 ? m[1].split("").map((x) => x + x).join("") : m[1];
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)) as [number, number, number];
+}
+function lum(c: string) {
+  const v = rgb(c);
+  if (!v) return 0;
+  const [r, g, b] = v.map((x) => {
+    const s = x / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+const contrast = (a: string, b: string) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+/** The template colour if it reads well on the background, otherwise white or near-black. */
+export function readable(fg: string, bg: string, min = 3) {
+  if (rgb(fg) && rgb(bg) && contrast(fg, bg) >= min) return fg;
+  return contrast("#ffffff", bg) >= contrast("#111111", bg) ? "#ffffff" : "#111111";
+}
+const muted = (bg: string) => (lum(bg) > 0.4 ? "#4B5563" : "rgba(255,255,255,.82)");
+const PHOTO = "#000000";
+
+/** Turns a stored image reference into something an <img> can load. */
+export async function resolveRef(ref?: string | null): Promise<string | null> {
+  if (!ref) return null;
+  if (ref.startsWith("stock:")) return stockSrc(ref.slice(6));
+  if (ref.startsWith("idb:")) {
+    const b = await getBlob(ref);
+    return b ? URL.createObjectURL(b) : null;
+  }
+  return ref;
+}
+
+function loadImage(src: string | null): Promise<HTMLImageElement | null> {
+  if (!src) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const img = new Image();
+    // Remote photos (Unsplash, Pexels) must allow CORS, otherwise the canvas could not be exported; we fall back to a colour field.
+    if (/^https?:/.test(src) && !src.startsWith(window.location.origin)) img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+let fontsReady: Promise<unknown> | null = null;
+function loadFonts() {
+  fontsReady ??= Promise.all([
+    document.fonts.load('700 64px "Hind Siliguri"', "অআকখ"),
+    document.fonts.load('600 32px "Hind Siliguri"', "অআকখ"),
+    document.fonts.load("800 64px Inter", "Ab"),
+    document.fonts.load("300 40px Outfit", "True"),
+    document.fonts.load("800 40px Outfit", "News."),
+  ]).catch(() => null);
+  return fontsReady;
+}
+
+const headFont = (lang: "bn" | "en", px: number) => (lang === "bn" ? `700 ${px}px "Hind Siliguri", "Noto Sans Bengali", sans-serif` : `800 ${px}px Inter, Arial, sans-serif`);
+const smallFont = (lang: "bn" | "en", px: number, w = 600) => (lang === "bn" ? `${w} ${px}px "Hind Siliguri", sans-serif` : `${w} ${px}px Inter, Arial, sans-serif`);
+
+function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number) {
+  const words = text.replace(/\s+/g, " ").trim().split(" ");
+  const lines: string[] = [];
+  let line = "";
+  for (const w of words) {
+    const t = line ? `${line} ${w}` : w;
+    if (ctx.measureText(t).width <= maxW || !line) line = t;
+    else {
+      lines.push(line);
+      line = w;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+/** Largest font size (from `start` down) at which the headline fits in the box. */
+function fitText(ctx: CanvasRenderingContext2D, text: string, lang: "bn" | "en", maxW: number, maxH: number, start: number, lineH = 1.28) {
+  let px = start;
+  for (; px > 18; px -= 2) {
+    ctx.font = headFont(lang, px);
+    const lines = wrap(ctx, text, maxW);
+    if (lines.length * px * lineH <= maxH) return { px, lines, lh: px * lineH, font: headFont(lang, px) };
+  }
+  ctx.font = headFont(lang, px);
+  return { px, lines: wrap(ctx, text, maxW), lh: px * lineH, font: headFont(lang, px) };
+}
+
+function drawLines(ctx: CanvasRenderingContext2D, f: { lines: string[]; lh: number; px: number; font: string }, x: number, y: number, color: string, align: CanvasTextAlign = "left") {
+  ctx.font = f.font;
+  ctx.fillStyle = color;
+  ctx.textAlign = align;
+  ctx.textBaseline = "top";
+  f.lines.forEach((l, i) => ctx.fillText(l, x, y + i * f.lh));
+  ctx.textAlign = "left";
+}
+
+function cover(ctx: CanvasRenderingContext2D, img: HTMLImageElement | null, x: number, y: number, w: number, h: number, fallback: [string, string]) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  if (img) {
+    const r = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+    const iw = img.naturalWidth * r;
+    const ih = img.naturalHeight * r;
+    ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
+  } else {
+    const g = ctx.createLinearGradient(x, y, x + w, y + h);
+    g.addColorStop(0, fallback[0]);
+    g.addColorStop(1, fallback[1]);
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, w, h);
+  }
+  ctx.restore();
+}
+
+function shade(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, strength: number, fromTop = 0.35) {
+  if (strength <= 0) return;
+  const g = ctx.createLinearGradient(0, y + h * fromTop, 0, y + h);
+  g.addColorStop(0, "rgba(0,0,0,0)");
+  g.addColorStop(1, `rgba(0,0,0,${Math.min(0.95, strength / 100 + 0.15)})`);
+  ctx.fillStyle = g;
+  ctx.fillRect(x, y, w, h);
+}
+
+function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/** True News wordmark in its red box, drawn at (x, y). */
+function logoAt(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, box = "#D40000") {
+  ctx.fillStyle = box;
+  roundRect(ctx, x, y, size, size * 0.82, size * 0.08);
+  ctx.fill();
+  ctx.fillStyle = "#fff";
+  ctx.textBaseline = "alphabetic";
+  ctx.font = `300 ${size * 0.3}px Outfit, Arial, sans-serif`;
+  ctx.fillText("True", x + size * 0.11, y + size * 0.36);
+  ctx.font = `800 ${size * 0.32}px Outfit, Arial, sans-serif`;
+  ctx.fillText("News.", x + size * 0.11, y + size * 0.7);
+}
+
+/** Logo in one of the four corners (or hidden). */
+function logo(ctx: CanvasRenderingContext2D, pos: string, W: number, H: number, size: number, box = "#D40000") {
+  if (pos === "Hidden") return;
+  const m = W * 0.045;
+  logoAt(ctx, pos.includes("right") ? W - m - size : m, pos.startsWith("Bottom") ? H - m - size * 0.82 : m, size, box);
+}
+
+function chip(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, px: number, bg: string, fg: string, lang: "bn" | "en") {
+  ctx.font = smallFont(lang, px, 700);
+  const w = ctx.measureText(text).width + px * 1.1;
+  ctx.fillStyle = bg;
+  roundRect(ctx, x, y, w, px * 1.75, px * 0.25);
+  ctx.fill();
+  ctx.fillStyle = readable(fg, bg, 3);
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, x + px * 0.55, y + px * 0.92);
+  return w;
+}
+
+function footer(ctx: CanvasRenderingContext2D, t: CardTemplate, d: CardData, x: number, y: number, w: number, px: number, color: string, muted: string) {
+  ctx.textBaseline = "middle";
+  if (t.showWebsite && t.footer) {
+    ctx.font = smallFont(d.lang, px, 700);
+    ctx.fillStyle = color;
+    ctx.fillText(t.footer, x, y);
+  }
+  if (t.showDate && d.date) {
+    ctx.font = smallFont(d.lang, px, 500);
+    ctx.fillStyle = muted;
+    ctx.textAlign = "right";
+    ctx.fillText(d.date, x + w, y);
+    ctx.textAlign = "left";
+  }
+}
+
+/* ---------- layouts ---------- */
+
+export async function renderCard(tplIn: Partial<CardTemplate>, d: CardData): Promise<HTMLCanvasElement> {
+  const t = { ...DEFAULT_TEMPLATE, ...tplIn };
+  const { w: W, h: H } = CARD_SIZES[t.size] ?? CARD_SIZES["Square 1080×1080"];
+  await loadFonts();
+  const img = await loadImage(await resolveRef(d.photo));
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext("2d")!;
+  const pad = Math.round(Math.min(W, H) * 0.065);
+  const k = (t.fontScale || 100) / 100;
+  const base = Math.min(W, H);
+  const fb: [string, string] = ["#1f2937", t.primary];
+  const badge = t.badge || (d.breaking ? (d.lang === "bn" ? "ব্রেকিং" : "BREAKING") : "");
+  const logoSize = base * 0.15;
+  const wide = W / H > 1.4;
+  ctx.fillStyle = t.paper;
+  ctx.fillRect(0, 0, W, H);
+
+  switch (t.layout) {
+    case "Breaking": {
+      cover(ctx, img, 0, 0, W, H, fb);
+      shade(ctx, 0, 0, W, H, Math.max(45, t.overlay), 0.2);
+      const barH = base * 0.085;
+      ctx.fillStyle = t.primary;
+      ctx.fillRect(0, H - barH, W, barH);
+      footer(ctx, t, d, pad, H - barH / 2, W - pad * 2, base * 0.032, readable("#ffffff", t.primary), muted(t.primary));
+      const f = fitText(ctx, d.headline, d.lang, W - pad * 2, (wide ? H * 0.42 : H * 0.34), base * 0.075 * k);
+      const ty = H - barH - pad * 0.8 - f.lines.length * f.lh;
+      if (badge) chip(ctx, badge, pad, ty - base * 0.085, base * 0.036, t.primary, t.accent || "#fff", d.lang);
+      drawLines(ctx, f, pad, ty, readable(t.ink, PHOTO, 4.5));
+      logo(ctx, t.logo, W, H, logoSize);
+      break;
+    }
+    case "Bold band": {
+      cover(ctx, img, 0, 0, W, H, fb);
+      shade(ctx, 0, 0, W, H, t.overlay, 0.3);
+      const bandH = H * (wide ? 0.46 : H > W * 1.5 ? 0.3 : 0.38);
+      const by = H - bandH;
+      ctx.fillStyle = t.paper;
+      ctx.fillRect(0, by, W, bandH);
+      ctx.fillStyle = t.accent;
+      ctx.fillRect(0, by - base * 0.012, W, base * 0.012);
+      let y = by + pad * 0.7;
+      if (t.showCategory && d.category) {
+        ctx.font = smallFont(d.lang, base * 0.034, 700);
+        ctx.fillStyle = readable(t.accent, t.paper);
+        ctx.textBaseline = "top";
+        ctx.fillText(d.category, pad, y);
+        y += base * 0.06;
+      }
+      const footH = base * 0.07;
+      const f = fitText(ctx, d.headline, d.lang, W - pad * 2, bandH - (y - by) - footH - pad * 0.4, base * 0.07 * k);
+      drawLines(ctx, f, pad, y, readable(t.ink, t.paper, 4.5));
+      footer(ctx, t, d, pad, H - footH / 2 - pad * 0.2, W - pad * 2, base * 0.03, readable(t.accent, t.paper), muted(t.paper));
+      if (badge) chip(ctx, badge, pad, by - base * 0.1, base * 0.034, t.primary, "#fff", d.lang);
+      logo(ctx, t.logo, W, H, logoSize, t.logo.startsWith("Bottom") ? "#000" : "#D40000");
+      break;
+    }
+    case "Quote": {
+      cover(ctx, img, 0, 0, W, H, fb);
+      ctx.fillStyle = `rgba(0,0,0,${Math.min(0.9, (t.overlay || 60) / 100)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = t.accent;
+      ctx.font = `800 ${base * 0.28}px Georgia, serif`;
+      ctx.textBaseline = "top";
+      ctx.fillText("“", pad, pad * 0.6);
+      const f = fitText(ctx, d.headline, d.lang, W - pad * 2.4, H * 0.5, base * 0.07 * k, 1.35);
+      const ty = (H - f.lines.length * f.lh) / 2;
+      drawLines(ctx, f, pad * 1.2, ty, readable(t.ink, PHOTO, 4.5));
+      ctx.fillStyle = t.accent;
+      ctx.fillRect(pad * 1.2, ty + f.lines.length * f.lh + base * 0.03, base * 0.12, base * 0.008);
+      if (t.showCategory && d.category) {
+        ctx.font = smallFont(d.lang, base * 0.034, 700);
+        ctx.fillStyle = "#fff";
+        ctx.fillText(d.category, pad * 1.2, ty + f.lines.length * f.lh + base * 0.06);
+      }
+      footer(ctx, t, d, pad, H - pad, W - pad * 2, base * 0.03, "#fff", "rgba(255,255,255,.75)");
+      logo(ctx, t.logo === "Hidden" ? "Hidden" : "Top right", W, H, logoSize * 0.8);
+      break;
+    }
+    case "Minimal": {
+      ctx.fillStyle = t.paper;
+      ctx.fillRect(0, 0, W, H);
+      const ph = wide ? H - pad * 2 : H * (H > W * 1.5 ? 0.5 : 0.48);
+      const pw = wide ? W * 0.46 : W - pad * 2;
+      cover(ctx, img, pad, pad, pw, ph, fb);
+      const tx = wide ? pad * 2 + pw : pad;
+      const tw = wide ? W - tx - pad : W - pad * 2;
+      let y = wide ? pad : pad + ph + pad * 0.5;
+      ctx.fillStyle = t.primary;
+      ctx.fillRect(tx, y, base * 0.09, base * 0.008);
+      y += base * 0.028;
+      if (t.showCategory && d.category) {
+        ctx.font = smallFont(d.lang, base * 0.032, 700);
+        ctx.fillStyle = readable(t.primary, t.paper);
+        ctx.textBaseline = "top";
+        ctx.fillText(d.category, tx, y);
+        y += base * 0.055;
+      }
+      const lw = t.logo === "Hidden" ? 0 : base * 0.095;
+      const footTop = H - pad - Math.max(lw * 0.82, base * 0.04);
+      const f = fitText(ctx, d.headline, d.lang, tw, footTop - y - base * 0.025, base * 0.066 * k);
+      drawLines(ctx, f, tx, y, readable(t.ink, t.paper, 4.5));
+      if (lw) logoAt(ctx, tx, H - pad - lw * 0.82, lw);
+      footer(ctx, t, d, tx + (lw ? lw + base * 0.03 : 0), H - pad - Math.max(lw * 0.41, base * 0.02), tw - (lw ? lw + base * 0.03 : 0), base * 0.03, readable(t.primary, t.paper), muted(t.paper));
+      if (badge) chip(ctx, badge, pad * 1.4, pad * 1.4, base * 0.034, t.primary, "#fff", d.lang);
+      break;
+    }
+    case "Split": {
+      const vertical = !wide;
+      const pw = vertical ? W : W * 0.5;
+      const ph = vertical ? H * 0.5 : H;
+      cover(ctx, img, 0, 0, pw, ph, fb);
+      const px0 = vertical ? 0 : pw;
+      const py0 = vertical ? ph : 0;
+      ctx.fillStyle = t.paper;
+      ctx.fillRect(px0, py0, W - px0, H - py0);
+      ctx.fillStyle = t.accent;
+      if (vertical) ctx.fillRect(0, ph - base * 0.012, W, base * 0.012);
+      else ctx.fillRect(pw - base * 0.012, 0, base * 0.012, H);
+      const tx = px0 + pad;
+      const tw = W - px0 - pad * 2;
+      let y = py0 + pad;
+      if (t.showCategory && d.category) {
+        chip(ctx, d.category, tx, y, base * 0.032, t.accent, "#fff", d.lang);
+        y += base * 0.085;
+      }
+      const footY = H - pad;
+      const f = fitText(ctx, d.headline, d.lang, tw, footY - y - base * 0.09, base * 0.064 * k);
+      drawLines(ctx, f, tx, y, readable(t.ink, t.paper, 4.5));
+      footer(ctx, t, d, tx, footY - base * 0.01, tw, base * 0.03, readable(t.ink, t.paper), muted(t.paper));
+      logo(ctx, t.logo, W, H, logoSize * 0.85);
+      if (badge) chip(ctx, badge, tx, py0 + pad * 0.3, base * 0.03, t.primary, "#fff", d.lang);
+      break;
+    }
+    default: {
+      // Classic: photo on top, headline panel below.
+      const ph = wide ? H * 0.56 : H > W * 1.5 ? H * 0.55 : H * (H > W ? 0.56 : 0.54);
+      cover(ctx, img, 0, 0, W, ph, fb);
+      shade(ctx, 0, 0, W, ph, t.overlay, 0.5);
+      ctx.fillStyle = t.paper;
+      ctx.fillRect(0, ph, W, H - ph);
+      ctx.fillStyle = t.primary;
+      ctx.fillRect(0, ph, W, base * 0.014);
+      let y = ph + pad * 0.65;
+      if (t.showCategory && d.category) {
+        chip(ctx, d.category, pad, y, base * 0.03, t.primary, "#fff", d.lang);
+        y += base * 0.075;
+      }
+      const footH = base * 0.075;
+      const f = fitText(ctx, d.headline, d.lang, W - pad * 2, H - y - footH - pad * 0.5, base * (wide ? 0.085 : 0.064) * k);
+      drawLines(ctx, f, pad, y, readable(t.ink, t.paper, 4.5));
+      ctx.fillStyle = lum(t.paper) > 0.4 ? "#E5E7EB" : "rgba(255,255,255,.2)";
+      ctx.fillRect(pad, H - footH - pad * 0.3, W - pad * 2, 2);
+      footer(ctx, t, d, pad, H - footH / 2 - pad * 0.25, W - pad * 2, base * 0.03, readable(t.primary, t.paper), muted(t.paper));
+      if (badge) chip(ctx, badge, pad, ph - base * 0.095, base * 0.036, t.primary, "#fff", d.lang);
+      logo(ctx, t.logo, W, H, logoSize);
+    }
+  }
+  return c;
+}
+
+/** Renders a card and returns a JPEG data URL (what gets posted). */
+export async function cardDataUrl(t: Partial<CardTemplate>, d: CardData, quality = 0.9) {
+  const c = await renderCard(t, d);
+  return c.toDataURL("image/jpeg", quality);
+}

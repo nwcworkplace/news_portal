@@ -21,6 +21,11 @@ const special: Record<string, NavItem[]> = {
     { href: "/admin/queue", label: "Approval queue", icon: "Columns3" },
     { href: "/admin/homepage", label: "Homepage & breaking", icon: "Home" },
   ],
+  "Social media": [
+    { href: "/admin/social", label: "Auto-share & accounts", icon: "Share2" },
+    { href: "/admin/social/cards", label: "Photocard designer", icon: "Palette" },
+    { href: "/admin/social/queue", label: "Post queue", icon: "ListChecks" },
+  ],
   Ads: [{ href: "/admin/ads", label: "Ads dashboard", icon: "Gauge" }],
   "Team & security": [{ href: "/admin/roles", label: "Roles & permissions", icon: "ShieldCheck" }],
   Settings: [
@@ -31,7 +36,7 @@ const special: Record<string, NavItem[]> = {
 };
 
 const GROUP_ICON: Record<string, string> = {
-  Overview: "LayoutDashboard", "AI Studio": "Sparkles", Content: "Newspaper", Media: "Image", Ads: "Megaphone", Audience: "Users", Revenue: "Wallet",
+  Overview: "LayoutDashboard", "AI Studio": "Sparkles", Content: "Newspaper", Media: "Image", "Social media": "Share2", Ads: "Megaphone", Audience: "Users",
   Marketplace: "Store", Data: "LineChart", "Growth & SEO": "TrendingUp", "Team & security": "ShieldCheck", Settings: "Settings2",
 };
 
@@ -41,7 +46,7 @@ export function buildNav(): NavGroup[] {
     icon: GROUP_ICON[label] ?? "Circle",
     items: [
       ...(special[label] ?? []),
-      ...resources.filter((r) => r.group === label && r.key !== "pipelines").map((r) => ({ href: r.key === "articles" ? "/admin/articles" : `/admin/${r.key}`, label: r.key === "articles" ? "All stories" : r.label, icon: r.icon })),
+      ...resources.filter((r) => r.group === label && !["pipelines", "social-posts"].includes(r.key)).map((r) => ({ href: r.key === "articles" ? "/admin/articles" : `/admin/${r.key}`, label: r.key === "articles" ? "All stories" : r.label, icon: r.icon })),
     ],
   }));
 }

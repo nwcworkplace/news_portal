@@ -12,6 +12,8 @@ import { useSession } from "@/lib/store/session";
 import { MetaLine, StoredAudio, StoredImage, handoff, saveStory, useAiSettings } from "./ai-kit";
 import { Icon } from "./icons";
 import { PhotoPicker } from "./photo-picker";
+import { SocialPanel } from "./social";
+import type { StorySocial } from "@/lib/social/client";
 import { Button, Card, Field, Notice, PageHeader, Pill, cx, fmtDT, inputCls, toast, toneFor } from "./ui";
 
 type Draft = {
@@ -40,12 +42,14 @@ export function StoryEditor({ id }: { id?: string }) {
   const [ideas, setIdeas] = useState<string[]>([]);
   const [check, setCheck] = useState<string[]>([]);
   const [picker, setPicker] = useState(false);
+  const [social, setSocialState] = useState<StorySocial>({ enabled: true });
+  const setSocial = (v: StorySocial) => { setSocialState(v); setDirty(true); };
   const r = getResource("articles")!;
   const canPublish = can(session.role, "publish", r);
   const canEdit = can(session.role, "update", r);
 
   useEffect(() => {
-    if (id && rec && !loaded) { setD(fromRec(rec)); setLoaded(true); }
+    if (id && rec && !loaded) { setD(fromRec(rec)); setSocialState((rec.social as StorySocial) ?? { enabled: true }); setLoaded(true); }
     if (!id) setD((x) => ({ ...x, author: x.author || session.name }));
   }, [id, rec, loaded, session.name]);
 
@@ -66,11 +70,11 @@ export function StoryEditor({ id }: { id?: string }) {
   const ready = checklist.every((c) => c.ok);
 
   const persist = async (patch: Record<string, unknown> = {}, note = "Saved") => {
-    const body = { ...d, ...patch } as Record<string, unknown>;
+    const body = { ...d, social, ...patch } as Record<string, unknown>;
     const revisions = [...(((rec?.revisions as unknown[]) ?? []) as { at: string; by: string; title: string; body: string }[]), { at: new Date().toISOString(), by: session.name, title: d.title, body: d.body }].slice(-10);
     if (!id) {
       const created = await saveStory({ title: d.title || "Untitled", kicker: d.kicker, summary: d.summary, body: paras, edition: d.edition, section: d.section, tags: d.tags, district: d.district, seoTitle: d.seoTitle, metaDescription: d.metaDescription, slug: d.slug, imageRef: d.imageRef, imageAlt: d.imageAlt, imageCredit: d.imageCredit, audioRef: d.audioRef, sources: d.sources, flags: d.flags, status: String(patch.status ?? "Draft"), origin: d.aiAssisted ? "ai" : "newsroom" });
-      await data.update("articles", created.id, { author: d.author || session.name, priority: d.priority, revisions });
+      await data.update("articles", created.id, { author: d.author || session.name, priority: d.priority, revisions, social });
       toast(note);
       router.replace(`/admin/stories/${created.id}`);
       return;
@@ -170,7 +174,6 @@ export function StoryEditor({ id }: { id?: string }) {
               {check.length > 0 && <ul className="grid max-h-56 gap-1 overflow-y-auto rounded-xl bg-slate-50 p-2.5 text-xs">{check.map((c, i) => <li key={i}>{c}</li>)}</ul>}
               <div className="grid grid-cols-2 gap-2">
                 <Button size="sm" icon="Languages" busy={busy === "translate"} disabled={!paras.length || !id} title={id ? "" : "Save first"} onClick={() => ai("translate", async () => { const target = lang === "bn" ? "en" : "bn"; const t = await aiText("translate", { language: lang, target, text }); const c = await saveStory({ title: t.output.headline, summary: t.output.standfirst, body: t.output.body, edition: target, section: d.section, tags: d.tags, imageRef: d.imageRef, imageAlt: d.imageAlt, imageCredit: d.imageCredit, sources: d.sources, flags: d.flags, status: "Draft", origin: "ai", counterpart: id }); toast("Translation saved as a draft"); router.push(`/admin/stories/${c.id}`); })}>Translate</Button>
-                <Button size="sm" icon="Share2" busy={busy === "social"} disabled={!paras.length} onClick={() => ai("social", async () => { const s = await aiText("social", { language: lang, text }); for (const [platform, t] of [["Facebook", s.output.facebook], ["X", s.output.x], ["LinkedIn", s.output.linkedin]] as const) await data.create("social-posts", { platform, text: t, link: id ? `https://truenews.press/story?id=${id}` : "", status: "Awaiting approval" }); toast("3 social posts sent for approval (Audience → Social posts)"); })}>Social posts</Button>
                 <Button size="sm" icon="Bell" busy={busy === "push"} disabled={!d.title} onClick={() => ai("push", async () => { const p = await aiText("push", { language: lang, text }); await data.create("push", { title: `${p.output.title} — ${p.output.body}`, audience: lang === "bn" ? "All Bangla readers" : "All English readers", sentAt: "", status: "Draft", ctr: 0, sentBy: "" }); toast("Push alert drafted (Audience → Push alerts)"); })}>Push alert</Button>
               </div>
               <MetaLine meta={meta} />
@@ -196,6 +199,7 @@ export function StoryEditor({ id }: { id?: string }) {
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary" checked={d.aiAssisted} onChange={(e) => set({ aiAssisted: e.target.checked })} />AI-assisted (shown to readers)</label>
             </div>
           </Card>
+          <SocialPanel story={{ id, title: d.title, summary: d.summary, body: d.body, edition: d.edition, section: d.section, priority: d.priority, imageRef: d.imageRef, tags: d.tags, publishAt: d.publishAt }} value={social} onChange={setSocial} published={status === "Published"} />
           <Card title="SEO">
             <div className="grid gap-3">
               <Field label="SEO title" hint={`${d.seoTitle.length}/60`}><input className={inputCls} value={d.seoTitle} onChange={(e) => set({ seoTitle: e.target.value })} /></Field>
