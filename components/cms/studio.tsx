@@ -1,12 +1,14 @@
 "use client";
 
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { aiImage, aiText, aiVideoClip, aiVoice, speakDemo, videoStatus, AiCallError, type AiMeta } from "@/lib/ai/client";
 import type { TaskOutput } from "@/lib/ai/tasks";
 import { getBlob, putFile, useFileUrl } from "@/lib/blobstore";
 import type { Rec } from "@/lib/store";
 import { data, useCollection } from "@/lib/store/client";
-import { MetaLine, StoredAudio, StoredImage, takeHandoff, useAiSettings } from "./ai-kit";
+import { MetaLine, StoredAudio, StoredImage, StoredVideo, takeHandoff, useAiSettings } from "./ai-kit";
 import { Icon } from "./icons";
 import { PhotoPicker } from "./photo-picker";
 import { Button, Card, Empty, Field, Notice, PageHeader, Pill, cx, inputCls, toast } from "./ui";
@@ -27,12 +29,55 @@ function StoryPicker({ value, onChange, label = "Use a story" }: { value: string
   );
 }
 
+/**
+ * When a Studio is opened from a post (…?post=ID) it picks that post, so whatever you
+ * correct here goes straight back into it. Calls `onPick` once with the post.
+ */
+function usePostParam(onPick: (r: Rec) => void) {
+  const id = useSearchParams().get("post");
+  const { rows } = useCollection("articles");
+  const done = useRef("");
+  useEffect(() => {
+    if (!id || !rows || done.current === id) return;
+    const r = rows.find((x) => x.id === id);
+    if (r) {
+      done.current = id;
+      onPick(r);
+    }
+  }, [id, rows]); // eslint-disable-line react-hooks/exhaustive-deps
+  return id;
+}
+
+/** Shows which post you are correcting, what it has now, and a way back. */
+function PostBar({ id, kind }: { id: string | null; kind: "image" | "audio" | "video" }) {
+  const { rows } = useCollection("articles");
+  const post = id ? (rows ?? []).find((x) => x.id === id) : undefined;
+  if (!id) return null;
+  if (!post) return rows ? <div className="mb-4"><Notice tone="warn">The post for this link was not found. <Link href="/admin/posts" className="underline">Post list</Link></Notice></div> : null;
+  const current = kind === "image" ? post.imageRef : kind === "audio" ? post.audioRef : post.videoUrl || post.videoRef;
+  return (
+    <div className="mb-5 flex flex-wrap items-center gap-4 rounded-2xl border border-primary/30 bg-primary-soft/40 p-4">
+      <div className="min-w-[14rem] flex-1">
+        <p className="text-xs font-semibold uppercase tracking-wide text-primary-ink">Correcting for the post</p>
+        <p className="font-semibold">{String(post.title)}</p>
+        <p className="text-xs text-slate-600">{String(post.status)} · what you choose with “Use in the post” is saved to it straight away.</p>
+      </div>
+      <div className="w-44 shrink-0">
+        <p className="mb-1 text-xs text-slate-500">Now in the post</p>
+        {!current ? <p className="rounded-lg bg-white p-2 text-xs text-slate-500 ring-1 ring-slate-200">Nothing yet</p> : kind === "image" ? <StoredImage refId={String(current)} alt="" className="aspect-[3/2] w-full" /> : kind === "audio" ? <StoredAudio refId={String(current)} /> : <StoredVideo refId={String(current)} />}
+      </div>
+      <Link href={`/admin/stories/${post.id}`} className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-sm font-medium text-white hover:bg-primary-ink"><Icon name="ChevronLeft" size={15} />Back to the post</Link>
+    </div>
+  );
+}
+
 const storyText = (r: Rec) => [r.title, r.summary, r.body].filter(Boolean).join("\n\n");
 
 /* ================= Image Studio ================= */
 
 export function ImageStudio() {
   const [settings] = useAiSettings();
+  const postId = usePostParam((r) => { setStory(r); setPrompt(`Editorial illustration for: ${String(r.title)}`); setAlt(String(r.imageAlt ?? "")); });
   const media = useCollection("media");
   const [story, setStory] = useState<Rec | null>(null);
   const [prompt, setPrompt] = useState("");
@@ -54,6 +99,13 @@ export function ImageStudio() {
         sub="Create featured images and illustrations with AI, or find real free photos. AI images are labelled as illustrations and never show real, identifiable people or pretend to be news photos."
         actions={<Button tone="primary" icon="Images" onClick={() => setPicker(true)}>Free photos</Button>}
       />
+      <PostBar id={postId} kind="image" />
+      {postId && story && (
+        <div className="mb-5 flex flex-wrap items-center gap-3">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"><Icon name="Upload" size={15} />Upload my own picture for this post<input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { await data.update("articles", story.id, { imageRef: await putFile(f), imageCredit: "" }); toast("Saved to the post"); } }} /></label>
+          <Button icon="Images" onClick={() => setPicker(true)}>Choose a free photo</Button>
+        </div>
+      )}
       <PhotoPicker
         open={picker}
         onClose={() => setPicker(false)}
@@ -101,7 +153,7 @@ export function ImageStudio() {
                     <MetaLine meta={r.meta} />
                     <div className="flex flex-wrap gap-2">
                       <Button size="sm" icon="Save" onClick={async () => { await data.create("media", { title: alt || prompt.slice(0, 80), kind: "AI image", credit: "AI illustration (True News)", licence: "Own photographer", ai: true, provider: r.meta.provider, prompt, ref: r.ref, alt, exifStripped: true, watermark: false, visibility: "Public", url: "" }); toast("Saved to the media library"); }}>Save to library</Button>
-                      {story && <Button size="sm" tone="primary" icon="Check" onClick={async () => { await data.update("articles", story.id, { imageRef: r.ref, imageAlt: alt }); toast("Set as the story's featured image"); }}>Use for “{String(story.title).slice(0, 24)}…”</Button>}
+                      {story && <Button size="sm" tone="primary" icon="Check" onClick={async () => { await data.update("articles", story.id, { imageRef: r.ref, imageAlt: alt || String(story.imageAlt ?? ""), imageCredit: story.edition === "en" ? "AI-generated illustration" : "এআই দিয়ে তৈরি প্রতীকী ছবি", aiAssisted: true }); toast("Saved to the post"); }}>Use in the post</Button>}
                       <DownloadRef refId={r.ref} name={`ai-image-${i + 1}.png`} />
                     </div>
                   </div>
@@ -128,6 +180,7 @@ function DownloadRef({ refId, name }: { refId: string; name: string }) {
 
 export function VoiceStudio() {
   const [settings, setSettings] = useAiSettings();
+  const postId = usePostParam((r) => { setStory(r); setText(storyText(r)); setLang(r.edition === "en" ? "en" : "bn"); });
   const voices = useCollection("voices");
   const articles = useCollection("articles");
   const [story, setStory] = useState<Rec | null>(null);
@@ -153,6 +206,7 @@ export function VoiceStudio() {
   return (
     <div>
       <PageHeader title="Voice Studio" icon="Mic" sub="Turn stories into audio for the “Listen” button, bulletins and podcasts. Uses synthetic voices; cloning a real person's voice needs their written consent." />
+      <PostBar id={postId} kind="audio" />
       <div className="grid gap-5 xl:grid-cols-[minmax(0,26rem)_1fr]">
         <Card title="Text to speech">
           <div className="grid gap-4">
@@ -178,7 +232,7 @@ export function VoiceStudio() {
                 <StoredAudio refId={ref} />
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" icon="Save" onClick={async () => { await data.create("media", { title: `Audio: ${(story?.title as string) ?? text.slice(0, 60)}`, kind: "AI audio", credit: "AI voice (True News)", licence: "Own photographer", ai: true, provider: meta?.provider ?? "", prompt: text.slice(0, 500), ref, visibility: "Public" }); toast("Saved to the media library"); }}>Save to library</Button>
-                  {story && <Button size="sm" tone="primary" icon="Check" onClick={async () => { await data.update("articles", story.id, { audioRef: ref }); toast("Attached to the story's Listen button"); }}>Attach to the story</Button>}
+                  {story && <Button size="sm" tone="primary" icon="Check" onClick={async () => { await data.update("articles", story.id, { audioRef: ref }); toast("Saved to the post: it now has this audio"); }}>Use in the post</Button>}
                   <DownloadRef refId={ref} name="ai-audio.mp3" />
                 </div>
               </div>
@@ -216,6 +270,7 @@ type Scene = Script["scenes"][number] & { imageRef?: string; clipId?: string; cl
 
 export function VideoStudio() {
   const [story, setStory] = useState<Rec | null>(null);
+  const postId = usePostParam((r) => { setStory(r); setText(storyText(r)); setTitle(String(r.title)); setLang(r.edition === "en" ? "en" : "bn"); });
   const [text, setText] = useState("");
   const [title, setTitle] = useState("");
   const [lang, setLang] = useState<"bn" | "en">("bn");
@@ -286,6 +341,7 @@ export function VideoStudio() {
   return (
     <div>
       <PageHeader title="Video Studio" icon="Clapperboard" sub="Make short news videos with AI: script, scene illustrations, narration and captions, rendered for YouTube, Reels and Shorts. Every video carries an “AI-generated” label." />
+      <PostBar id={postId} kind="video" />
       <div className="grid gap-5 2xl:grid-cols-[minmax(0,26rem)_1fr]">
         <div className="grid content-start gap-5">
           <Card title="1 · Source">
@@ -334,6 +390,12 @@ export function VideoStudio() {
                 <VideoPreview scenes={scenes} title={title} lang={lang} format={format} audioRef={audioRef} onRendered={setVideoRef} onProgress={setProgress} />
                 {progress > 0 && progress < 100 && <p className="mt-2 text-xs text-slate-500">Rendering… {progress}%</p>}
                 {videoRef && <div className="mt-3 flex flex-wrap gap-2"><DownloadRef refId={videoRef} name="true-news-video.webm" /><Notice tone="good">Video rendered. Upload it to YouTube/Facebook or keep it in the media library.</Notice></div>}
+                {story && videoRef && (
+                  <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-primary-soft/50 p-3">
+                    <Button tone="primary" icon="Check" onClick={async () => { await data.update("articles", story.id, { videoRef, videoUrl: "", ...(audioRef && !story.audioRef ? { audioRef } : {}) }); toast("Saved to the post: the video (with its voice) is attached"); }}>Use in the post</Button>
+                    <span className="text-xs text-slate-600">The video already has the narration in it{audioRef && !story.audioRef ? ", and it is also set as the post's audio" : ""}. It is posted to YouTube and social media when the post is published.</span>
+                  </div>
+                )}
                 <div className="mt-4 flex flex-wrap gap-2">
                   <Button icon="Save" onClick={() => saveProject("Script")}>Save project</Button>
                   <Button tone="primary" icon="Send" onClick={() => saveProject("Ready for review")}>Send for review</Button>

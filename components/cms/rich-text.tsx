@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import { sanitizeHtml } from "@/lib/sanitize";
 import { Icon } from "./icons";
-import { cx } from "./ui";
+import { askText, cx } from "./ui";
 
 type Cmd = { label: string; run: () => void; icon?: string; text?: string };
 
@@ -45,6 +45,20 @@ export function RichText({ value, onChange, lang = "bn", minHeight = 360, placeh
     emit();
   };
   const insert = (html: string) => exec("insertHTML", html);
+  /** Opens a pop-up to ask for something, then puts the caret back where it was before the pop-up. */
+  const withCaret = async <T,>(ask: () => Promise<T | null>, then: (v: T) => void) => {
+    const sel = window.getSelection();
+    const saved = sel && sel.rangeCount && ref.current?.contains(sel.anchorNode) ? sel.getRangeAt(0).cloneRange() : null;
+    const v = await ask();
+    if (v === null || v === undefined || v === "") return;
+    ref.current?.focus();
+    if (saved) {
+      const s2 = window.getSelection();
+      s2?.removeAllRanges();
+      s2?.addRange(saved);
+    }
+    then(v);
+  };
 
   const cmds: (Cmd | "|")[] = [
     { label: "Undo", icon: "Undo2", run: () => exec("undo") },
@@ -66,10 +80,10 @@ export function RichText({ value, onChange, lang = "bn", minHeight = 360, placeh
     { label: "Centre", text: "↔", run: () => exec("justifyCenter") },
     { label: "Align right", text: "⇥", run: () => exec("justifyRight") },
     "|",
-    { label: "Link", icon: "Link", run: () => { const u = prompt("Link address (https://…)"); if (u) exec("createLink", u); } },
+    { label: "Link", icon: "Link", run: () => withCaret(() => askText("Link address", { placeholder: "https://…", ok: "Add link" }), (u) => exec("createLink", u)) },
     { label: "Remove link", icon: "Unplug", run: () => exec("unlink") },
-    { label: "Image from a link", icon: "Image", run: () => { const u = prompt("Image address (https://…)"); if (!u) return; const alt = prompt("Describe the image (alt text)") ?? ""; insert(`<figure><img src="${u.replace(/"/g, "")}" alt="${alt.replace(/"/g, "")}"><figcaption>${alt}</figcaption></figure><p></p>`); } },
-    { label: "YouTube video", icon: "MonitorPlay", run: () => { const id = youtubeId(prompt("YouTube link") ?? ""); if (id) insert(`<figure><iframe src="https://www.youtube-nocookie.com/embed/${id}" width="560" height="315" title="YouTube video" allowfullscreen></iframe></figure><p></p>`); } },
+    { label: "Image from a link", icon: "Image", run: () => withCaret(async () => { const u = await askText("Image address", { placeholder: "https://…", ok: "Next" }); if (!u) return null; const alt = (await askText("Describe the image", { message: "Shown to readers who cannot see it, and as the caption.", ok: "Insert image" })) ?? ""; return { u, alt }; }, ({ u, alt }) => insert(`<figure><img src="${u.replace(/"/g, "")}" alt="${alt.replace(/"/g, "")}"><figcaption>${alt.replace(/</g, "&lt;")}</figcaption></figure><p></p>`)) },
+    { label: "YouTube video", icon: "MonitorPlay", run: () => withCaret(() => askText("YouTube link", { placeholder: "https://youtu.be/…", ok: "Insert video" }), (link) => { const id = youtubeId(link); if (id) insert(`<figure><iframe src="https://www.youtube-nocookie.com/embed/${id}" width="560" height="315" title="YouTube video" allowfullscreen></iframe></figure><p></p>`); }) },
     { label: "Table", icon: "Columns3", run: () => insert(`<table><thead><tr><th>Column</th><th>Column</th><th>Column</th></tr></thead><tbody>${"<tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>".repeat(2)}</tbody></table><p></p>`) },
     { label: "Horizontal line", text: "—", run: () => exec("insertHorizontalRule") },
     { label: "Clear formatting", icon: "X", run: () => exec("removeFormat") },

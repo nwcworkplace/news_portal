@@ -5,6 +5,7 @@ import { L, LR, area, bool, color, date, dt, email, multi, num, rel, res, rows, 
 const STATUSES = ["Assigned", "Draft", "Submitted", "Under review", "Fact checking", "Legal review", "Revision required", "Rejected", "Approved", "Embargoed", "Scheduled", "Published", "Updated", "Corrected", "Unpublished", "Retracted", "Archived"];
 const TYPES = ["news", "photo", "feature", "investigative", "explainer", "opinion", "editorial", "interview", "factcheck", "video", "obituary", "sponsored"];
 const SECTIONS = ["national", "politics", "economy", "international", "country", "sports", "entertainment", "education", "health", "technology", "environment", "probash", "opinion", "fact-check", "law-crime"];
+export const ARTICLE_VIA = ["Staff", "AI Writer", "Autopilot", "Reporter inbox", "Pull news", "Translation"];
 export const PLACEMENTS = ["None", "Lead", "Top 1", "Top 2", "Top 3", "Top 4", "Top 5", "Top 6", "Top 7", "Top 8", "Top 9", "Top 10"];
 const ARTICLE_SECTIONS = SECTIONS.filter((s) => s !== "law-crime");
 const SEED_PLACE: Record<number, string> = { 100101: "Lead", 100103: "Top 1", 100107: "Top 2", 100102: "Top 3", 100105: "Top 4", 200101: "Lead", 200103: "Top 1", 200102: "Top 2" };
@@ -58,7 +59,7 @@ export const newsroomResources = [
     description: "Every story in both editions with its workflow status. Open a story to edit it in the full editor.",
     title: "title", status: "status",
     fields: [text("title", "Headline", LR), sel("edition", "Edition", ["bn", "en"], L), sel("section", "Category", SECTIONS, L), sel("type", "Content type", TYPES), text("author", "Byline", L),
-      text("district", "District"), sel("status", "Status", STATUSES, L), sel("priority", "Priority", ["Normal", "Developing", "Breaking"], L), sel("placement", "Home placement", PLACEMENTS, L), sel("categoryPlacement", "Category page placement", PLACEMENTS), multi("categories", "Also in categories", ARTICLE_SECTIONS), text("division", "Division"), text("upazila", "Upazila"),
+      text("district", "District"), sel("status", "Status", STATUSES, L), sel("priority", "Priority", ["Normal", "Developing", "Breaking"], L), sel("via", "Came from", ARTICLE_VIA), sel("placement", "Home placement", PLACEMENTS, L), sel("categoryPlacement", "Category page placement", PLACEMENTS), multi("categories", "Also in categories", ARTICLE_SECTIONS), text("division", "Division"), text("upazila", "Upazila"),
       text("shoulder", "Shoulder"), text("hanger", "Hanger"), tags("reporters", "Reporters / authors"), text("sourceLine", "Source line"),
       bool("featured", "Featured"), bool("editorsPick", "Editor's pick"), bool("pinned", "Pinned"), bool("scroll", "In the ticker"), bool("latest", "In latest news"), bool("liveStory", "Live update story"),
       text("photocardCaption", "Photocard caption"), rel("sponsor", "Photocard sponsor", "card-sponsors"), rel("incident", "Incident", "incidents"), multi("flags", "Sensitivity flags", FLAGS),

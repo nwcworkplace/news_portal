@@ -72,6 +72,9 @@ Everything works without a database. Demo data lives in your browser, so the web
 | Comment moderation | Post a comment on a story, then approve it in `/admin/comments` |
 | Jobs, classifieds, events | Apply for a job, post an ad (goes to review), register for an event to get a QR ticket |
 | Press card check | `/verify` → `TN-PC-0001` |
+| One place for all news | `/admin/stories/new` → the start panel has four tabs: **Write it yourself**, **AI Writer**, **Reporter messages** and **Autopilot drafts**. Every route ends in the same editor, so one person can check and publish everything |
+| Fix a picture, voice or video | In a post press **Correct in Image Studio** (or Voice / Video Studio), change it there, press **Use in the post** and you land back in the post with the new file |
+| Reporter message → story | `/admin/desk/inbox` → **Test message** → **Generate…** (add your own instructions, section, length) → open the story; its sidebar shows the **Source message**. Send a second message from the same number and it joins the same thread |
 | AI story | `/admin/ai/writer` → **Fill with an example** → **Write the story** → **Send for approval**; then approve and publish it in the editor and see it on the homepage under “নিউজরুম থেকে সর্বশেষ” |
 | Autopilot | `/admin/ai/autopilot` → **Run now** on “Market rates” (publishes automatically) or “Agency wire” (drafts wait for an editor) |
 | AI image, voice, video | `/admin/ai/images`, `/admin/ai/voice`, `/admin/ai/video` (script → scene illustrations → narration → preview → **Render video file**) |
@@ -107,10 +110,11 @@ Everything works without a database. Demo data lives in your browser, so the web
 
 | Area | What it does |
 |---|---|
+| **New post (the one place)** | Staff write in the editor, or start from **AI Writer** (a brief), **Reporter messages** (WhatsApp / Messenger) or **Autopilot drafts**; all become the same kind of post with the same checks, approval and publishing. The post list can be filtered by where a post **came from** (Staff, AI Writer, Autopilot, Reporter inbox, Pull news, Translation) and links back to the reporter message |
 | **AI Writer** | Brief, wire copy or press release → complete story package: 3 headline options, kicker, standfirst, body, tags, section, district, SEO title/description/slug, illustration prompt, social post, push alert, the claims an editor must verify, sensitivity flags and a confidence rating. Optional featured illustration, audio version and translation for the other edition |
 | **Story editor** | AI assistant beside the story: headline ideas, rewrite (tighten, expand, simplify, fix grammar, neutral tone), standfirst, SEO, tags, translation, fact-check assistant, social posts, push alert, image and audio. Workflow with automatic routing (court matters → legal review, unverified or health claims → fact checking), publish checklist, scheduling and revisions |
 | **Autopilot** | Pipelines that run on their own: agency wire → drafts, market data → story, weather and prayer times, match results, translation of every Bangla story, audio for every story, illustrations, a daily video, social posts, the morning newsletter and comment moderation. Each has a trigger, steps, daily cap, budget and a review policy; every run is logged |
-| **Image / Voice / Video Studio** | AI featured images and illustrations (labelled, never real people); text-to-speech for the “Listen” button (OpenAI or ElevenLabs, browser voice in demo); news videos from a story: script, scene illustrations, narration, captions, preview and an in-browser render to a video file, plus Sora B-roll clips |
+| **Image / Voice / Video Studio** | The place to correct pictures, voice and video before publishing; work done from a post (`?post=`) returns to that post with **Use in the post**. AI featured images and illustrations (labelled, never real people); text-to-speech for the “Listen” button (OpenAI or ElevenLabs, browser voice in demo); news videos from a story: script, scene illustrations, narration, captions, preview and an in-browser render to a video file, plus Sora B-roll clips |
 | **Social media auto-share** | Connect any number of Facebook Pages, Instagram, X, LinkedIn Pages, Threads, Telegram channels and Pinterest boards (several of the same network too). Each account has rules: edition, sections, breaking only, photocard template, caption style, hashtags, delay, link placement and a daily cap. On publish, AI writes a caption per network, a photocard is drawn from the template, and posts go out or are scheduled; failures are logged with the reason and can be retried. The story editor shows which accounts will post, lets you change the template, card headline and captions, and **Share now** |
 | **Photocard designer** | Six layouts (Classic, Breaking, Bold band, Quote, Minimal, Split) in square, portrait, landscape and story sizes; colours, headline size, photo darkening, logo position, badge and footer; live preview with any story; duplicate, set default, download JPEG. Text colours are corrected automatically when they would be hard to read |
 | **Free photos** | 55 self-hosted photos (Unsplash License) matched to every story by topic in Bangla and English. Editors can search Unsplash and Pexels (with free API keys) or the built-in library; AI Writer and Autopilot pick a matching photo automatically, with the credit in the caption |
@@ -173,6 +177,15 @@ Reporters send text, photos, videos or voice notes to the newsroom's WhatsApp nu
 4. edits the reporter's video into a branded news video (logo, title card, headline band, subtitles, end card) or makes a short photo video,
 5. **Manual mode**: sends the story to the approval queue; an editor checks and presses **Approve & publish**. **Auto mode**: publishes straight away for reporters marked “Auto-publish allowed”, unless the story has sensitive flags, low AI confidence or is in a held section (politics, crime, health… by default), which always wait for an editor,
 6. once published, posts to social media (photocards, or the video on YouTube, Facebook, Instagram Reels, Threads and Telegram, with the story link in the first comment on Facebook and Instagram) and messages the reporter with the link.
+
+### Seeing the full messages and choosing what to generate
+
+- **Threads.** A reporter often sends text, then photos, then a video. Messages from the same number on the same channel that arrive within the **join window** (default 10 minutes, set in the inbox settings; 0 switches it off) become one thread, shown as a chat with every photo, video and voice note, and one story is written from the whole thread. Select several messages and press **Combine** to join them by hand.
+- **Wait for the reporter.** With **Process new messages automatically** on, the AI starts only after the reporter has been quiet for the **wait** time (default 2 minutes), so it does not write from the first line alone.
+- **Generate on request.** **Generate…** on any message (even one already processed) opens a pop-up: choose Claude or ChatGPT, add your own instructions (“lead with the two missing people”), section, language, length and whether to make a video. A story made on request always waits for an editor.
+- **Generate again** keeps every earlier version, each linked to its message, so you can compare and publish the best one.
+- **Where did this story come from?** The post list shows a “reporter message” link, and the post's sidebar shows a **Source message** card with the original text and media and a button to generate another version.
+- Filter by reporter, channel or mode (Manual / Auto), or search the message text.
 
 Try it without WhatsApp with **Test message**. To connect:
 

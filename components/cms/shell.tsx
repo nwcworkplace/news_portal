@@ -11,7 +11,7 @@ import { aiStatus, type AiStatus } from "@/lib/ai/client";
 import { Icon } from "./icons";
 import { InboxRunner } from "./inbox";
 import { SocialAutopilotRunner } from "./social";
-import { Button, Field, Toaster, cx, inputCls, toast } from "./ui";
+import { Button, confirmBox, cx, Field, inputCls, toast, Toaster , DialogHost } from "./ui";
 
 const OPEN_KEY = "tn:cms-nav";
 
@@ -258,7 +258,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <div className="mt-3 grid gap-1 border-t border-slate-100 pt-2 text-sm">
                   <Link href="/admin/profile" className="rounded-lg px-2 py-1.5 hover:bg-slate-50">My profile</Link>
                   <Link href="/admin/settings" className="rounded-lg px-2 py-1.5 hover:bg-slate-50">Settings</Link>
-                  <button type="button" onClick={() => { if (confirm("Reset all demo data in this browser?")) resetDemoData(); }} className="rounded-lg px-2 py-1.5 text-left hover:bg-slate-50">Reset demo data</button>
+                  <button type="button" onClick={async () => { if (await confirmBox("Reset all demo data in this browser?", { ok: "Reset", danger: true })) resetDemoData(); }} className="rounded-lg px-2 py-1.5 text-left hover:bg-slate-50">Reset demo data</button>
                   {status?.authEnabled && <button type="button" onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); router.push("/admin/login"); }} className="rounded-lg px-2 py-1.5 text-left text-red-600 hover:bg-red-50">Sign out</button>}
                 </div>
               </div>
@@ -269,6 +269,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </div>
       <SocialAutopilotRunner />
       <InboxRunner />
+      <DialogHost />
       <Toaster />
     </div>
   );

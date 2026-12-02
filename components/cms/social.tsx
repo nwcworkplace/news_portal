@@ -11,7 +11,7 @@ import { SECTION_NAMES, cardDataFor, matchingAccounts, pickTemplate, postNow, sh
 import { CAPTION_STYLES, CARD_LAYOUTS, CARD_SIZES, DELAYS, LINK_PLACEMENTS, PLATFORM_LIST, platformOf, type Platform, type PlatformId } from "@/lib/social/platforms";
 import { StoredImage } from "./ai-kit";
 import { Icon } from "./icons";
-import { Button, Card, Drawer, Empty, Field, Notice, PageHeader, Pill, Stat, Tabs, cx, fmtDT, inputCls, toast, toneFor } from "./ui";
+import { Button, Card, confirmBox, cx, Drawer, Empty, Field, fmtDT, inputCls, Notice, PageHeader, Pill, Stat, Tabs, toast, toneFor } from "./ui";
 
 const SECTIONS = Object.keys(SECTION_NAMES).filter((s) => s !== "law-crime");
 
@@ -209,7 +209,7 @@ export function SocialHub() {
       </div>
 
       <ConnectDrawer p={connect} status={status} onClose={() => setConnect(null)} existing={rows} />
-      <RulesDrawer acc={edit} templates={templates.rows ?? []} onClose={() => setEdit(null)} onSave={async (patch) => { if (edit) await accounts.update(edit.id, patch); setEdit(null); toast("Rules saved"); }} onRemove={async () => { if (edit && confirm(`Remove ${edit.name}? Its saved connection is deleted.`)) { await accounts.remove(edit.id); setEdit(null); toast("Account removed"); } }} />
+      <RulesDrawer acc={edit} templates={templates.rows ?? []} onClose={() => setEdit(null)} onSave={async (patch) => { if (edit) await accounts.update(edit.id, patch); setEdit(null); toast("Rules saved"); }} onRemove={async () => { if (edit && (await confirmBox(`Remove ${edit.name}? Its saved connection is deleted.`, { ok: "Remove account", danger: true }))) { await accounts.remove(edit.id); setEdit(null); toast("Account removed"); } }} />
     </div>
   );
 }
@@ -373,7 +373,7 @@ export function CardDesigner() {
   const duplicate = async () => { if (!f) return; const { id: _id, createdAt: _c, updatedAt: _u, ...rest } = f; void _id; void _c; void _u; const c = await templates.create({ ...rest, name: `${String(f.name)} (copy)`, isDefault: false }); setSel(c.id); toast("Template copied"); };
   const create = async () => { const c = await templates.create({ name: "New template", size: "Square 1080×1080", layout: "Classic", primary: "#D40000", accent: "#FFD400", ink: "#111111", paper: "#FFFFFF", fontScale: 100, overlay: 0, logo: "Top left", showCategory: true, showDate: true, showWebsite: true, footer: "truenews.press", badge: "", isDefault: false }); setSel(c.id); };
   const makeDefault = async () => { if (!current) return; for (const t of rows) if (t.isDefault && t.id !== current.id) await templates.update(t.id, { isDefault: false }); await templates.update(current.id, { isDefault: true }); toast("Default template set"); };
-  const remove = async () => { if (!current || rows.length < 2 || !confirm(`Delete “${current.name}”?`)) return; await templates.remove(current.id); setSel(""); };
+  const remove = async () => { if (!current || rows.length < 2 || !(await confirmBox(`Delete “${current.name}”?`, { ok: "Delete", danger: true }))) return; await templates.remove(current.id); setSel(""); };
 
   return (
     <div>

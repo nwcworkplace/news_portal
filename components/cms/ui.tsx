@@ -1,7 +1,7 @@
 "use client";
 
 // Admin design kit: light slate surfaces, blue primary, green success.
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "./icons";
 
 export function cx(...c: (string | false | null | undefined)[]) {
@@ -117,23 +117,109 @@ export function Tabs({ tabs, value, onChange }: { tabs: { id: string; label: Rea
   );
 }
 
-export function Drawer({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; wide?: boolean }) {
+/** Centered pop-up window (used for every dialog in the admin). `wide` gives a larger window. */
+export function Drawer({ open, onClose, title, children, wide, footer }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; wide?: boolean; footer?: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", k);
-    return () => document.removeEventListener("keydown", k);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    box.current?.focus();
+    return () => {
+      document.removeEventListener("keydown", k);
+      document.body.style.overflow = prev;
+    };
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/30 backdrop-blur-[1px]" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : "Panel"} onClick={(e) => e.stopPropagation()} className={cx("flex h-full w-full flex-col bg-white shadow-2xl", wide ? "max-w-3xl" : "max-w-xl")}>
-        <header className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+    <div className="fixed inset-0 z-50 grid place-items-center bg-slate-900/45 p-4 backdrop-blur-[1px]" onClick={onClose}>
+      <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : "Dialog"} onClick={(e) => e.stopPropagation()} className={cx("flex max-h-[90vh] w-full flex-col rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200 outline-none", wide ? "max-w-4xl" : "max-w-xl")}>
+        <header className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
           <h2 className="text-lg font-semibold">{title}</h2>
           <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><Icon name="X" size={18} /></button>
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
+        {footer && <footer className="flex flex-wrap justify-end gap-2 border-t border-slate-100 px-5 py-3">{footer}</footer>}
       </div>
+    </div>
+  );
+}
+
+/* ---------- in-app confirm and text dialogs (replace the browser's confirm() and prompt()) ---------- */
+type Dlg =
+  | { id: number; kind: "confirm"; title: string; message?: string; ok: string; danger: boolean; resolve: (v: boolean) => void }
+  | { id: number; kind: "ask"; title: string; message?: string; placeholder?: string; initial: string; multiline: boolean; ok: string; resolve: (v: string | null) => void };
+const dlgListeners = new Set<(d: Dlg) => void>();
+const pushDlg = (d: Dlg) => {
+  if (dlgListeners.size === 0) {
+    // No host mounted (login screen): fall back to the browser's own dialogs.
+    if (d.kind === "confirm") d.resolve(window.confirm(d.message ?? d.title));
+    else d.resolve(window.prompt(d.title, d.initial));
+    return;
+  }
+  dlgListeners.forEach((l) => l(d));
+};
+export function confirmBox(message: string, o: { title?: string; ok?: string; danger?: boolean } = {}): Promise<boolean> {
+  return new Promise((resolve) => pushDlg({ id: Date.now() + Math.random(), kind: "confirm", title: o.title ?? message, message: o.title ? message : undefined, ok: o.ok ?? "Yes, continue", danger: o.danger ?? /delete|remove|reset|reject/i.test(message), resolve }));
+}
+export function askText(title: string, o: { message?: string; placeholder?: string; initial?: string; multiline?: boolean; ok?: string } = {}): Promise<string | null> {
+  return new Promise((resolve) => pushDlg({ id: Date.now() + Math.random(), kind: "ask", title, message: o.message, placeholder: o.placeholder, initial: o.initial ?? "", multiline: !!o.multiline, ok: o.ok ?? "OK", resolve }));
+}
+
+export function DialogHost() {
+  const [queue, setQueue] = useState<Dlg[]>([]);
+  const [value, setValue] = useState("");
+  useEffect(() => {
+    const on = (d: Dlg) => setQueue((q) => [...q, d]);
+    dlgListeners.add(on);
+    return () => {
+      dlgListeners.delete(on);
+    };
+  }, []);
+  const d = queue[0];
+  useEffect(() => setValue(d?.kind === "ask" ? d.initial : ""), [d?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const done = (v: boolean | string | null) => {
+    if (!d) return;
+    (d.resolve as (x: boolean | string | null) => void)(d.kind === "confirm" ? v === true : typeof v === "string" ? v : null);
+    setQueue((q) => q.slice(1));
+  };
+  useEffect(() => {
+    if (!d) return;
+    const k = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        done(d.kind === "confirm" ? false : null);
+      }
+    };
+    document.addEventListener("keydown", k, true);
+    return () => document.removeEventListener("keydown", k, true);
+  });
+  if (!d) return null;
+  return (
+    <div className="fixed inset-0 z-[70] grid place-items-center bg-slate-900/50 p-4" onClick={() => done(d.kind === "confirm" ? false : null)}>
+      <form
+        role="dialog"
+        aria-modal="true"
+        aria-label={d.title}
+        onClick={(e) => e.stopPropagation()}
+        onSubmit={(e) => {
+          e.preventDefault();
+          done(d.kind === "confirm" ? true : value);
+        }}
+        className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl ring-1 ring-slate-200"
+      >
+        <h2 className="text-lg font-semibold">{d.title}</h2>
+        {d.message && <p className="mt-1.5 whitespace-pre-line text-sm text-slate-600">{d.message}</p>}
+        {d.kind === "ask" && (d.multiline
+          ? <textarea autoFocus rows={4} aria-label={d.title} className={cx(inputCls, "mt-3")} value={value} placeholder={d.placeholder} onChange={(e) => setValue(e.target.value)} />
+          : <input autoFocus aria-label={d.title} className={cx(inputCls, "mt-3")} value={value} placeholder={d.placeholder} onChange={(e) => setValue(e.target.value)} />)}
+        <div className="mt-5 flex justify-end gap-2">
+          <Button onClick={() => done(d.kind === "confirm" ? false : null)}>Cancel</Button>
+          <button type="submit" autoFocus={d.kind === "confirm"} className={cx("inline-flex items-center justify-center rounded-xl px-3.5 py-2 text-sm font-medium text-white shadow-sm", d.kind === "confirm" && d.danger ? "bg-red-600 hover:bg-red-700" : "bg-primary hover:bg-primary-ink")}>{d.ok}</button>
+        </div>
+      </form>
     </div>
   );
 }
@@ -173,7 +259,7 @@ export function Toaster() {
     };
   }, []);
   return (
-    <div className="pointer-events-none fixed bottom-4 right-4 z-[60] grid gap-2" aria-live="polite">
+    <div className="pointer-events-none fixed inset-x-0 bottom-6 z-[80] grid justify-items-center gap-2 px-4" aria-live="polite">
       {items.map((t) => <div key={t.id} className={cx("pointer-events-auto max-w-sm rounded-xl px-4 py-2.5 text-sm font-medium shadow-lg ring-1", t.tone === "bad" ? "bg-red-600 text-white ring-red-700" : t.tone === "warn" ? "bg-amber-500 text-white ring-amber-600" : "bg-slate-900 text-white ring-slate-800")}>{t.text}</div>)}
     </div>
   );
