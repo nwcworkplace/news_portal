@@ -184,6 +184,7 @@ export const newsroomResources = [
     key: "authors", label: "Authors & bylines", singular: "Author", group: "Content library", icon: "UserSquare", phase: "P1", ids: "CMS-04 · §40",
     description: "Public journalist profiles with photos, bios in both languages and verification.", title: "name",
     fields: [text("name", "Name", LR), sel("authorType", "Type", ["Staff reporter", "District correspondent", "Columnist", "External writer", "Contributor", "Agency"], L), text("role", "Role", L), sel("desk", "Desk", DESKS, L), text("district", "District"), email("email", "Public contact"), text("mobile", "Mobile"), text("address", "Address"), area("bio", "About"), text("photo", "Photo (150×150)"),
+      text("whatsapp", "WhatsApp number (with country code)"), text("messengerId", "Messenger ID (filled automatically)"), sel("trust", "When they send news", ["Always review", "Auto-publish allowed"]),
       url("facebook", "Facebook"), url("twitter", "X / Twitter"), url("linkedin", "LinkedIn"), bool("verified", "Verified profile", L), bool("active", "Active", L)],
     seed: siteAuthors.map((a) => ({ id: `au-${a.slug}`, name: a.name.en, role: a.role.en, desk: a.slug === "rafi-karim" ? "Fact Check" : a.slug === "nadia-hasan" ? "Economy" : a.slug === "sumaiya-akter" ? "Education" : "National", district: "", email: "", bio: a.bio.en, verified: !a.generic, active: true })),
   }),

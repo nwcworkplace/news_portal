@@ -116,6 +116,7 @@ Everything works without a database. Demo data lives in your browser, so the web
 | **Free photos** | 55 self-hosted photos (Unsplash License) matched to every story by topic in Bangla and English. Editors can search Unsplash and Pexels (with free API keys) or the built-in library; AI Writer and Autopilot pick a matching photo automatically, with the credit in the caption |
 | **AI settings & keys** | Connection status, Claude/ChatGPT model choice, house image style, voices, daily and monthly budgets with spend by task, publishing policy (what may auto-publish), test button and setup steps |
 | **Ads (automatic)** | Ad engine with priority (sponsorship → standard → backfill → house), even pacing, targeting, frequency caps and brand safety; rules that stop campaigns at budget or end date, pause weak creatives and auto-approve creatives that pass checks; slot simulator; AI ad copy; self-serve booking at `/advertise` |
+| **Reporter inbox** | WhatsApp and Messenger messages from reporters become full stories with the reporter's photo, a branded edited video and AI captions; Manual (approve) or Auto mode (safe stories from trusted reporters publish themselves); videos go to YouTube and social media; reporters get the published link |
 | **Daily desk** | **Post list** (filters, place badge, photo, created/updated by, photocard download, send push / send again), **draft, photo and video lists**, **Sort news** (drag the lead and Top 1–10 for the homepage or any category; stories being edited show who is editing), **news archive** search (ID, headline, reporter, author, category, incident, live, dates), **scrolls** (ticker), **live updates** (can replace the story's headline or picture), **trending topics**, **special tags** with hand-picked stories, **popular news** (pulled from story views or added by hand), **event hubs**, **incidents**, **polls** (yes / no / no opinion), **quotes and comment cards** (person's photo + quote card), **pull news** from RSS feeds into AI-written drafts, **push notifications** with send counts |
 | **Story editor (desk fields)** | Shoulder and hanger, rich-text body (headings, lists, quotes, links, images, YouTube, tables, HTML view, full screen), authors/reporters and source line, home and category placement, extra categories, division/district/upazila, featured, editor's pick, pin, ticker, latest, live story, incident, photocard caption and sponsor strip, headline limit switch, edit lock |
 | **SEO & settings** | Bulk **post meta tags** (description, keywords, news tags, AI fill), **topic pages** with their own meta title/description/keywords/share image at `/topic?slug=…`; **settings** tabs for general details and pages (about, contact, terms, privacy, ad tariff, comment policy, logos), meta & SEO (verification codes, GA4 ID, header/body code), social links (shown in the site footer) and features; **my profile**; **purge cache / clear cache** and quick links in the top bar |
@@ -161,6 +162,26 @@ Demo accounts work straight away (posts are simulated). To post for real:
 4. In **Admin → Social media** press **Connect** on each network, then set each account's rules.
 
 Auto-share runs while an admin page is open (it checks every 15 seconds). For round-the-clock posting with a database, call the same steps from a scheduled job (Vercel Cron).
+
+## Reporter inbox (WhatsApp and Messenger)
+
+Reporters send text, photos, videos or voice notes to the newsroom's WhatsApp number or Facebook Page. Each message lands in **Admin → Desk → Reporter inbox**, and the AI:
+
+1. transcribes any video or voice note (OpenAI speech to text) and looks at the photos,
+2. writes the full story package (Claude; if Claude fails, ChatGPT takes over automatically, and the other way round),
+3. uses the reporter's photo (or a matching free photo),
+4. edits the reporter's video into a branded news video (logo, title card, headline band, subtitles, end card) or makes a short photo video,
+5. **Manual mode**: sends the story to the approval queue; an editor checks and presses **Approve & publish**. **Auto mode**: publishes straight away for reporters marked “Auto-publish allowed”, unless the story has sensitive flags, low AI confidence or is in a held section (politics, crime, health… by default), which always wait for an editor,
+6. once published, posts to social media (photocards, or the video on YouTube, Facebook, Instagram Reels, Threads and Telegram, with the story link in the first comment on Facebook and Instagram) and messages the reporter with the link.
+
+Try it without WhatsApp with **Test message**. To connect:
+
+1. In Meta for Developers add **WhatsApp** (Cloud API) and **Messenger** to your app. Webhook URLs: `https://YOUR-DOMAIN/api/inbound/whatsapp` and `https://YOUR-DOMAIN/api/inbound/messenger`; verify token = `INBOUND_VERIFY_TOKEN`; subscribe to `messages`.
+2. Set `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `MESSENGER_PAGE_TOKEN`, `INBOUND_VERIFY_TOKEN`, `META_APP_SECRET` (webhooks are rejected without a valid signature in production) and `BLOB_READ_WRITE_TOKEN` (Vercel Blob stores the media and finished videos).
+3. For YouTube, create a Google OAuth client with the YouTube Data API, set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and connect the channel in **Social media**.
+4. Save each reporter's WhatsApp number (and whether they may auto-publish) in **Authors**.
+
+Processing and video editing run in the browser while an admin page is open; with a database, move them to a server worker for round-the-clock processing. Messages are listed from Vercel Blob about once a minute.
 
 ## Connect a database
 

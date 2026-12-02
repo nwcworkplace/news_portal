@@ -316,7 +316,7 @@ function RulesDrawer({ acc, templates, onClose, onSave, onRemove }: { acc: Rec |
             <Field label="Edition"><select className={inputCls} value={String(f.edition ?? "Both")} onChange={(e) => set("edition", e.target.value)}>{["Bangla", "English", "Both"].map((o) => <option key={o}>{o}</option>)}</select></Field>
             <Field label="When to post"><select className={inputCls} value={String(f.delay ?? "Immediately")} onChange={(e) => set("delay", e.target.value)}>{Object.keys(DELAYS).map((o) => <option key={o}>{o}</option>)}</select></Field>
             <Field label="Caption style"><select className={inputCls} value={String(f.captionStyle ?? "Standard news")} onChange={(e) => set("captionStyle", e.target.value)}>{CAPTION_STYLES.map((o) => <option key={o}>{o}</option>)}</select></Field>
-            <Field label="Story link"><select className={inputCls} value={String(f.linkPlacement ?? "In caption")} onChange={(e) => set("linkPlacement", e.target.value)}>{LINK_PLACEMENTS.filter((o) => o !== "First comment" || p?.id === "facebook").map((o) => <option key={o}>{o}</option>)}</select></Field>
+            <Field label="Story link"><select className={inputCls} value={String(f.linkPlacement ?? "In caption")} onChange={(e) => set("linkPlacement", e.target.value)}>{LINK_PLACEMENTS.filter((o) => o !== "First comment" || p?.id === "facebook" || p?.id === "instagram").map((o) => <option key={o}>{o}</option>)}</select></Field>
             <Field label="Max posts per day"><input type="number" min={0} className={inputCls} value={Number(f.dailyCap ?? 0)} onChange={(e) => set("dailyCap", Number(e.target.value))} /></Field>
             <Field label="Hashtags" hint="Separate with spaces"><input className={inputCls} value={(Array.isArray(f.hashtags) ? (f.hashtags as string[]) : []).join(" ")} onChange={(e) => set("hashtags", e.target.value.split(/\s+/).filter(Boolean))} /></Field>
           </div>
@@ -331,8 +331,10 @@ function RulesDrawer({ acc, templates, onClose, onSave, onRemove }: { acc: Rec |
             </div>
           </fieldset>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary" checked={!!f.breakingOnly} onChange={(e) => set("breakingOnly", e.target.checked)} />Only breaking news</label>
+          {p?.video && <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary" checked={f.postVideos !== false} onChange={(e) => set("postVideos", e.target.checked)} />{p.videoOnly ? "Upload the story's video (reporter clip or story video)" : "Post the story's video instead of the photocard when there is one"}</label>}
+          {p?.id === "youtube" && <Field label="YouTube privacy"><select className={inputCls} value={String(f.privacy ?? "public")} onChange={(e) => set("privacy", e.target.value)}><option value="public">Public</option><option value="unlisted">Unlisted</option><option value="private">Private</option></select></Field>}
           <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
-            <Button tone="primary" icon="Save" onClick={() => onSave({ name: f.name, autoShare: f.autoShare, edition: f.edition, delay: f.delay, captionStyle: f.captionStyle, linkPlacement: f.linkPlacement, dailyCap: f.dailyCap, hashtags: f.hashtags, sections: f.sections, breakingOnly: f.breakingOnly, template: f.template, status: f.status === "Paused" && f.autoShare ? (acc.tokenSealed ? "Connected" : "Demo") : f.status })}>Save rules</Button>
+            <Button tone="primary" icon="Save" onClick={() => onSave({ name: f.name, postVideos: f.postVideos, privacy: f.privacy, autoShare: f.autoShare, edition: f.edition, delay: f.delay, captionStyle: f.captionStyle, linkPlacement: f.linkPlacement, dailyCap: f.dailyCap, hashtags: f.hashtags, sections: f.sections, breakingOnly: f.breakingOnly, template: f.template, status: f.status === "Paused" && f.autoShare ? (acc.tokenSealed ? "Connected" : "Demo") : f.status })}>Save rules</Button>
             <Button tone="ghost" icon="Trash2" onClick={onRemove}>Remove account</Button>
           </div>
         </div>
@@ -464,7 +466,7 @@ export function SocialQueue() {
               <li key={x.id} className="flex flex-wrap gap-4 rounded-2xl border border-slate-200 bg-white p-4">
                 <div className="w-28 shrink-0">{x.cardRef ? <StoredImage refId={String(x.cardRef)} alt={`Photocard: ${x.title}`} className="w-full" /> : <div className="grid aspect-square place-items-center rounded-xl bg-slate-100"><PlatformBadge p={p} size={36} /></div>}</div>
                 <div className="min-w-[16rem] flex-1">
-                  <div className="flex flex-wrap items-center gap-2"><PlatformBadge p={p} size={22} /><span className="text-sm font-semibold">{String(acc?.name ?? x.platform)}</span><Pill tone={toneFor(String(x.status))}>{String(x.status)}</Pill></div>
+                  <div className="flex flex-wrap items-center gap-2"><PlatformBadge p={p} size={22} /><span className="text-sm font-semibold">{String(acc?.name ?? x.platform)}</span><Pill tone={toneFor(String(x.status))}>{String(x.status)}</Pill>{x.kind === "Video" && <Pill tone="info"><Icon name="Film" size={12} />video</Pill>}</div>
                   <p className="mt-1 text-sm font-medium">{String(x.title)}</p>
                   <p className="mt-1 line-clamp-3 whitespace-pre-line text-sm text-slate-600">{String(x.caption ?? x.text ?? "")}</p>
                   <p className="mt-1 text-xs text-slate-500">{x.postedAt ? `Posted ${fmtDT(x.postedAt)}` : x.scheduledAt ? `Scheduled ${fmtDT(x.scheduledAt)}` : `Created ${fmtDT(x.createdAt)}`}{x.remoteUrl ? <> · <a href={String(x.remoteUrl)} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Open post</a></> : null}</p>

@@ -79,13 +79,13 @@ export async function aiStatus(): Promise<AiStatus | null> {
   }
 }
 
-export async function aiText<T extends TaskName>(task: T, input: Partial<TextInputT>, opts: { title?: string; provider?: "anthropic" | "openai"; model?: string } = {}): Promise<{ output: TaskOutput<T>; meta: AiMeta }> {
+export async function aiText<T extends TaskName>(task: T, input: Partial<TextInputT>, opts: { title?: string; provider?: "anthropic" | "openai"; model?: string; images?: string[] } = {}): Promise<{ output: TaskOutput<T>; meta: AiMeta }> {
   const s = loadAiSettings();
   const provider = opts.provider ?? s.textProvider;
   const model = opts.model ?? (provider === "openai" ? s.openaiModel : FAST.includes(task) ? s.fastModel : s.claudeModel);
   const title = opts.title ?? `${TASK_LABEL[task]}: ${(input.brief || input.text || "").slice(0, 70)}`;
   await budgetGuard(title, TASK_LABEL[task]);
-  const res = await fetch("/api/ai/text", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task, input, provider, model }) });
+  const res = await fetch("/api/ai/text", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task, input, provider, model, images: opts.images ?? [] }) });
   if (!res.ok) {
     const err = await readError(res);
     await log(title, TASK_LABEL[task], { provider: provider === "openai" ? "ChatGPT (OpenAI)" : "Claude (Anthropic)", model }, err.code === "refused" ? "Refused" : "Failed", err.message);
@@ -201,4 +201,17 @@ export async function autoPhoto(story: { query?: string; title: string; section?
   const best = rankPhotos({ title: [story.title, story.query].filter(Boolean).join(" "), section: story.section, tags: story.tags, summary: story.summary }, 1)[0];
   if (!best) return null;
   return { imageRef: `stock:${best.id}`, imageAlt: best.alt[story.lang], imageCredit: STOCK_CREDIT[story.lang] };
+}
+
+/** Speech to text for a reporter's video or voice note (OpenAI). Returns empty text in demo mode. */
+export async function aiTranscribe(url: string, lang: Lang, title = "Transcription"): Promise<{ text: string; segments: { start: number; end: number; text: string }[]; meta: AiMeta }> {
+  const res = await fetch("/api/ai/transcribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url, lang }) });
+  if (!res.ok) {
+    const err = await readError(res);
+    await log(title, "Transcription", { provider: "OpenAI" }, "Failed", err.message);
+    throw err;
+  }
+  const j = await res.json();
+  await log(title, "Transcription", j.meta, "Succeeded");
+  return j;
 }

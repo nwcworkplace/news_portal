@@ -87,6 +87,8 @@ export function authorizeUrl(p: PlatformId, origin: string, state: string, chall
       return `https://x.com/i/oauth2/authorize?response_type=code&client_id=${process.env.X_CLIENT_ID}&redirect_uri=${r}&scope=${encodeURIComponent("tweet.read tweet.write users.read media.write offline.access")}&state=${state}&code_challenge=${challenge}&code_challenge_method=S256`;
     case "linkedin":
       return `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${process.env.LINKEDIN_CLIENT_ID}&redirect_uri=${r}&state=${state}&scope=${encodeURIComponent("w_organization_social r_organization_social rw_organization_admin")}`;
+    case "youtube":
+      return `https://accounts.google.com/o/oauth2/v2/auth?client_id=${process.env.GOOGLE_CLIENT_ID}&redirect_uri=${r}&response_type=code&scope=${encodeURIComponent("https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly")}&access_type=offline&prompt=consent&state=${state}&code_challenge=${challenge}&code_challenge_method=S256`;
     case "threads":
       return `https://threads.net/oauth/authorize?client_id=${process.env.THREADS_APP_ID}&redirect_uri=${r}&scope=threads_basic,threads_content_publish&response_type=code&state=${state}`;
     default:
@@ -158,6 +160,17 @@ export async function finishOAuth(p: PlatformId, code: string, origin: string, v
       if (!out.length) throw new SocialError("No LinkedIn Pages found where you are an administrator.");
       return out;
     }
+    case "youtube": {
+      const tok = await j<{ access_token: string; refresh_token?: string; expires_in?: number }>(
+        await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ code, client_id: process.env.GOOGLE_CLIENT_ID!, client_secret: process.env.GOOGLE_CLIENT_SECRET!, redirect_uri: redirect, grant_type: "authorization_code", code_verifier: verifier }) }),
+        "Google sign-in",
+      );
+      const ch = await j<{ items?: { id: string; snippet: { title: string; customUrl?: string } }[] }>(await fetch("https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true", { headers: { Authorization: `Bearer ${tok.access_token}` } }), "Reading the YouTube channel");
+      const out: Discovered[] = [];
+      for (const c of ch.items ?? []) out.push({ platform: "youtube", name: `${c.snippet.title} (YouTube)`, handle: c.snippet.customUrl ? `youtube.com/${c.snippet.customUrl}` : `youtube.com/channel/${c.id}`, externalId: c.id, tokenSealed: await seal({ platform: "youtube", token: tok.access_token, refresh: tok.refresh_token, expires: Date.now() + (tok.expires_in ?? 3600) * 1000, externalId: c.id }) });
+      if (!out.length) throw new SocialError("This Google account has no YouTube channel.");
+      return out;
+    }
     case "threads": {
       const short = await j<{ access_token: string; user_id: string }>(
         await fetch("https://graph.threads.net/oauth/access_token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ client_id: process.env.THREADS_APP_ID!, client_secret: process.env.THREADS_APP_SECRET!, grant_type: "authorization_code", redirect_uri: redirect, code }) }),
@@ -213,6 +226,8 @@ export async function connectWithToken(p: PlatformId, token: string, externalId:
       if (!/^urn:li:organization:\d+$/.test(externalId)) throw new SocialError("Enter the organisation URN, e.g. urn:li:organization:123456.");
       return { platform: "linkedin", name: `LinkedIn Page ${externalId.split(":").pop()}`, handle: externalId, externalId, tokenSealed: await seal({ platform: "linkedin", token, externalId }) };
     }
+    case "youtube":
+      throw new SocialError("Connect YouTube with “Continue with YouTube” (Google sign-in).");
     case "threads": {
       const me = await j<{ id: string; username: string }>(await fetch(`${THREADS}/me?fields=id,username&access_token=${token}`), "Checking the Threads token");
       return { platform: "threads", name: `@${me.username} (Threads)`, handle: `@${me.username}`, externalId: me.id, tokenSealed: await seal({ platform: "threads", token, externalId: me.id }) };
@@ -251,6 +266,8 @@ export async function publish(input: PublishInput): Promise<PublishResult> {
   const slug = `${input.platform}-${Date.now()}`;
 
   switch (input.platform) {
+    case "youtube":
+      throw new SocialError("YouTube takes videos only: this story has no video.", 400, "video_only");
     case "facebook": {
       const fd = new FormData();
       fd.append("source", blob, `${slug}.jpg`);
@@ -269,7 +286,8 @@ export async function publish(input: PublishInput): Promise<PublishResult> {
       const c = await j<{ id: string }>(await fetch(`${GRAPH()}/${s.externalId}/media`, { method: "POST", body: new URLSearchParams({ image_url: url, caption: input.caption, alt_text: input.alt.slice(0, 1000), access_token: s.token }) }), "Preparing the Instagram post");
       const pub = await j<{ id: string }>(await fetch(`${GRAPH()}/${s.externalId}/media_publish`, { method: "POST", body: new URLSearchParams({ creation_id: c.id, access_token: s.token }) }), "Publishing to Instagram");
       const link = await j<{ permalink?: string }>(await fetch(`${GRAPH()}/${pub.id}?fields=permalink&access_token=${s.token}`), "Reading the Instagram link").catch(() => ({ permalink: "" }));
-      return { id: pub.id, url: link.permalink || "https://www.instagram.com/" };
+      const note = input.linkPlacement === "First comment" && input.link ? await igComment(pub.id, s.token, input.link) : "";
+      return { id: pub.id, url: link.permalink || "https://www.instagram.com/", note };
     }
     case "x": {
       const fresh = await refreshX(s);
@@ -326,5 +344,94 @@ export async function publish(input: PublishInput): Promise<PublishResult> {
       );
       return { id: r.id, url: `https://www.pinterest.com/pin/${r.id}/` };
     }
+  }
+}
+
+async function igComment(mediaId: string, token: string, link: string) {
+  const r = await fetch(`${GRAPH()}/${mediaId}/comments`, { method: "POST", body: new URLSearchParams({ message: `বিস্তারিত / Full story: ${link}`, access_token: token }) });
+  return r.ok ? "Link added as the first comment." : "Posted, but the link comment failed.";
+}
+
+async function refreshGoogle(s: Secret): Promise<{ s: Secret; resealed?: string }> {
+  if (!s.refresh || !s.expires || s.expires - Date.now() > 120_000) return { s };
+  const tok = await j<{ access_token: string; expires_in?: number }>(
+    await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: s.refresh, client_id: process.env.GOOGLE_CLIENT_ID ?? "", client_secret: process.env.GOOGLE_CLIENT_SECRET ?? "" }) }),
+    "Refreshing the YouTube sign-in",
+  );
+  const next: Secret = { ...s, token: tok.access_token, expires: Date.now() + (tok.expires_in ?? 3600) * 1000 };
+  return { s: next, resealed: await seal(next) };
+}
+
+/** Waits until Meta/Threads has processed an uploaded video container. */
+async function waitReady(url: string, field: "status_code" | "status", ms = 120_000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    const r = await fetch(url);
+    const v = r.ok ? String(((await r.json()) as Record<string, unknown>)[field] ?? "") : "";
+    if (v === "FINISHED") return;
+    if (v === "ERROR" || v === "EXPIRED") throw new SocialError("The network could not process the video.", 502, "video_failed");
+    await new Promise((res) => setTimeout(res, 4000));
+  }
+  throw new SocialError("The network is still processing the video; try again shortly.", 504, "video_timeout");
+}
+
+export type VideoInput = { platform: PlatformId; sealed: string; videoUrl: string; title: string; caption: string; link: string; linkPlacement: string; tags: string[]; privacy: "public" | "unlisted" | "private"; lang: "bn" | "en" };
+
+/** Posts a video (reporter clip or story video) that is hosted at a public https URL (Vercel Blob). */
+export async function publishVideo(v: VideoInput): Promise<PublishResult> {
+  let s = await unseal(v.sealed);
+  if (s.platform !== v.platform) throw new SocialError("This connection belongs to another network.");
+  if (!/^https:\/\//.test(v.videoUrl)) throw new SocialError("Videos must be hosted online first: connect Vercel Blob (BLOB_READ_WRITE_TOKEN).", 400, "needs_blob");
+  const withLink = v.link && v.linkPlacement !== "No link" ? `${v.caption}\n\n${v.lang === "bn" ? "বিস্তারিত" : "Full story"}: ${v.link}` : v.caption;
+  switch (v.platform) {
+    case "youtube": {
+      const fresh = await refreshGoogle(s);
+      s = fresh.s;
+      const src = await fetch(v.videoUrl);
+      if (!src.ok || !src.body) throw new SocialError("Could not read the video file.", 502);
+      const type = src.headers.get("content-type") ?? "video/mp4";
+      const len = src.headers.get("content-length") ?? "";
+      const init = await fetch("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${s.token}`, "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": type, ...(len ? { "X-Upload-Content-Length": len } : {}) },
+        body: JSON.stringify({ snippet: { title: v.title.slice(0, 100), description: withLink.slice(0, 4900), tags: v.tags.slice(0, 15), categoryId: "25", defaultLanguage: v.lang, defaultAudioLanguage: v.lang }, status: { privacyStatus: v.privacy, selfDeclaredMadeForKids: false } }),
+      });
+      if (!init.ok) await j(init, "Starting the YouTube upload");
+      const session = init.headers.get("location");
+      if (!session) throw new SocialError("YouTube did not return an upload address.", 502);
+      const up = await fetch(session, { method: "PUT", headers: { "Content-Type": type, ...(len ? { "Content-Length": len } : {}) }, body: src.body, duplex: "half" } as RequestInit & { duplex: "half" });
+      const done = await j<{ id: string }>(up, "Uploading to YouTube");
+      return { id: done.id, url: `https://youtu.be/${done.id}`, resealed: fresh.resealed };
+    }
+    case "facebook": {
+      const r = await j<{ id: string }>(await fetch(`${GRAPH()}/${s.externalId}/videos`, { method: "POST", body: new URLSearchParams({ file_url: v.videoUrl, title: v.title.slice(0, 250), description: v.linkPlacement === "In caption" ? withLink : v.caption, access_token: s.token }) }), "Posting the video to Facebook");
+      let note = "";
+      if (v.linkPlacement === "First comment" && v.link) {
+        const c = await fetch(`${GRAPH()}/${r.id}/comments`, { method: "POST", body: new URLSearchParams({ message: `${v.lang === "bn" ? "বিস্তারিত পড়ুন" : "Read more"}: ${v.link}`, access_token: s.token }) });
+        note = c.ok ? "Link added as the first comment." : "Posted, but the link comment failed.";
+      }
+      return { id: r.id, url: `https://www.facebook.com/${r.id}`, note };
+    }
+    case "instagram": {
+      const c = await j<{ id: string }>(await fetch(`${GRAPH()}/${s.externalId}/media`, { method: "POST", body: new URLSearchParams({ media_type: "REELS", video_url: v.videoUrl, caption: v.caption.slice(0, 2200), share_to_feed: "true", access_token: s.token }) }), "Preparing the Instagram reel");
+      await waitReady(`${GRAPH()}/${c.id}?fields=status_code&access_token=${s.token}`, "status_code");
+      const pub = await j<{ id: string }>(await fetch(`${GRAPH()}/${s.externalId}/media_publish`, { method: "POST", body: new URLSearchParams({ creation_id: c.id, access_token: s.token }) }), "Publishing the Instagram reel");
+      const link = await j<{ permalink?: string }>(await fetch(`${GRAPH()}/${pub.id}?fields=permalink&access_token=${s.token}`), "Reading the reel link").catch(() => ({ permalink: "" }));
+      const note = v.linkPlacement === "First comment" && v.link ? await igComment(pub.id, s.token, v.link) : "";
+      return { id: pub.id, url: link.permalink || "https://www.instagram.com/", note };
+    }
+    case "threads": {
+      const c = await j<{ id: string }>(await fetch(`${THREADS}/${s.externalId}/threads`, { method: "POST", body: new URLSearchParams({ media_type: "VIDEO", video_url: v.videoUrl, text: withLink.slice(0, 500), access_token: s.token }) }), "Preparing the Threads video");
+      await waitReady(`${THREADS}/${c.id}?fields=status&access_token=${s.token}`, "status");
+      const pub = await j<{ id: string }>(await fetch(`${THREADS}/${s.externalId}/threads_publish`, { method: "POST", body: new URLSearchParams({ creation_id: c.id, access_token: s.token }) }), "Publishing to Threads");
+      return { id: pub.id, url: "https://www.threads.net/" };
+    }
+    case "telegram": {
+      const r = await j<{ result: { message_id: number; chat: { username?: string } } }>(await fetch(`https://api.telegram.org/bot${s.token}/sendVideo`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: s.externalId, video: v.videoUrl, caption: withLink.slice(0, 1024), supports_streaming: true }) }), "Posting the video to Telegram");
+      const u = r.result.chat.username;
+      return { id: String(r.result.message_id), url: u ? `https://t.me/${u}/${r.result.message_id}` : "https://t.me/" };
+    }
+    default:
+      throw new SocialError("This network does not take videos here; the photocard is posted instead.", 400, "no_video");
   }
 }

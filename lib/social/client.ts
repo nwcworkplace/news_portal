@@ -143,9 +143,13 @@ export async function shareStory(story: Rec, opts: { accounts?: Rec[]; log?: Sha
     }
   }
   const created: Rec[] = [];
+  const hasVideo = !!(story.videoUrl || story.videoRef);
   for (const acc of targets) {
     const p = platformOf(acc.platform);
     if (!p) continue;
+    // YouTube only takes videos; video-capable networks get the story's video when there is one.
+    if (p.videoOnly && !hasVideo) continue;
+    const asVideo = !!p.video && hasVideo && acc.postVideos !== false;
     const caps = byStyle.get(String(acc.captionStyle || "Standard news")) ?? null;
     const tpl = pickTemplate(templates, choice?.template, acc.template);
     const headline = choice?.cardHeadline || String(story.photocardCaption || "") || caps?.cardHeadline || String(story.title);
@@ -156,6 +160,7 @@ export async function shareStory(story: Rec, opts: { accounts?: Rec[]; log?: Sha
     const post = await data.create("social-posts", {
       title: String(story.title), account: acc.id, platform: acc.platform, caption: captionFor(acc, caps, choice, String(story.title)), story: story.id, link: storyLink(story),
       template: tpl?.id ?? "", cardRef, scheduledAt: delay ? at.toISOString().slice(0, 16) : "", postedAt: "", status: "Scheduled", remoteUrl: "", error: "", reach: 0, clicks: 0,
+      kind: asVideo ? "Video" : "Photocard", videoUrl: asVideo ? String(story.videoUrl || story.videoRef || "") : "",
     });
     created.push(post);
     log(`${delay ? `⏱ Scheduled in ${delay} min` : "→ Posting"}: ${acc.name}`);
@@ -178,13 +183,20 @@ export async function postNow(post: Rec, account?: Rec, log: ShareLog = () => {}
       return;
     }
     await data.update("social-posts", post.id, { status: "Posting", error: "" });
-    const blob = typeof post.cardRef === "string" ? await getBlob(post.cardRef) : null;
+    const video = post.kind === "Video";
+    const blob = !video && typeof post.cardRef === "string" ? await getBlob(post.cardRef) : null;
     const image = blob ? await blobToDataUrl(blob) : "";
-    const res = await fetch("/api/social/publish", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ platform: p.id, sealed: acc.tokenSealed ?? "", caption: post.caption, image, alt: String(post.title), link: post.link, linkPlacement: acc.linkPlacement || "In caption", title: post.title }),
-    });
+    const res = video
+      ? await fetch("/api/social/publish-video", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ platform: p.id, sealed: acc.tokenSealed ?? "", videoUrl: post.videoUrl, title: post.title, caption: post.caption, link: post.link, linkPlacement: acc.linkPlacement || "In caption", tags: Array.isArray(acc.hashtags) ? (acc.hashtags as string[]).map((h) => h.replace(/^#/, "")) : [], privacy: acc.privacy || "public", lang: /[\u0980-\u09FF]/.test(String(post.title)) ? "bn" : "en" }),
+        })
+      : await fetch("/api/social/publish", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ platform: p.id, sealed: acc.tokenSealed ?? "", caption: post.caption, image, alt: String(post.title), link: post.link, linkPlacement: acc.linkPlacement || "In caption", title: post.title }),
+        });
     const j = await res.json().catch(() => ({}));
     if (!res.ok) {
       await data.update("social-posts", post.id, { status: "Failed", error: String(j.error ?? `Failed (${res.status})`) });

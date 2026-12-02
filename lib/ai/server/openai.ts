@@ -21,7 +21,7 @@ async function fail(res: Response, what: string): Promise<never> {
   throw new AiError(msg, res.status === 429 ? 429 : res.status === 401 ? 502 : 502, res.status === 429 ? "rate_limit" : "provider");
 }
 
-export async function openaiText(task: TaskName, input: TextInputT, model?: string): Promise<TextResult> {
+export async function openaiText(task: TaskName, input: TextInputT, model?: string, images: string[] = []): Promise<TextResult> {
   const m = model || process.env.OPENAI_TEXT_MODEL || "gpt-5";
   const started = Date.now();
   const schema = z.toJSONSchema(schemas[task]);
@@ -33,7 +33,7 @@ export async function openaiText(task: TaskName, input: TextInputT, model?: stri
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: `${SYSTEM}\n\nReply with one JSON object that matches this JSON Schema exactly:\n${JSON.stringify(schema)}` },
-        { role: "user", content: userPrompt(task, input) },
+        { role: "user", content: images.length ? [{ type: "text", text: userPrompt(task, input) }, ...images.slice(0, 4).map((url) => ({ type: "image_url", image_url: { url } }))] : userPrompt(task, input) },
       ],
     }),
   });

@@ -5,6 +5,7 @@ import { newsroomResources } from "./r-newsroom";
 import { opsResources } from "./r-ops";
 import { socialResources } from "./r-social";
 import { deskResources } from "./r-desk";
+import { inboxResources } from "./r-inbox";
 import type { Resource } from "./registry";
 
 export * from "./registry";
@@ -29,7 +30,7 @@ const SECTION: Record<string, string> = {
   languages: "Settings", integrations: "Settings", "api-keys": "Settings", webhooks: "Settings", backups: "Settings",
 };
 
-export const resources: Resource[] = [...aiResources, ...newsroomResources, ...deskResources, ...socialResources, ...adResources, ...businessResources, ...opsResources].map((r) => ({ ...r, group: SECTION[r.key] ?? r.group }));
+export const resources: Resource[] = [...aiResources, ...newsroomResources, ...inboxResources, ...deskResources, ...socialResources, ...adResources, ...businessResources, ...opsResources].map((r) => ({ ...r, group: SECTION[r.key] ?? r.group }));
 export const resourceMap: Record<string, Resource> = Object.fromEntries(resources.map((r) => [r.key, r]));
 export const getResource = (key: string) => resourceMap[key];
 

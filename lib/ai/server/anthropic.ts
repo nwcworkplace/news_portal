@@ -17,7 +17,14 @@ export const anthropicConfigured = () => !!process.env.ANTHROPIC_API_KEY;
 /** Models that accept the server-side refusal fallback ("default" routing). */
 const FALLBACK_MODELS = new Set(["claude-opus-5-5", "claude-sonnet-5-5"]);
 
-export async function claudeText(task: TaskName, input: TextInputT, model?: string): Promise<TextResult> {
+type ImageBlock = { type: "image"; source: { type: "url"; url: string } | { type: "base64"; media_type: "image/jpeg" | "image/png" | "image/webp" | "image/gif"; data: string } };
+function imageBlock(src: string): ImageBlock {
+  const m = /^data:(image\/(?:jpeg|png|webp|gif));base64,(.+)$/.exec(src);
+  return m ? { type: "image", source: { type: "base64", media_type: m[1] as "image/jpeg", data: m[2] } } : { type: "image", source: { type: "url", url: src } };
+}
+
+/** `images`: photos to look at with the task (reporter photos); public https URLs or data URLs. */
+export async function claudeText(task: TaskName, input: TextInputT, model?: string, images: string[] = []): Promise<TextResult> {
   const m = CLAUDE_MODELS.some((x) => x.id === model) ? (model as string) : DEFAULT_CLAUDE_MODEL;
   const started = Date.now();
   try {
@@ -26,7 +33,7 @@ export async function claudeText(task: TaskName, input: TextInputT, model?: stri
       max_tokens: 16000,
       // Stable newsroom rules first and cached; per-request inputs go in the user turn.
       system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
-      messages: [{ role: "user", content: userPrompt(task, input) }],
+      messages: [{ role: "user", content: images.length ? [...images.slice(0, 4).map(imageBlock), { type: "text" as const, text: userPrompt(task, input) }] : userPrompt(task, input) }],
       output_config: { effort: EFFORT[task], format: betaZodOutputFormat(schemas[task]) },
       // If Claude declines on safety grounds, the API retries on a suitable fallback model.
       ...(FALLBACK_MODELS.has(m) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
