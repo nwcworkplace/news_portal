@@ -166,3 +166,39 @@ export function speakDemo(text: string, lang: Lang, onEnd?: () => void): () => v
   synth.speak(u);
   return () => synth.cancel();
 }
+
+/* ---------- free photos (Unsplash, Pexels, built-in library) ---------- */
+
+export type PhotoHit = { id: string; source: "library" | "unsplash" | "pexels"; thumb: string; ref: string; alt: string; credit: string; link: string; track?: string; width?: number; height?: number };
+export type PhotoSearch = { results: PhotoHit[]; providers: { library: boolean; unsplash: boolean; pexels: boolean }; online: boolean; note: string; errors: string[] };
+
+/** Search free photos. Falls back to the built-in library when offline or without keys. */
+export async function findPhotos(q: string, opts: { lang?: Lang; source?: string; page?: number } = {}): Promise<PhotoSearch> {
+  const sp = new URLSearchParams({ q, lang: opts.lang ?? "bn", source: opts.source ?? "all", page: String(opts.page ?? 1) });
+  const res = await fetch(`/api/ai/photos?${sp}`);
+  if (!res.ok) throw await readError(res);
+  return res.json();
+}
+
+/** The story fields to save when an editor (or the AI) picks a photo. */
+export function photoFields(hit: PhotoHit) {
+  if (hit.track) fetch("/api/ai/photos", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ track: hit.track }) }).catch(() => {});
+  return { imageRef: hit.ref, imageAlt: hit.alt, imageCredit: hit.credit };
+}
+
+/** Picks the best free photo for a story: online search first, then the built-in library. */
+export async function autoPhoto(story: { query?: string; title: string; section?: string; tags?: string[]; summary?: string; lang: Lang }) {
+  const { rankPhotos, STOCK_CREDIT } = await import("@/lib/photos");
+  if (story.query?.trim()) {
+    try {
+      const r = await findPhotos(story.query, { lang: story.lang, source: "all" });
+      const online = r.results.find((h) => h.source !== "library");
+      if (online) return photoFields(online);
+    } catch {
+      /* fall back to the library */
+    }
+  }
+  const best = rankPhotos({ title: [story.title, story.query].filter(Boolean).join(" "), section: story.section, tags: story.tags, summary: story.summary }, 1)[0];
+  if (!best) return null;
+  return { imageRef: `stock:${best.id}`, imageAlt: best.alt[story.lang], imageCredit: STOCK_CREDIT[story.lang] };
+}

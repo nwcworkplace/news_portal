@@ -8,6 +8,7 @@ import type { Rec } from "@/lib/store";
 import { data, useCollection } from "@/lib/store/client";
 import { MetaLine, StoredAudio, StoredImage, takeHandoff, useAiSettings } from "./ai-kit";
 import { Icon } from "./icons";
+import { PhotoPicker } from "./photo-picker";
 import { Button, Card, Empty, Field, Notice, PageHeader, Pill, cx, inputCls, toast } from "./ui";
 
 type Size = "1536x1024" | "1024x1024" | "1024x1536";
@@ -43,10 +44,26 @@ export function ImageStudio() {
   const [err, setErr] = useState("");
   const [results, setResults] = useState<{ ref: string; meta: AiMeta }[]>([]);
   const recent = (media.rows ?? []).filter((m) => m.kind === "AI image").slice(0, 12);
+  const [picker, setPicker] = useState(false);
 
   return (
     <div>
-      <PageHeader title="Image Studio" icon="ImagePlus" sub="Create featured images and illustrations with AI. Images are labelled as AI illustrations and never show real, identifiable people or pretend to be news photos." />
+      <PageHeader
+        title="Image Studio"
+        icon="ImagePlus"
+        sub="Create featured images and illustrations with AI, or find real free photos. AI images are labelled as illustrations and never show real, identifiable people or pretend to be news photos."
+        actions={<Button tone="primary" icon="Images" onClick={() => setPicker(true)}>Free photos</Button>}
+      />
+      <PhotoPicker
+        open={picker}
+        onClose={() => setPicker(false)}
+        query={story ? String(story.title ?? "") : ""}
+        onPick={async (p) => {
+          await media.create({ title: p.imageAlt.slice(0, 80), kind: "Photo", credit: p.imageCredit, ai: false, ref: p.imageRef, licence: "Stock", alt: p.imageAlt, exifStripped: true, visibility: "Public", url: p.imageRef.startsWith("http") ? p.imageRef : "" });
+          if (story) await data.update("articles", story.id, p);
+          toast(story ? "Photo saved to the media library and set on the story" : "Photo saved to the media library");
+        }}
+      />
       <div className="grid gap-5 xl:grid-cols-[minmax(0,24rem)_1fr]">
         <Card title="Describe the image">
           <div className="grid gap-4">

@@ -9,6 +9,7 @@ import type { Rec } from "@/lib/store";
 import { useCollection } from "@/lib/store/client";
 import { useFileUrl } from "@/lib/blobstore";
 import type { Lang } from "@/lib/i18n";
+import { STOCK_CREDIT, stockById, storyImage } from "@/lib/photos";
 import { AdBand, SideAd } from "./ad-slot";
 import { Comments } from "./live";
 import { ArticleTools, ReadingProgress, ShareIcons } from "./widgets";
@@ -22,11 +23,25 @@ export function useNewsroomStories(lang: Lang) {
   return (rows ?? []).filter((a) => a.edition === lang && a.origin && PUB.test(String(a.status))).sort((a, b) => String(b.publishAt || b.updatedAt).localeCompare(String(a.publishAt || a.updatedAt)));
 }
 
-function Img({ refId, alt, className }: { refId?: unknown; alt: string; className?: string }) {
-  const url = useFileUrl(typeof refId === "string" ? refId : null);
-  if (!url) return <div className={`bg-gradient-to-br from-slate-700 to-[#D40000] ${className ?? ""}`} />;
+const tagsOf = (a: Rec) => (Array.isArray(a.tags) ? (a.tags as string[]) : []);
+
+/** The story's own image, or a topic-matched free photo when it has none. */
+function Img({ a, lang, className }: { a: Rec; lang: Lang; className?: string }) {
+  const own = typeof a.imageRef === "string" && a.imageRef ? a.imageRef : null;
+  const url = useFileUrl(own);
+  const fallback = storyImage({ id: a.id, section: String(a.section ?? ""), title: String(a.title ?? ""), summary: String(a.summary ?? ""), tags: tagsOf(a) }, lang);
+  const src = own ? url : fallback.src;
+  if (!src) return <div className={`bg-gradient-to-br from-slate-700 to-[#D40000] ${className ?? ""}`} />;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={url} alt={alt} className={`object-cover ${className ?? ""}`} data-keep-colour />;
+  return <img src={src} alt={own ? String(a.imageAlt ?? "") : fallback.alt} className={`object-cover ${className ?? ""}`} data-keep-colour />;
+}
+
+function caption(a: Rec, lang: Lang) {
+  const ref = typeof a.imageRef === "string" ? a.imageRef : "";
+  if (!ref) return storyImage({ id: a.id, section: String(a.section ?? ""), title: String(a.title ?? ""), summary: String(a.summary ?? ""), tags: tagsOf(a) }, lang).caption;
+  const alt = String(a.imageAlt ?? stockById(ref.replace(/^stock:/, ""))?.alt[lang] ?? "");
+  const credit = a.imageCredit ? String(a.imageCredit) : ref.startsWith("stock:") ? STOCK_CREDIT[lang] : ref.startsWith("idb:") && a.aiAssisted ? L(lang, "এআই দিয়ে তৈরি প্রতীকী ছবি", "AI-generated illustration") : "";
+  return [alt, credit].filter(Boolean).join(" · ");
 }
 
 function AiLabel({ lang }: { lang: Lang }) {
@@ -44,7 +59,7 @@ export function NewsroomFeed({ lang }: { lang: Lang }) {
         {items.map((a) => (
           <article key={a.id}>
             <Link href={`${base(lang, "/story")}?id=${encodeURIComponent(a.id)}`} className="group block">
-              <Img refId={a.imageRef} alt={String(a.imageAlt ?? "")} className="aspect-[16/10] w-full rounded" />
+              <Img a={a} lang={lang} className="aspect-[16/10] w-full rounded" />
               <h3 className="mt-2 font-bold leading-snug group-hover:text-[#B00000]">{String(a.title)}</h3>
             </Link>
             {a.aiAssisted ? <p className="mt-1 text-xs text-violet-700">✦ {L(lang, "এআই-সহায়তায়", "AI-assisted")}</p> : null}
@@ -86,7 +101,7 @@ export function NewsroomStory({ lang }: { lang: Lang }) {
             <ShareIcons lang={lang} title={String(a.title)} path={path} />
           </div>
           {a.aiAssisted ? <div className="mt-3"><AiLabel lang={lang} /></div> : null}
-          {a.imageRef ? <figure className="mt-4"><Img refId={a.imageRef} alt={String(a.imageAlt ?? "")} className="aspect-[16/9] w-full rounded" /><figcaption className="mt-2 text-sm text-slate-500">{String(a.imageAlt ?? "")}{a.aiAssisted ? ` · ${L(lang, "এআই দিয়ে তৈরি প্রতীকী ছবি", "AI-generated illustration")}` : ""}</figcaption></figure> : null}
+          <figure className="mt-4"><Img a={a} lang={lang} className="aspect-[16/9] w-full rounded" /><figcaption className="mt-2 text-sm text-slate-500">{caption(a, lang)}</figcaption></figure>
           {audioUrl && <div className="mt-4 rounded border border-slate-200 p-3"><p className="mb-2 text-sm font-semibold">🎧 {L(lang, "খবরটি শুনুন", "Listen to this story")}</p><audio controls src={audioUrl} className="w-full" /></div>}
           <div className="mt-4"><ArticleTools lang={lang} id={Number(String(a.id).replace(/\D/g, "").slice(-9)) || 1} text={[a.title, ...paras].join("। ")} /></div>
           <div className="news-body mt-5 max-w-[44rem]">{paras.map((p, i) => <div key={i}><p>{p}</p>{i === 1 && <AdBand lang={lang} slot="article-inline" size="300×250" h="h-[250px]" className="[&>div]:max-w-[300px]" />}</div>)}</div>

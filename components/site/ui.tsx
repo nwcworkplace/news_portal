@@ -1,7 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Article } from "@/lib/data";
 import { articlePath, categories, findAuthor, findDistrict, ratings } from "@/lib/data";
 import { fmtDateTime, href, t, type Lang } from "@/lib/i18n";
+import { storyImage } from "@/lib/photos";
 
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
@@ -11,19 +13,17 @@ export function headFont(lang: Lang) {
   return lang === "bn" ? "font-bn" : "font-display";
 }
 
-/** Photo placeholder. Real builds use next/image with AVIF/WebP and a focal point. */
+/** Story photo (topic-matched free photo until the story has its own). */
 export function Photo({ a, ratio = "aspect-[16/9]", label = true, className }: { a: Article; ratio?: string; label?: boolean; className?: string }) {
+  const img = storyImage(a, a.lang);
   return (
     <div
       role="img"
-      aria-label={a.title}
+      aria-label={img.alt}
       className={cx("relative w-full overflow-hidden rounded-md", ratio, className)}
       style={{ background: `linear-gradient(135deg, ${a.tone[0]}, ${a.tone[1]})` }}
     >
-      <svg aria-hidden="true" viewBox="0 0 120 60" className="absolute inset-0 h-full w-full opacity-[0.12]" preserveAspectRatio="xMidYMid slice">
-        <path d="M0 45 Q30 30 60 40 T120 35 V60 H0Z" fill="#fff" />
-        <circle cx="92" cy="16" r="7" fill="#fff" />
-      </svg>
+      <Image src={img.src} alt="" fill sizes="(max-width: 640px) 100vw, 400px" className="object-cover" />
       {a.type === "video" && (
         <span className="absolute inset-0 grid place-items-center">
           <span className="grid h-12 w-12 place-items-center rounded-full bg-white/90 text-brand shadow">

@@ -30,7 +30,7 @@ export default async function VideoHub({ params }: { params: Promise<{ lang: str
       {hero && (
         <section className="-mx-4 grid gap-4 bg-slate-900 p-4 sm:mx-0 sm:rounded lg:grid-cols-[1.6fr_1fr]">
           <Link href={href(lang, `/tv/v/${hero.id}`)} className="group relative block min-w-0 overflow-hidden">
-            <Thumb tone={hero.tone} ratio="aspect-video" play label={`${num(lang, hero.minutes)}:${num(lang, "00")}`} />
+            <Thumb tone={hero.tone} story={hero} ratio="aspect-video" priority sizes="(max-width: 768px) 100vw, 720px" play label={`${num(lang, hero.minutes)}:${num(lang, "00")}`} />
             <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-4 pt-16">
               <span className="block text-[1.4rem] font-bold leading-snug text-white group-hover:underline sm:text-[1.7rem]">{hero.title}</span>
               <span className="mt-1 block text-xs text-white/70">{ago(lang, hero.published)}</span>
@@ -92,7 +92,7 @@ export default async function VideoHub({ params }: { params: Promise<{ lang: str
 function VideoRow({ v, lang }: { v: VideoItem; lang: Lang }) {
   return (
     <article className="flex gap-4 border-b border-slate-200 py-3.5">
-      <Link href={href(lang, `/tv/v/${v.id}`)} tabIndex={-1} aria-hidden="true" className="w-36 shrink-0 sm:w-44"><Thumb tone={v.tone} ratio="aspect-video" play label={`${num(lang, v.minutes)}:${num(lang, "00")}`} /></Link>
+      <Link href={href(lang, `/tv/v/${v.id}`)} tabIndex={-1} aria-hidden="true" className="w-36 shrink-0 sm:w-44"><Thumb tone={v.tone} story={v} ratio="aspect-video" play label={`${num(lang, v.minutes)}:${num(lang, "00")}`} /></Link>
       <div className="min-w-0">
         <h3 className="font-bold leading-snug"><Link href={href(lang, `/tv/v/${v.id}`)} className="hover:text-[#B00000]">{v.title}</Link></h3>
         <p className="mt-1 text-sm text-slate-600">{v.summary}</p>

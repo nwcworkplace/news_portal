@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { aiImage, aiText, aiVoice, AiCallError } from "@/lib/ai/client";
+import { aiImage, aiText, aiVoice, autoPhoto, AiCallError } from "@/lib/ai/client";
 import { publishDecision, type AiSettings } from "@/lib/ai/config";
 import { putFile } from "@/lib/blobstore";
 import { getResource, type Rec } from "@/lib/store";
@@ -23,16 +23,25 @@ type Result = { drafts: number; published: number; held: number; summary: string
 const text = (r: Rec) => [r.title, r.summary, r.body].filter(Boolean).join("\n\n");
 const isPub = (a: Rec) => /Published|Updated/.test(String(a.status));
 
+/** Main picture for an AI story: a matching free photo (always, it costs nothing) or an AI illustration when that step is on. */
+async function pictureFor(art: { headline: string; standfirst: string; section: string; tags: string[]; photoQuery: string; imagePrompt: string; imageAlt: string }, lang: "bn" | "en", imageStep: boolean, settings: AiSettings) {
+  if (settings.featuredImage === "photo") {
+    const p = await autoPhoto({ query: art.photoQuery, title: art.headline, section: art.section, tags: art.tags, summary: art.standfirst, lang });
+    if (p) return p;
+  }
+  if (settings.featuredImage === "ai" && imageStep && art.imagePrompt) {
+    const img = await aiImage(art.imagePrompt, "1536x1024", `Autopilot image: ${art.headline}`);
+    return { imageRef: await putFile(img.dataUrl), imageAlt: art.imageAlt, imageCredit: lang === "bn" ? "এআই দিয়ে তৈরি প্রতীকী ছবি" : "AI-generated illustration" };
+  }
+  return { imageRef: "", imageAlt: art.imageAlt, imageCredit: "" };
+}
+
 async function writeAndFile(brief: string, opts: { lang: "bn" | "en"; section: string; topic?: string; sources: string; image: boolean; settings: AiSettings }, log: Log): Promise<"published" | "held"> {
   const r = await aiText("article", { language: opts.lang, brief, sources: opts.sources, section: opts.section, length: "short" }, { title: `Autopilot: ${brief.slice(0, 50)}` });
   const art = r.output;
   const d = publishDecision({ section: art.section, topic: opts.topic, sensitivity: art.sensitivity, confidence: art.confidence, settings: opts.settings });
-  let imageRef = "";
-  if (opts.image && art.imagePrompt) {
-    const img = await aiImage(art.imagePrompt, "1536x1024", `Autopilot image: ${art.headline}`);
-    imageRef = await putFile(img.dataUrl);
-  }
-  await saveStory({ title: art.headline, kicker: art.kicker, summary: art.standfirst, body: art.body, edition: opts.lang, section: art.section, tags: art.tags, district: art.district, seoTitle: art.seoTitle, metaDescription: art.metaDescription, slug: art.slug, imageRef, imageAlt: art.imageAlt, sources: opts.sources, flags: art.sensitivity, status: d.auto ? "Published" : "Submitted", origin: "ai" });
+  const pic = await pictureFor(art, opts.lang, opts.image, opts.settings);
+  await saveStory({ title: art.headline, kicker: art.kicker, summary: art.standfirst, body: art.body, edition: opts.lang, section: art.section, tags: art.tags, district: art.district, seoTitle: art.seoTitle, metaDescription: art.metaDescription, slug: art.slug, ...pic, sources: opts.sources, flags: art.sensitivity, status: d.auto ? "Published" : "Submitted", origin: "ai" });
   log(`${d.auto ? "✓ Published" : "⏸ Sent for review"}: ${art.headline} — ${d.reason}`);
   return d.auto ? "published" : "held";
 }
@@ -90,15 +99,24 @@ async function runPipeline(p: Rec, settings: AiSettings, log: Log): Promise<Resu
       break;
     }
     case "pl-images": {
-      const todo = articles.filter((a) => a.origin && !a.imageRef).slice(0, 2);
+      const todo = articles.filter((a) => a.origin && !a.imageRef).slice(0, settings.featuredImage === "photo" ? 10 : 2);
       for (const a of todo) {
-        const pr = await aiText("image_prompt", { language: a.edition === "en" ? "en" : "bn", text: text(a), extra: settings.imageStyle }, { title: `Image prompt: ${a.title}` });
-        const img = await aiImage(pr.output.prompt, "1536x1024", `Illustration: ${a.title}`);
-        await data.update("articles", a.id, { imageRef: await putFile(img.dataUrl), imageAlt: pr.output.alt });
-        res.held++;
-        log(`✓ Illustration added (editor to confirm): ${a.title}`);
+        const lang = a.edition === "en" ? "en" : "bn";
+        if (settings.featuredImage === "photo") {
+          const t = await aiText("tags", { language: lang, text: text(a) }, { title: `Photo keywords: ${a.title}` });
+          const p = await autoPhoto({ query: t.output.tags.filter((x) => /^[\x00-\x7F]+$/.test(x)).slice(0, 3).join(" "), title: String(a.title), section: String(a.section), tags: t.output.tags, summary: String(a.summary ?? ""), lang });
+          if (!p) continue;
+          await data.update("articles", a.id, p);
+          log(`✓ Free photo added: ${a.title} (${p.imageCredit})`);
+        } else {
+          const pr = await aiText("image_prompt", { language: lang, text: text(a), extra: settings.imageStyle }, { title: `Image prompt: ${a.title}` });
+          const img = await aiImage(pr.output.prompt, "1536x1024", `Illustration: ${a.title}`);
+          await data.update("articles", a.id, { imageRef: await putFile(img.dataUrl), imageAlt: pr.output.alt, imageCredit: lang === "bn" ? "এআই দিয়ে তৈরি প্রতীকী ছবি" : "AI-generated illustration" });
+          res.held++;
+          log(`✓ Illustration added (editor to confirm): ${a.title}`);
+        }
       }
-      res.summary = todo.length ? `${todo.length} illustrations` : "Every newsroom story has an image";
+      res.summary = todo.length ? `${todo.length} pictures added` : "Every newsroom story has an image";
       break;
     }
     case "pl-video": {

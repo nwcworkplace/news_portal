@@ -1,6 +1,7 @@
 // Demo AI: deterministic stand-ins used until an API key is connected, so every
 // AI screen and pipeline works end to end. Output follows the real schemas.
 import type { TaskName, TaskOutput, TextInputT } from "./tasks";
+import { rankPhotos } from "@/lib/photos";
 
 const B = (lang: string, bn: string, en: string) => (lang === "bn" ? bn : en);
 
@@ -10,6 +11,11 @@ function sentences(t: string) {
 function firstWords(t: string, n: number) {
   const w = t.replace(/\s+/g, " ").trim().split(" ");
   return w.slice(0, n).join(" ") + (w.length > n ? "…" : "");
+}
+/** Demo stand-in for the AI's stock-photo search words: the best library match's English keyword. */
+function photoQueryFor(text: string, section: string) {
+  const best = rankPhotos({ title: text, section }, 1)[0];
+  return best?.keys.find((k) => /^[\x00-\x7F]+$/.test(k)) ?? (section || "news");
 }
 function clip(t: string, n: number) {
   return t.length > n ? t.slice(0, n - 1).trimEnd() + "…" : t;
@@ -51,6 +57,7 @@ export function demoText<T extends TaskName>(task: T, i: TextInputT): TaskOutput
       slug: slugify(i.text || i.brief || head),
       imagePrompt: `Editorial illustration about: ${firstWords(lead, 14)}. Flat colours, symbolic, no text, no real people.`,
       imageAlt: B(lang, `প্রতীকী ছবি: ${firstWords(lead, 6)}`, `Illustration: ${firstWords(lead, 6)}`),
+      photoQuery: photoQueryFor(`${head} ${i.brief} ${i.text}`, i.section),
       socialPost: clip(`${head} — ${B(lang, "বিস্তারিত ট্রু নিউজে", "more on True News")}`, 240),
       pushAlert: clip(head, 95),
       claimsToVerify: ss.slice(0, 2).map((s) => clip(s, 140)),

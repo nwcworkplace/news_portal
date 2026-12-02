@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { aiImage, aiText, aiVoice, AiCallError, type AiMeta } from "@/lib/ai/client";
+import { aiImage, aiText, aiVoice, autoPhoto, AiCallError, type AiMeta } from "@/lib/ai/client";
 import { SECTIONS, SENSITIVITY } from "@/lib/ai/config";
 import { putFile } from "@/lib/blobstore";
 import { can, getResource, type Rec } from "@/lib/store";
@@ -11,13 +11,14 @@ import { data, useCollection } from "@/lib/store/client";
 import { useSession } from "@/lib/store/session";
 import { MetaLine, StoredAudio, StoredImage, handoff, saveStory, useAiSettings } from "./ai-kit";
 import { Icon } from "./icons";
+import { PhotoPicker } from "./photo-picker";
 import { Button, Card, Field, Notice, PageHeader, Pill, cx, fmtDT, inputCls, toast, toneFor } from "./ui";
 
 type Draft = {
   title: string; kicker: string; summary: string; body: string; edition: "bn" | "en"; section: string; author: string; district: string; tags: string[]; flags: string[];
-  priority: string; publishAt: string; seoTitle: string; metaDescription: string; slug: string; imageRef: string; imageAlt: string; audioRef: string; sources: string; aiAssisted: boolean;
+  priority: string; publishAt: string; seoTitle: string; metaDescription: string; slug: string; imageRef: string; imageAlt: string; imageCredit: string; audioRef: string; sources: string; aiAssisted: boolean;
 };
-const EMPTY: Draft = { title: "", kicker: "", summary: "", body: "", edition: "bn", section: "national", author: "", district: "", tags: [], flags: [], priority: "Normal", publishAt: "", seoTitle: "", metaDescription: "", slug: "", imageRef: "", imageAlt: "", audioRef: "", sources: "", aiAssisted: false };
+const EMPTY: Draft = { title: "", kicker: "", summary: "", body: "", edition: "bn", section: "national", author: "", district: "", tags: [], flags: [], priority: "Normal", publishAt: "", seoTitle: "", metaDescription: "", slug: "", imageRef: "", imageAlt: "", imageCredit: "", audioRef: "", sources: "", aiAssisted: false };
 const REVIEW = ["Submitted", "Under review", "Fact checking", "Legal review"];
 
 function fromRec(r: Rec): Draft {
@@ -38,6 +39,7 @@ export function StoryEditor({ id }: { id?: string }) {
   const [meta, setMeta] = useState<AiMeta | null>(null);
   const [ideas, setIdeas] = useState<string[]>([]);
   const [check, setCheck] = useState<string[]>([]);
+  const [picker, setPicker] = useState(false);
   const r = getResource("articles")!;
   const canPublish = can(session.role, "publish", r);
   const canEdit = can(session.role, "update", r);
@@ -67,7 +69,7 @@ export function StoryEditor({ id }: { id?: string }) {
     const body = { ...d, ...patch } as Record<string, unknown>;
     const revisions = [...(((rec?.revisions as unknown[]) ?? []) as { at: string; by: string; title: string; body: string }[]), { at: new Date().toISOString(), by: session.name, title: d.title, body: d.body }].slice(-10);
     if (!id) {
-      const created = await saveStory({ title: d.title || "Untitled", kicker: d.kicker, summary: d.summary, body: paras, edition: d.edition, section: d.section, tags: d.tags, district: d.district, seoTitle: d.seoTitle, metaDescription: d.metaDescription, slug: d.slug, imageRef: d.imageRef, imageAlt: d.imageAlt, audioRef: d.audioRef, sources: d.sources, flags: d.flags, status: String(patch.status ?? "Draft"), origin: d.aiAssisted ? "ai" : "newsroom" });
+      const created = await saveStory({ title: d.title || "Untitled", kicker: d.kicker, summary: d.summary, body: paras, edition: d.edition, section: d.section, tags: d.tags, district: d.district, seoTitle: d.seoTitle, metaDescription: d.metaDescription, slug: d.slug, imageRef: d.imageRef, imageAlt: d.imageAlt, imageCredit: d.imageCredit, audioRef: d.audioRef, sources: d.sources, flags: d.flags, status: String(patch.status ?? "Draft"), origin: d.aiAssisted ? "ai" : "newsroom" });
       await data.update("articles", created.id, { author: d.author || session.name, priority: d.priority, revisions });
       toast(note);
       router.replace(`/admin/stories/${created.id}`);
@@ -120,11 +122,16 @@ export function StoryEditor({ id }: { id?: string }) {
               <div className="grid gap-3">
                 <StoredImage refId={d.imageRef} alt={d.imageAlt} className="aspect-[3/2] w-full" />
                 <Field label="Alt text"><input className={inputCls} value={d.imageAlt} onChange={(e) => set({ imageAlt: e.target.value })} /></Field>
+                <Field label="Credit" hint="Shown under the photo, e.g. “ছবি: নিজস্ব আলোকচিত্রী”."><input className={inputCls} value={d.imageCredit} onChange={(e) => set({ imageCredit: e.target.value })} /></Field>
                 <div className="flex flex-wrap gap-2">
-                  <Button size="sm" tone="ai" icon="ImagePlus" busy={busy === "image"} disabled={!text.trim()} onClick={() => ai("image", async () => { const p = await aiText("image_prompt", { language: lang, text, extra: settings.imageStyle }); const img = await aiImage(p.output.prompt, "1536x1024", `Image: ${d.title}`); set({ imageRef: await putFile(img.dataUrl), imageAlt: p.output.alt, aiAssisted: true }); setMeta(img.meta); })}>Generate with AI</Button>
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"><Icon name="Upload" size={14} />Upload<input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) set({ imageRef: await putFile(f) }); }} /></label>
-                  {d.imageRef && <Button size="sm" tone="ghost" icon="Trash2" onClick={() => set({ imageRef: "" })}>Remove</Button>}
+                  <Button size="sm" tone="primary" icon="Images" onClick={() => setPicker(true)}>Free photos</Button>
+                  <Button size="sm" tone="ai" icon="Wand2" busy={busy === "photo"} disabled={!d.title.trim()} title="AI finds a matching free photo" onClick={() => ai("photo", async () => { const t = await aiText("tags", { language: lang, text: text || d.title }); const p = await autoPhoto({ query: [...t.output.tags.filter((x) => /^[\x00-\x7F]+$/.test(x)).slice(0, 3)].join(" "), title: d.title, section: d.section, tags: [...d.tags, ...t.output.tags], summary: d.summary, lang }); if (p) set(p); else toast("No matching photo found", "warn"); setMeta(t.meta); })}>Auto-pick photo</Button>
+                  <Button size="sm" tone="ai" icon="ImagePlus" busy={busy === "image"} disabled={!text.trim()} onClick={() => ai("image", async () => { const p = await aiText("image_prompt", { language: lang, text, extra: settings.imageStyle }); const img = await aiImage(p.output.prompt, "1536x1024", `Image: ${d.title}`); set({ imageRef: await putFile(img.dataUrl), imageAlt: p.output.alt, imageCredit: lang === "bn" ? "এআই দিয়ে তৈরি প্রতীকী ছবি" : "AI-generated illustration", aiAssisted: true }); setMeta(img.meta); })}>AI illustration</Button>
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"><Icon name="Upload" size={14} />Upload<input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) set({ imageRef: await putFile(f), imageCredit: "" }); }} /></label>
+                  {d.imageRef && <Button size="sm" tone="ghost" icon="Trash2" onClick={() => set({ imageRef: "", imageCredit: "" })}>Remove</Button>}
                 </div>
+                {!d.imageRef && <p className="text-xs text-slate-500">No photo chosen: the website shows a matching free photo from the built-in library automatically.</p>}
+                <PhotoPicker open={picker} onClose={() => setPicker(false)} lang={lang} query={d.tags.filter((x) => /^[\x00-\x7F]+$/.test(x)).slice(0, 2).join(" ") || d.section} onPick={(p) => set(p)} />
               </div>
             </Card>
             <Card title="Audio version">
@@ -162,7 +169,7 @@ export function StoryEditor({ id }: { id?: string }) {
               <Button size="sm" icon="BadgeCheck" busy={busy === "check"} disabled={!paras.length} onClick={() => ai("check", async () => { const r = await aiText("factcheck", { language: lang, text, sources: d.sources }); setCheck([r.output.overall, ...r.output.claims.map((c) => `[${c.risk}] ${c.claim} → ${c.howToVerify}`), ...r.output.legalRisks.map((x) => `⚖ ${x}`), ...r.output.missingAttribution.map((x) => `❝ needs attribution: ${x}`)]); setMeta(r.meta); })}>Fact-check assistant</Button>
               {check.length > 0 && <ul className="grid max-h-56 gap-1 overflow-y-auto rounded-xl bg-slate-50 p-2.5 text-xs">{check.map((c, i) => <li key={i}>{c}</li>)}</ul>}
               <div className="grid grid-cols-2 gap-2">
-                <Button size="sm" icon="Languages" busy={busy === "translate"} disabled={!paras.length || !id} title={id ? "" : "Save first"} onClick={() => ai("translate", async () => { const target = lang === "bn" ? "en" : "bn"; const t = await aiText("translate", { language: lang, target, text }); const c = await saveStory({ title: t.output.headline, summary: t.output.standfirst, body: t.output.body, edition: target, section: d.section, tags: d.tags, imageRef: d.imageRef, imageAlt: d.imageAlt, sources: d.sources, flags: d.flags, status: "Draft", origin: "ai", counterpart: id }); toast("Translation saved as a draft"); router.push(`/admin/stories/${c.id}`); })}>Translate</Button>
+                <Button size="sm" icon="Languages" busy={busy === "translate"} disabled={!paras.length || !id} title={id ? "" : "Save first"} onClick={() => ai("translate", async () => { const target = lang === "bn" ? "en" : "bn"; const t = await aiText("translate", { language: lang, target, text }); const c = await saveStory({ title: t.output.headline, summary: t.output.standfirst, body: t.output.body, edition: target, section: d.section, tags: d.tags, imageRef: d.imageRef, imageAlt: d.imageAlt, imageCredit: d.imageCredit, sources: d.sources, flags: d.flags, status: "Draft", origin: "ai", counterpart: id }); toast("Translation saved as a draft"); router.push(`/admin/stories/${c.id}`); })}>Translate</Button>
                 <Button size="sm" icon="Share2" busy={busy === "social"} disabled={!paras.length} onClick={() => ai("social", async () => { const s = await aiText("social", { language: lang, text }); for (const [platform, t] of [["Facebook", s.output.facebook], ["X", s.output.x], ["LinkedIn", s.output.linkedin]] as const) await data.create("social-posts", { platform, text: t, link: id ? `https://truenews.press/story?id=${id}` : "", status: "Awaiting approval" }); toast("3 social posts sent for approval (Audience → Social posts)"); })}>Social posts</Button>
                 <Button size="sm" icon="Bell" busy={busy === "push"} disabled={!d.title} onClick={() => ai("push", async () => { const p = await aiText("push", { language: lang, text }); await data.create("push", { title: `${p.output.title} — ${p.output.body}`, audience: lang === "bn" ? "All Bangla readers" : "All English readers", sentAt: "", status: "Draft", ctr: 0, sentBy: "" }); toast("Push alert drafted (Audience → Push alerts)"); })}>Push alert</Button>
               </div>

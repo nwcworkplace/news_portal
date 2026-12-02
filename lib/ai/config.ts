@@ -44,6 +44,13 @@ export const SENSITIVITY = ["Minors", "Sexual-violence victim", "Court matter", 
 export const AUTO_PUBLISH_ALLOWED = ["Weather", "Prayer times", "Market rates", "Sports results", "Exam and admission dates", "Traffic and transport notices"];
 export const NEVER_AUTO_PUBLISH_SECTIONS = ["politics", "law-crime", "health", "opinion", "fact-check", "international"];
 
+export type FeaturedImageMode = "photo" | "ai" | "none";
+export const FEATURED_IMAGE_MODES: { id: FeaturedImageMode; label: string }[] = [
+  { id: "photo", label: "Real free photo (Unsplash / Pexels / built-in library)" },
+  { id: "ai", label: "AI illustration (OpenAI image model)" },
+  { id: "none", label: "No image" },
+];
+
 export type AiSettings = {
   textProvider: TextProvider;
   claudeModel: string;
@@ -51,6 +58,8 @@ export type AiSettings = {
   openaiModel: string;
   imageModel: string;
   imageStyle: string;
+  /** What AI-written stories get as their main picture. */
+  featuredImage: FeaturedImageMode;
   voiceProvider: VoiceProvider;
   voiceId: { bn: string; en: string };
   videoProvider: VideoProvider;
@@ -70,6 +79,7 @@ export const DEFAULT_AI_SETTINGS: AiSettings = {
   openaiModel: "gpt-5",
   imageModel: "gpt-image-1",
   imageStyle: "Editorial illustration, flat colours, clean shapes, no text",
+  featuredImage: "photo",
   voiceProvider: "openai",
   voiceId: { bn: "alloy", en: "alloy" },
   videoProvider: "scenes",

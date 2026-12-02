@@ -56,7 +56,7 @@ export const newsroomResources = [
     fields: [text("title", "Headline", LR), sel("edition", "Edition", ["bn", "en"], L), sel("section", "Category", SECTIONS, L), sel("type", "Content type", TYPES), text("author", "Byline", L),
       text("district", "District"), sel("status", "Status", STATUSES, L), sel("priority", "Priority", ["Normal", "Developing", "Breaking"], L), multi("flags", "Sensitivity flags", FLAGS),
       dt("publishAt", "Publish at"), text("kicker", "Kicker"), area("summary", "Standfirst / summary"), area("body", "Body (one paragraph per line)"), tags("tags", "Tags"),
-      text("seoTitle", "SEO title"), text("metaDescription", "Meta description"), text("slug", "URL slug"), text("imageRef", "Featured image"), text("imageAlt", "Image alt text"), text("audioRef", "Audio version"), text("videoRef", "Video"),
+      text("seoTitle", "SEO title"), text("metaDescription", "Meta description"), text("slug", "URL slug"), text("imageRef", "Featured image"), text("imageAlt", "Image alt text"), text("imageCredit", "Image credit"), text("audioRef", "Audio version"), text("videoRef", "Video"),
       area("sources", "Sources (one per line)"), bool("aiAssisted", "AI-assisted", L), text("origin", "Origin"), num("views", "Views", L)],
     actions: [
       { label: "Submit for review", set: { status: "Submitted" }, when: ["Draft", "Revision required"] },

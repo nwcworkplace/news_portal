@@ -3,14 +3,15 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { aiImage, aiText, aiVoice, AiCallError, type AiMeta } from "@/lib/ai/client";
-import { AUTO_PUBLISH_ALLOWED, SECTIONS, publishDecision } from "@/lib/ai/config";
+import { aiImage, aiText, aiVoice, autoPhoto, AiCallError, type AiMeta } from "@/lib/ai/client";
+import { AUTO_PUBLISH_ALLOWED, FEATURED_IMAGE_MODES, SECTIONS, publishDecision } from "@/lib/ai/config";
 import type { TaskOutput } from "@/lib/ai/tasks";
 import { putFile } from "@/lib/blobstore";
 import { can, getResource } from "@/lib/store";
 import { useSession } from "@/lib/store/session";
 import { MetaLine, StoredImage, handoff, saveStory, useAiSettings } from "./ai-kit";
 import { Icon } from "./icons";
+import { PhotoPicker } from "./photo-picker";
 import { Button, Card, Field, Notice, PageHeader, Pill, Tabs, cx, inputCls, toast } from "./ui";
 
 type Article = TaskOutput<"article">;
@@ -32,13 +33,15 @@ export function AiWriter() {
   const [length, setLength] = useState<"short" | "medium" | "long">("medium");
   const [topic, setTopic] = useState("");
   const [provider, setProvider] = useState<"anthropic" | "openai">(settings.textProvider);
-  const [withImage, setWithImage] = useState(true);
+  const [imageMode, setImageMode] = useState(settings.featuredImage);
+  const [picker, setPicker] = useState(false);
   const [withAudio, setWithAudio] = useState(false);
   const [busy, setBusy] = useState<string>("");
   const [err, setErr] = useState("");
   const [art, setArt] = useState<Article | null>(null);
   const [meta, setMeta] = useState<AiMeta | null>(null);
-  const [imageRef, setImageRef] = useState("");
+  const [pic, setPic] = useState({ imageRef: "", imageAlt: "", imageCredit: "" });
+  const imageRef = pic.imageRef;
   const [audioRef, setAudioRef] = useState("");
   const [checks, setChecks] = useState<Record<number, boolean>>({});
   const [check, setCheck] = useState<TaskOutput<"factcheck"> | null>(null);
@@ -49,7 +52,7 @@ export function AiWriter() {
     setErr("");
     setArt(null);
     setCheck(null);
-    setImageRef("");
+    setPic({ imageRef: "", imageAlt: "", imageCredit: "" });
     setAudioRef("");
     setChecks({});
     const text = brief.trim();
@@ -60,10 +63,14 @@ export function AiWriter() {
       setArt(res.output);
       setMeta(res.meta);
       setSection(res.output.section);
-      if (withImage && res.output.imagePrompt) {
+      if (imageMode === "photo") {
+        setBusy("Finding a matching free photo…");
+        const p = await autoPhoto({ query: res.output.photoQuery, title: res.output.headline, section: res.output.section, tags: res.output.tags, summary: res.output.standfirst, lang });
+        if (p) setPic(p);
+      } else if (imageMode === "ai" && res.output.imagePrompt) {
         setBusy("Creating the featured illustration…");
         const img = await aiImage(res.output.imagePrompt, "1536x1024", `Featured image: ${res.output.headline}`);
-        setImageRef(await putFile(img.dataUrl));
+        setPic({ imageRef: await putFile(img.dataUrl), imageAlt: res.output.imageAlt, imageCredit: lang === "bn" ? "এআই দিয়ে তৈরি প্রতীকী ছবি" : "AI-generated illustration" });
       }
       if (withAudio) {
         setBusy("Recording the audio version…");
@@ -86,13 +93,13 @@ export function AiWriter() {
     try {
       const rec = await saveStory({
         title: art.headline, kicker: art.kicker, summary: art.standfirst, body: art.body, edition: lang, section: art.section, tags: art.tags, district: art.district,
-        seoTitle: art.seoTitle, metaDescription: art.metaDescription, slug: art.slug, imageRef, imageAlt: art.imageAlt, audioRef, sources, flags: art.sensitivity, status, origin: "ai",
+        seoTitle: art.seoTitle, metaDescription: art.metaDescription, slug: art.slug, ...pic, imageAlt: pic.imageAlt || art.imageAlt, audioRef, sources, flags: art.sensitivity, status, origin: "ai",
       });
       if (both) {
         setBusy("Translating for the other edition…");
         const target = lang === "bn" ? "en" : "bn";
         const t = await aiText("translate", { language: lang, target, text: [art.headline, art.standfirst, ...art.body].join("\n\n") }, { provider, title: `Translate: ${art.headline}` });
-        await saveStory({ title: t.output.headline, summary: t.output.standfirst, body: t.output.body, edition: target, section: art.section, tags: art.tags, imageRef, imageAlt: art.imageAlt, sources, flags: art.sensitivity, status: status === "Published" ? "Submitted" : status, origin: "ai", counterpart: rec.id });
+        await saveStory({ title: t.output.headline, summary: t.output.standfirst, body: t.output.body, edition: target, section: art.section, tags: art.tags, imageRef, imageCredit: pic.imageCredit, sources, flags: art.sensitivity, status: status === "Published" ? "Submitted" : status, origin: "ai", counterpart: rec.id });
       }
       toast(status === "Published" ? "Published" : status === "Submitted" ? "Sent to the approval queue" : "Saved as draft");
       router.push(`/admin/stories/${rec.id}`);
@@ -120,9 +127,9 @@ export function AiWriter() {
               <Field label="Length"><select className={inputCls} value={length} onChange={(e) => setLength(e.target.value as "short")}><option value="short">Short (~200 words)</option><option value="medium">Medium (~400)</option><option value="long">Long (~700)</option></select></Field>
               <Field label="Writer"><select className={inputCls} value={provider} onChange={(e) => setProvider(e.target.value as "anthropic")}><option value="anthropic">Claude</option><option value="openai">ChatGPT</option></select></Field>
             </div>
+            <Field label="Main picture"><select className={inputCls} value={imageMode} onChange={(e) => setImageMode(e.target.value as "photo")}>{FEATURED_IMAGE_MODES.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}</select></Field>
             <Field label="Low-risk data topic (for auto-publish)" hint="Only these topics may publish without an editor, and only if the story has no sensitivity flags."><select className={inputCls} value={topic} onChange={(e) => setTopic(e.target.value)}><option value="">None (normal news)</option>{AUTO_PUBLISH_ALLOWED.map((t) => <option key={t}>{t}</option>)}</select></Field>
             <div className="grid gap-2 text-sm">
-              <label className="flex items-center gap-2"><input type="checkbox" className="accent-primary" checked={withImage} onChange={(e) => setWithImage(e.target.checked)} />Create a featured illustration</label>
               <label className="flex items-center gap-2"><input type="checkbox" className="accent-primary" checked={withAudio} onChange={(e) => setWithAudio(e.target.checked)} />Record an audio version</label>
               <label className="flex items-center gap-2"><input type="checkbox" className="accent-primary" checked={both} onChange={(e) => setBoth(e.target.checked)} />Also translate for the {lang === "bn" ? "English" : "Bangla"} edition when saving</label>
             </div>
@@ -152,7 +159,9 @@ export function AiWriter() {
                     <Field label="Kicker"><input className={inputCls} value={art.kicker} onChange={(e) => setArt({ ...art, kicker: e.target.value })} /></Field>
                     <Field label="Standfirst"><input className={inputCls} value={art.standfirst} onChange={(e) => setArt({ ...art, standfirst: e.target.value })} /></Field>
                   </div>
-                  {imageRef && <StoredImage refId={imageRef} alt={art.imageAlt} className="aspect-[3/2] w-full" />}
+                  {imageRef && <figure><StoredImage refId={imageRef} alt={pic.imageAlt || art.imageAlt} className="aspect-[3/2] w-full" /><figcaption className="mt-1 text-xs text-slate-500">{pic.imageAlt || art.imageAlt}{pic.imageCredit ? ` · ${pic.imageCredit}` : ""}</figcaption></figure>}
+                  <div className="flex flex-wrap gap-2"><Button size="sm" icon="Images" onClick={() => setPicker(true)}>{imageRef ? "Change photo" : "Choose a free photo"}</Button>{imageRef && <Button size="sm" tone="ghost" icon="Trash2" onClick={() => setPic({ imageRef: "", imageAlt: "", imageCredit: "" })}>Remove</Button>}</div>
+                  <PhotoPicker open={picker} onClose={() => setPicker(false)} lang={lang} query={art.photoQuery} onPick={setPic} />
                   <Field label="Body"><textarea rows={12} className={cx(inputCls, lang === "bn" ? "font-bn text-[0.98rem] leading-7" : "leading-7")} value={art.body.join("\n\n")} onChange={(e) => setArt({ ...art, body: e.target.value.split(/\n{2,}/) })} /></Field>
                   <div className="flex flex-wrap gap-1.5">{art.tags.map((t) => <Pill key={t}>#{t}</Pill>)}<Pill tone="info">{art.section}</Pill>{art.district && <Pill>{art.district}</Pill>}</div>
                 </div>

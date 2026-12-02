@@ -32,6 +32,7 @@ export const schemas = {
     slug: z.string(),
     imagePrompt: z.string(),
     imageAlt: z.string(),
+    photoQuery: z.string(),
     socialPost: z.string(),
     pushAlert: z.string(),
     claimsToVerify: z.array(z.string()),
@@ -85,7 +86,7 @@ Rules you always follow:
 - Respect Bangladesh law and ethics: do not identify minors or survivors of sexual violence, avoid content that could inflame communal or religious tension, be careful with court cases (sub judice) and election rules.
 - Use Bangladeshi conventions: taka (৳), lakh and crore, district and upazila names as officially spelled.
 - Headlines under 70 characters. SEO titles under 60 characters, meta descriptions under 155 characters, slugs in lowercase English with hyphens.
-- Image prompts describe an editorial illustration, never a photorealistic image of a real person or a real event.
+- Image prompts describe an editorial illustration, never a photorealistic image of a real person or a real event. Stock-photo searches describe the scene or subject, never a named person.
 - Return only the JSON fields requested.`;
 
 function lengthWords(l: TextInputT["length"]) {
@@ -100,7 +101,7 @@ export function userPrompt(task: TaskName, i: TextInputT): string {
   const sec = i.section ? `\nSection: ${i.section}` : "";
   switch (task) {
     case "article":
-      return `Write a complete news story in ${lang}, ${lengthWords(i.length)}, inverted-pyramid style. Date: ${today}.${sec}\n\nBrief:\n${i.brief || i.text}${src}\n\nAlso give 3 alternative headlines, a kicker (2–4 words), a one-sentence standfirst, tags, the district slug if the story is about one district (else empty), SEO fields, an illustration prompt with alt text, one social post, one push alert under 100 characters, claims an editor must verify, sensitivity flags that apply, and your confidence that the story is fully supported by the sources.`;
+      return `Write a complete news story in ${lang}, ${lengthWords(i.length)}, inverted-pyramid style. Date: ${today}.${sec}\n\nBrief:\n${i.brief || i.text}${src}\n\nAlso give 3 alternative headlines, a kicker (2–4 words), a one-sentence standfirst, tags, the district slug if the story is about one district (else empty), SEO fields, an illustration prompt with alt text, photoQuery (2–4 plain English words to search a free stock-photo library for a symbolic photo, e.g. "river erosion village"; never a person's name), one social post, one push alert under 100 characters, claims an editor must verify, sensitivity flags that apply, and your confidence that the story is fully supported by the sources.`;
     case "headlines":
       return `Write 5 headline options in ${lang} for this story, each with a different angle (straight news, explanatory, local impact, data, question only if natural).\n\n${i.text}`;
     case "summary":

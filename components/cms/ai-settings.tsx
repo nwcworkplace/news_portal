@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { aiText, AiCallError, type AiMeta } from "@/lib/ai/client";
-import { AUTO_PUBLISH_ALLOWED, CLAUDE_MODELS } from "@/lib/ai/config";
+import { AUTO_PUBLISH_ALLOWED, CLAUDE_MODELS, FEATURED_IMAGE_MODES } from "@/lib/ai/config";
 import { useCollection } from "@/lib/store/client";
 import { MetaLine, useAiSettings } from "./ai-kit";
 import { Icon } from "./icons";
@@ -95,7 +95,8 @@ export function AiSettingsPage() {
               <Field label="Image model (server)"><input className={inputCls} disabled value={status?.models.image ?? "gpt-image-1"} /></Field>
               <Field label="Video model (server)"><input className={inputCls} disabled value={status?.models.video ?? "sora-2"} /></Field>
             </div>
-            <Field label="House image style"><input className={inputCls} value={s.imageStyle} onChange={(e) => set({ imageStyle: e.target.value })} /></Field>
+            <Field label="Main picture for AI-written stories" hint="Real photos are free (Unsplash License / Pexels License). Add UNSPLASH_ACCESS_KEY or PEXELS_API_KEY to search millions of photos; without a key the built-in library is used."><select className={inputCls} value={s.featuredImage} onChange={(e) => set({ featuredImage: e.target.value as "photo" })}>{FEATURED_IMAGE_MODES.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}</select></Field>
+            <Field label="House image style (AI illustrations)"><input className={inputCls} value={s.imageStyle} onChange={(e) => set({ imageStyle: e.target.value })} /></Field>
             <div className="grid gap-3 sm:grid-cols-3">
               <Field label="Voice service"><select className={inputCls} value={s.voiceProvider} onChange={(e) => set({ voiceProvider: e.target.value as "openai" })}><option value="openai">OpenAI</option><option value="elevenlabs">ElevenLabs</option><option value="browser">Browser (free)</option></select></Field>
               <Field label="Bangla voice ID"><input className={inputCls} value={s.voiceId.bn} onChange={(e) => set({ voiceId: { ...s.voiceId, bn: e.target.value } })} /></Field>

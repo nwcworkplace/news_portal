@@ -3,6 +3,7 @@
 // Browser file store (IndexedDB) for AI images, audio and video in the demo.
 // Records keep a reference like "idb:<id>". In production, upload to S3 / R2 /
 // Vercel Blob instead and store the public URL; the screens work the same.
+import { stockSrc } from "@/lib/photos";
 import { useEffect, useState } from "react";
 
 const DB = "tn-media";
@@ -47,7 +48,7 @@ export async function getBlob(ref: string): Promise<Blob | null> {
   });
 }
 
-/** Turns a stored reference (idb:, data:, https:) into a URL the page can use. */
+/** Turns a stored reference (idb:, stock:, data:, https:) into a URL the page can use. */
 export function useFileUrl(ref?: string | null) {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
@@ -55,6 +56,10 @@ export function useFileUrl(ref?: string | null) {
     let alive = true;
     if (!ref) {
       setUrl(null);
+      return;
+    }
+    if (ref.startsWith("stock:")) {
+      setUrl(stockSrc(ref.slice(6)));
       return;
     }
     if (!ref.startsWith("idb:")) {

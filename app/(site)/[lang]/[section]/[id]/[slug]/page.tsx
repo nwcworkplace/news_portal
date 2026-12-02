@@ -7,6 +7,7 @@ import { ArticleTools, HistoryRecorder, Reactions, ReadingProgress, ShareIcons, 
 import { Comments } from "@/components/site/live";
 import { articlePath, articles, byLang, categories, findArticle, findAuthor, findById, findDistrict, ratings, readingMinutes, shows } from "@/lib/data";
 import { fmtDateTime, href, num, t, type Lang } from "@/lib/i18n";
+import { storyImage } from "@/lib/photos";
 
 type P = { params: Promise<{ lang: string; section: string; id: string; slug: string }> };
 
@@ -23,12 +24,13 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const self = href(a.lang, articlePath(a));
   const languages: Record<string, string> = { [a.lang === "bn" ? "bn-BD" : "en"]: self };
   if (other) languages[other.lang === "bn" ? "bn-BD" : "en"] = href(other.lang, articlePath(other));
+  const img = storyImage(a, a.lang);
   return {
     title: a.title,
     description: a.summary,
     alternates: { canonical: self, languages },
-    openGraph: { type: "article", title: a.title, description: a.summary, publishedTime: a.published, modifiedTime: a.updated ?? a.published, section: a.section, tags: a.tags },
-    twitter: { card: "summary_large_image", title: a.title, description: a.summary },
+    openGraph: { type: "article", title: a.title, description: a.summary, publishedTime: a.published, modifiedTime: a.updated ?? a.published, section: a.section, tags: a.tags, images: [{ url: img.src, width: 1200, height: 800, alt: img.alt }] },
+    twitter: { card: "summary_large_image", title: a.title, description: a.summary, images: [img.src] },
     robots: a.type === "sponsored" ? { index: true, follow: false } : undefined,
   };
 }
@@ -41,6 +43,7 @@ export default async function ArticlePage({ params }: P) {
   if (a.slug !== slug || a.section !== section) permanentRedirect(href(lang, articlePath(a)));
 
   const d = t(lang);
+  const hero = storyImage(a, lang);
   const author = findAuthor(a.author)!;
   const dist = a.district ? findDistrict(a.district) : undefined;
   const cat = categories.find((c) => c.slug === a.section);
@@ -141,8 +144,8 @@ export default async function ArticlePage({ params }: P) {
           </div>
 
           <figure className="mt-5">
-            <Thumb tone={a.tone} ratio="aspect-[16/9]" play={a.type === "video"} title={a.caption} />
-            <figcaption className="mt-2 border-b border-slate-200 pb-2 text-sm text-slate-500">{a.caption}</figcaption>
+            <Thumb tone={a.tone} story={a} ratio="aspect-[16/9]" play={a.type === "video"} title={hero.alt} priority sizes="(max-width: 768px) 100vw, 760px" />
+            <figcaption className="mt-2 border-b border-slate-200 pb-2 text-sm text-slate-500">{hero.caption}</figcaption>
           </figure>
 
           <div className="mt-4"><ArticleTools lang={lang} id={a.id} text={`${a.title}। ${a.body.join(" ")}`} /></div>
@@ -236,7 +239,7 @@ function ReadAlso({ lang, a }: { lang: Lang; a: Parameters<typeof Headline>[0]["
     <aside className="my-5 flex gap-3 border-y border-slate-200 py-3 print:hidden" aria-label={L(lang, "আরও পড়ুন", "Read also")}>
       <span className="shrink-0 text-sm font-bold text-[#D40000]">{L(lang, "আরও পড়ুন", "Read also")}</span>
       <div className="flex min-w-0 flex-1 gap-3">
-        <Link href={href(lang, articlePath(a))} tabIndex={-1} aria-hidden="true" className="w-24 shrink-0"><Thumb tone={a.tone} /></Link>
+        <Link href={href(lang, articlePath(a))} tabIndex={-1} aria-hidden="true" className="w-24 shrink-0"><Thumb tone={a.tone} story={a} /></Link>
         <Headline a={a} size="sm" className="!text-[1rem]" />
       </div>
     </aside>
