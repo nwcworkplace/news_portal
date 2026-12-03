@@ -13,6 +13,7 @@ import { MetaLine, StoredImage, handoff, saveStory, useAiSettings } from "./ai-k
 import { Icon } from "./icons";
 import { PhotoPicker } from "./photo-picker";
 import { Button, Card, Field, Notice, PageHeader, Pill, Tabs, cx, inputCls, toast } from "./ui";
+import { contextLines, GenerateWithAi, specOf } from "./ai-field";
 
 type Article = TaskOutput<"article">;
 const EXAMPLE = {
@@ -43,6 +44,10 @@ export function AiWriter() {
   const [pic, setPic] = useState({ imageRef: "", imageAlt: "", imageCredit: "" });
   const imageRef = pic.imageRef;
   const [audioRef, setAudioRef] = useState("");
+  /** "Generate with AI" for one part of the written story: works from the brief, the sources and the rest of the story. */
+  const aiField = (key: string, label: string, value: string, onResult: (v: string) => void) => art && (
+    <GenerateWithAi spec={specOf(key, { label, lang })} context={() => contextLines([["Brief", brief], ["Sources", sources], ["Headline", art.headline], ["Standfirst", art.standfirst], ["Body", art.body.join("\n\n")]])} value={value} onResult={onResult} />
+  );
   const [checks, setChecks] = useState<Record<number, boolean>>({});
   const [check, setCheck] = useState<TaskOutput<"factcheck"> | null>(null);
   const r = getResource("articles")!;
@@ -153,16 +158,16 @@ export function AiWriter() {
             <>
               <Card title="Story" action={<MetaLine meta={meta} />}>
                 <div className="grid gap-4">
-                  <Field label="Headline"><input className={cx(inputCls, "text-lg font-semibold")} value={art.headline} onChange={(e) => setArt({ ...art, headline: e.target.value })} /></Field>
+                  <Field label="Headline" action={aiField("headline", "Headline", art.headline, (v) => setArt({ ...art, headline: v }))}><input className={cx(inputCls, "text-lg font-semibold")} value={art.headline} onChange={(e) => setArt({ ...art, headline: e.target.value })} /></Field>
                   <div className="flex flex-wrap gap-2">{art.alternativeHeadlines.map((h) => <button key={h} type="button" onClick={() => setArt({ ...art, headline: h, alternativeHeadlines: [art.headline, ...art.alternativeHeadlines.filter((x) => x !== h)] })} className="rounded-full border border-slate-200 px-3 py-1 text-left text-xs hover:border-primary hover:bg-primary-soft">{h}</button>)}</div>
                   <div className="grid gap-3 sm:grid-cols-[10rem_1fr]">
-                    <Field label="Kicker"><input className={inputCls} value={art.kicker} onChange={(e) => setArt({ ...art, kicker: e.target.value })} /></Field>
-                    <Field label="Standfirst"><input className={inputCls} value={art.standfirst} onChange={(e) => setArt({ ...art, standfirst: e.target.value })} /></Field>
+                    <Field label="Kicker" action={aiField("kicker", "Kicker", art.kicker, (v) => setArt({ ...art, kicker: v }))}><input className={inputCls} value={art.kicker} onChange={(e) => setArt({ ...art, kicker: e.target.value })} /></Field>
+                    <Field label="Standfirst" action={aiField("summary", "Standfirst", art.standfirst, (v) => setArt({ ...art, standfirst: v }))}><input className={inputCls} value={art.standfirst} onChange={(e) => setArt({ ...art, standfirst: e.target.value })} /></Field>
                   </div>
                   {imageRef && <figure><StoredImage refId={imageRef} alt={pic.imageAlt || art.imageAlt} className="aspect-[3/2] w-full" /><figcaption className="mt-1 text-xs text-slate-500">{pic.imageAlt || art.imageAlt}{pic.imageCredit ? ` · ${pic.imageCredit}` : ""}</figcaption></figure>}
                   <div className="flex flex-wrap gap-2"><Button size="sm" icon="Images" onClick={() => setPicker(true)}>{imageRef ? "Change photo" : "Choose a free photo"}</Button>{imageRef && <Button size="sm" tone="ghost" icon="Trash2" onClick={() => setPic({ imageRef: "", imageAlt: "", imageCredit: "" })}>Remove</Button>}</div>
                   <PhotoPicker open={picker} onClose={() => setPicker(false)} lang={lang} query={art.photoQuery} onPick={setPic} />
-                  <Field label="Body"><textarea rows={12} className={cx(inputCls, lang === "bn" ? "font-bn text-[0.98rem] leading-7" : "leading-7")} value={art.body.join("\n\n")} onChange={(e) => setArt({ ...art, body: e.target.value.split(/\n{2,}/) })} /></Field>
+                  <Field label="Body" action={aiField("body", "Body", art.body.join("\n\n"), (v) => setArt({ ...art, body: v.split(/\n{2,}/).map((x) => x.trim()).filter(Boolean) }))}><textarea rows={12} className={cx(inputCls, lang === "bn" ? "font-bn text-[0.98rem] leading-7" : "leading-7")} value={art.body.join("\n\n")} onChange={(e) => setArt({ ...art, body: e.target.value.split(/\n{2,}/) })} /></Field>
                   <div className="flex flex-wrap gap-1.5">{art.tags.map((t) => <Pill key={t}>#{t}</Pill>)}<Pill tone="info">{art.section}</Pill>{art.district && <Pill>{art.district}</Pill>}</div>
                 </div>
               </Card>

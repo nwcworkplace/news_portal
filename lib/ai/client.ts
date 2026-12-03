@@ -23,7 +23,7 @@ export class AiCallError extends Error {
   }
 }
 
-const FAST: TaskName[] = ["headlines", "summary", "seo", "tags", "social", "push", "moderate", "image_prompt", "ad_copy", "rewrite"];
+const FAST: TaskName[] = ["headlines", "summary", "seo", "tags", "social", "push", "moderate", "image_prompt", "ad_copy", "rewrite", "field"];
 
 async function log(title: string, task: string, meta: Partial<AiMeta>, status: string, note = "") {
   try {

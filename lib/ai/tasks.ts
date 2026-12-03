@@ -62,6 +62,8 @@ export const schemas = {
   }),
   image_prompt: z.object({ prompt: z.string(), alt: z.string() }),
   ad_copy: z.object({ variants: z.array(z.object({ headline: z.string(), body: z.string(), cta: z.string() })) }),
+  /** One field of a post or page ("Generate with AI" buttons): text in value, or a list in values. */
+  field: z.object({ value: z.string(), values: z.array(z.string()) }),
 } as const;
 
 export type TaskName = keyof typeof schemas;
@@ -71,7 +73,7 @@ export const TASKS = Object.keys(schemas) as TaskName[];
 /** Effort per task: deeper reasoning where accuracy matters, quick for short copy. */
 export const EFFORT: Record<TaskName, "low" | "medium" | "high"> = {
   article: "medium", translate: "medium", factcheck: "high", video_script: "medium", newsletter: "medium",
-  headlines: "low", summary: "low", seo: "low", tags: "low", rewrite: "low", social: "low", push: "low", moderate: "low", image_prompt: "low", ad_copy: "low",
+  headlines: "low", summary: "low", seo: "low", tags: "low", rewrite: "low", social: "low", push: "low", moderate: "low", image_prompt: "low", ad_copy: "low", field: "low",
 };
 
 const LANG = { bn: "Bangla (standard Bangladeshi usage, Bangla numerals)", en: "British English" };
@@ -130,10 +132,12 @@ export function userPrompt(task: TaskName, i: TextInputT): string {
       return `Write an image-generation prompt in English for an editorial illustration for this story, in this style: ${i.extra || "editorial illustration"}. No text in the image, no real people, no logos. Give alt text in ${lang}.\n\n${i.text}`;
     case "ad_copy":
       return `Write 3 ad copy variants in ${lang}: headline (under 40 characters), body (under 90 characters) and button text (1–3 words). Honest, no false claims or fake urgency.\n\nProduct and audience:\n${i.text}`;
+    case "field":
+      return `Write the "${i.mode}" field for the True News admin, in ${i.mode.toLowerCase().includes("slug") ? "lowercase English with hyphens" : lang}. ${i.extra}\nUse only the information given below. Never invent names, quotes, numbers, dates or other facts; if something is unknown, leave it out (for policy or information pages, write [brackets] for details the newsroom must add). Return only the field's content, without labels or quotation marks.\n\nWhat we know:\n${i.text}`;
   }
 }
 
 export const TASK_LABEL: Record<TaskName, string> = {
   article: "Article", headlines: "Headlines", summary: "Summary", seo: "SEO", translate: "Translate", tags: "Tags", rewrite: "Rewrite", factcheck: "Fact-check assist",
-  social: "Social posts", push: "Push alert", newsletter: "Newsletter", moderate: "Moderation", video_script: "Video script", image_prompt: "Image prompt", ad_copy: "Ad copy",
+  social: "Social posts", push: "Push alert", newsletter: "Newsletter", moderate: "Moderation", video_script: "Video script", image_prompt: "Image prompt", ad_copy: "Ad copy", field: "Generate field",
 };

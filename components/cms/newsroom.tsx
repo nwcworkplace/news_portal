@@ -7,6 +7,7 @@ import { useCollection } from "@/lib/store/client";
 import { useSession } from "@/lib/store/session";
 import { Icon } from "./icons";
 import { Button, Card, Field, Notice, PageHeader, Pill, cx, fmtDT, inputCls, toast } from "./ui";
+import { contextLines, GenerateWithAi, specOf } from "./ai-field";
 
 const COLUMNS: { id: string; label: string; statuses: string[]; tone: string }[] = [
   { id: "draft", label: "Drafts", statuses: ["Assigned", "Draft", "Revision required"], tone: "border-slate-300" },
@@ -132,7 +133,7 @@ export function HomepageCuration() {
         <div className="grid content-start gap-5">
           <Card title="Breaking banner">
             <div className="grid gap-3">
-              <Field label="Headline"><input className={cx(inputCls, edition === "bn" && "font-bn")} value={headline} onChange={(e) => setHeadline(e.target.value)} /></Field>
+              <Field label="Headline" action={<GenerateWithAi spec={specOf("headline", { resource: "breaking", lang: edition === "en" ? "en" : "bn" })} context={() => contextLines([["Headline", headline]])} value={headline} onResult={setHeadline} />}><input className={cx(inputCls, edition === "bn" && "font-bn")} value={headline} onChange={(e) => setHeadline(e.target.value)} /></Field>
               <Field label="Expires after"><select className={inputCls} value={hours} onChange={(e) => setHours(Number(e.target.value))}>{[1, 3, 6, 12, 24].map((h) => <option key={h} value={h}>{h} hour{h > 1 ? "s" : ""}</option>)}</select></Field>
               <Button tone="danger" icon="Siren" disabled={!headline.trim()} onClick={async () => { await breaking.create({ headline, edition, priority: "Breaking", expiresAt: new Date(Date.now() + hours * 3600000).toISOString().slice(0, 16), state: "Live", pushSent: false }); setHeadline(""); toast("Breaking banner is live"); }}>Go live</Button>
               <ul className="grid gap-2 text-sm">{live.map((b) => <li key={b.id} className="flex items-start justify-between gap-2 rounded-xl bg-red-50 px-3 py-2"><span className={cx("min-w-0", edition === "bn" && "font-bn")}>{String(b.headline)}<span className="block text-xs text-red-700">until {fmtDT(b.expiresAt)}</span></span><Button size="sm" onClick={async () => { await breaking.update(b.id, { state: "Expired" }); toast("Expired"); }}>Expire</Button></li>)}</ul>

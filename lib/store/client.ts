@@ -38,9 +38,47 @@ function read(resource: string): Rec[] {
   if (!data) {
     const r = getResource(resource);
     data = r ? seedRecords(r) : [];
-  }
+  } else data = upgrade(resource, data);
   memory.set(resource, data);
   return data;
+}
+
+/**
+ * One-time updates for demo data a browser saved before a change shipped. Each runs once per browser
+ * (remembered in localStorage), so anything the user changes or deletes afterwards stays that way.
+ */
+const UPGRADES: { id: string; resource: string; run: (rows: Rec[], seeds: Rec[]) => Rec[] }[] = [
+  // The True News house photocard becomes the default template…
+  { id: "2026-12-truenews-photocard", resource: "card-templates", run: (rows, seeds) => (rows.some((x) => x.id === "ct-truenews") ? rows : [...seeds.filter((x) => x.id === "ct-truenews"), ...rows.map((x) => ({ ...x, isDefault: false }))]) },
+  // …and the Bangla Facebook pages and Instagram use it, unless someone already picked another design.
+  { id: "2026-12-truenews-photocard", resource: "social-accounts", run: (rows) => rows.map((x) => (({ "sa-fb-bn": "ct-classic", "sa-fb-sports": "ct-bold", "sa-ig": "ct-portrait" }) as Record<string, string>)[x.id] === x.template ? { ...x, template: "ct-truenews" } : x) },
+  // Several Pages per network: the demo gains two local Facebook Pages and an English YouTube channel.
+  {
+    id: "2026-12-multi-pages", resource: "social-accounts",
+    run: (rows, seeds) => {
+      const add = seeds.filter((x) => ["sa-fb-barishal", "sa-fb-ctg", "sa-yt-en"].includes(String(x.id)) && !rows.some((r) => r.id === x.id));
+      const out = rows.map((x) => (x.id === "sa-yt" && x.edition === "Both" ? { ...x, edition: "Bangla" } : x));
+      const at = out.findIndex((x) => x.id === "sa-fb-sports");
+      return at < 0 ? [...out, ...add] : [...out.slice(0, at + 1), ...add.filter((x) => String(x.id).startsWith("sa-fb")), ...out.slice(at + 1), ...add.filter((x) => !String(x.id).startsWith("sa-fb"))];
+    },
+  },
+];
+
+function upgrade(resource: string, data: Rec[]): Rec[] {
+  let out = data;
+  for (const u of UPGRADES.filter((x) => x.resource === resource)) {
+    const key = `tn:upgrade:${u.id}:${resource}`;
+    try {
+      if (window.localStorage.getItem(key)) continue;
+      const r = getResource(resource);
+      out = u.run(out, r ? seedRecords(r) : []);
+      window.localStorage.setItem(key, "1");
+      window.localStorage.setItem(PREFIX + resource, JSON.stringify(out));
+    } catch {
+      /* storage blocked: try again next time */
+    }
+  }
+  return out;
 }
 
 function write(resource: string, data: Rec[]) {

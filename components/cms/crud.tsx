@@ -7,6 +7,7 @@ import { recordHref } from "@/lib/cms-nav";
 import { can, getResource, type Field as F, type Rec, type Resource } from "@/lib/store";
 import { titleOf, useCollection } from "@/lib/store/client";
 import { useSession } from "@/lib/store/session";
+import { aiSpecFor, GenerateWithAi, recordContext } from "./ai-field";
 import { Icon } from "./icons";
 import { Button, Card, confirmBox, cx, Drawer, Empty, Field, fmtDT, inputCls, PageHeader, Pill, toast, toneFor } from "./ui";
 
@@ -106,11 +107,16 @@ export function RecordForm({ r, initial, onSave, onCancel }: { r: Resource; init
         setBusy(false);
       }}
     >
-      {r.fields.map((f) => (
-        <Field key={f.key} label={f.label} required={f.required} hint={errors[f.key] ? <span className="text-red-600">{errors[f.key]}</span> : f.help}>
-          <FieldInput f={f} value={v[f.key]} onChange={(x) => setV((o) => ({ ...o, [f.key]: x }))} />
-        </Field>
-      ))}
+      {r.fields.map((f) => {
+        const spec = aiSpecFor(r.key, f.key, f.type);
+        const setField = (x: unknown) => setV((o) => ({ ...o, [f.key]: x }));
+        return (
+          <Field key={f.key} label={f.label} required={f.required} hint={errors[f.key] ? <span className="text-red-600">{errors[f.key]}</span> : f.help}
+            action={spec ? <GenerateWithAi spec={{ ...spec, label: spec.list || /^(Title|Name|Description|Summary|Caption|Body)$/.test(spec.label) ? f.label : spec.label }} context={() => recordContext(r, v)} value={v[f.key]} onResult={setField} /> : undefined}>
+            <FieldInput f={f} value={v[f.key]} onChange={setField} />
+          </Field>
+        );
+      })}
       <div className="sticky bottom-0 -mx-5 flex gap-2 border-t border-slate-100 bg-white px-5 py-3">
         <Button type="submit" tone="primary" busy={busy} icon="Save">Save</Button>
         <Button onClick={onCancel}>Cancel</Button>

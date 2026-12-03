@@ -88,7 +88,7 @@ export function authorizeUrl(p: PlatformId, origin: string, state: string, chall
     case "linkedin":
       return `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${process.env.LINKEDIN_CLIENT_ID}&redirect_uri=${r}&state=${state}&scope=${encodeURIComponent("w_organization_social r_organization_social rw_organization_admin")}`;
     case "youtube":
-      return `https://accounts.google.com/o/oauth2/v2/auth?client_id=${process.env.GOOGLE_CLIENT_ID}&redirect_uri=${r}&response_type=code&scope=${encodeURIComponent("https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly")}&access_type=offline&prompt=consent&state=${state}&code_challenge=${challenge}&code_challenge_method=S256`;
+      return `https://accounts.google.com/o/oauth2/v2/auth?client_id=${process.env.GOOGLE_CLIENT_ID}&redirect_uri=${r}&response_type=code&scope=${encodeURIComponent("https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly")}&access_type=offline&prompt=${encodeURIComponent("consent select_account")}&state=${state}&code_challenge=${challenge}&code_challenge_method=S256`;
     case "threads":
       return `https://threads.net/oauth/authorize?client_id=${process.env.THREADS_APP_ID}&redirect_uri=${r}&scope=threads_basic,threads_content_publish&response_type=code&state=${state}`;
     default:
@@ -122,12 +122,17 @@ export async function finishOAuth(p: PlatformId, code: string, origin: string, v
       const sec = process.env.META_APP_SECRET!;
       const short = await j<{ access_token: string }>(await fetch(`${GRAPH()}/oauth/access_token?client_id=${id}&redirect_uri=${encodeURIComponent(redirect)}&client_secret=${sec}&code=${encodeURIComponent(code)}`), "Facebook sign-in");
       const long = await j<{ access_token: string }>(await fetch(`${GRAPH()}/oauth/access_token?grant_type=fb_exchange_token&client_id=${id}&client_secret=${sec}&fb_exchange_token=${short.access_token}`), "Facebook long-lived token");
-      const pages = await j<{ data: { id: string; name: string; access_token: string; instagram_business_account?: { id: string; username?: string } }[] }>(
-        await fetch(`${GRAPH()}/me/accounts?fields=id,name,access_token,instagram_business_account{id,username}&limit=100&access_token=${long.access_token}`),
-        "Listing Facebook Pages",
-      );
+      // Every Page the person manages (national and district Pages), following the pages of results.
+      type FbPage = { id: string; name: string; access_token: string; instagram_business_account?: { id: string; username?: string } };
+      const all: FbPage[] = [];
+      let next: string | undefined = `${GRAPH()}/me/accounts?fields=id,name,access_token,instagram_business_account{id,username}&limit=100&access_token=${long.access_token}`;
+      for (let i = 0; next && i < 10; i++) {
+        const page: { data: FbPage[]; paging?: { next?: string } } = await j<{ data: FbPage[]; paging?: { next?: string } }>(await fetch(next), "Listing Facebook Pages");
+        all.push(...page.data);
+        next = page.paging?.next;
+      }
       const out: Discovered[] = [];
-      for (const pg of pages.data) {
+      for (const pg of all) {
         out.push({ platform: "facebook", name: pg.name, handle: `facebook.com/${pg.id}`, externalId: pg.id, tokenSealed: await seal({ platform: "facebook", token: pg.access_token, externalId: pg.id }) });
         const ig = pg.instagram_business_account;
         if (ig) out.push({ platform: "instagram", name: `@${ig.username ?? ig.id} (Instagram)`, handle: `@${ig.username ?? ig.id}`, externalId: ig.id, tokenSealed: await seal({ platform: "instagram", token: pg.access_token, externalId: ig.id }) });

@@ -61,7 +61,7 @@ export const CARD_SIZES: Record<string, { w: number; h: number }> = {
   "Landscape 1200×630": { w: 1200, h: 630 },
   "Story 1080×1920": { w: 1080, h: 1920 },
 };
-export const CARD_LAYOUTS = ["Classic", "Breaking", "Bold band", "Quote", "Minimal", "Split"];
+export const CARD_LAYOUTS = ["True News", "Classic", "Breaking", "Bold band", "Quote", "Minimal", "Split"];
 
 export const DELAYS: Record<string, number> = { Immediately: 0, "After 5 minutes": 5, "After 15 minutes": 15, "After 30 minutes": 30, "After 1 hour": 60 };
 export const CAPTION_STYLES = ["Standard news", "Breaking", "Short & punchy", "Explainer", "Question"];

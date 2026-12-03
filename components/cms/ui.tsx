@@ -1,7 +1,7 @@
 "use client";
 
 // Admin design kit: light slate surfaces, blue primary, green success.
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Icon } from "./icons";
 
 export function cx(...c: (string | false | null | undefined)[]) {
@@ -92,14 +92,20 @@ export function Stat({ label, value, note, icon, tone }: { label: string; value:
   );
 }
 
-export function Field({ label, children, hint, required }: { label: string; children: ReactNode; hint?: ReactNode; required?: boolean }) {
-  return (
+/**
+ * A labelled form field. `action` (e.g. a "Generate with AI" button) sits on the label row, outside
+ * the <label>, so clicking the label still focuses the input and the button is not its label.
+ */
+export function Field({ label, children, hint, required, action }: { label: string; children: ReactNode; hint?: ReactNode; required?: boolean; action?: ReactNode }) {
+  const field = (
     <label className="grid gap-1.5 text-sm">
-      <span className="font-medium text-slate-700">{label}{required && <span className="text-red-500"> *</span>}</span>
+      <span className={cx("font-medium text-slate-700", !!action && "flex min-h-7 items-center pr-[10.5rem]")}><span>{label}{required && <span className="text-red-500"> *</span>}</span></span>
       {children}
       {hint && <span className="text-xs text-slate-500">{hint}</span>}
     </label>
   );
+  if (!action) return field;
+  return <div className="relative min-w-0">{field}<div className="absolute right-0 top-0">{action}</div></div>;
 }
 
 export function Bar({ value, max = 100, tone = "bg-primary", className }: { value: number; max?: number; tone?: string; className?: string }) {
@@ -120,6 +126,7 @@ export function Tabs({ tabs, value, onChange }: { tabs: { id: string; label: Rea
 /** Centered pop-up window (used for every dialog in the admin). `wide` gives a larger window. */
 export function Drawer({ open, onClose, title, children, wide, footer }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; wide?: boolean; footer?: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
+  const titleId = useId();
   useEffect(() => {
     if (!open) return;
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -135,9 +142,9 @@ export function Drawer({ open, onClose, title, children, wide, footer }: { open:
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-slate-900/45 p-4 backdrop-blur-[1px]" onClick={onClose}>
-      <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : "Dialog"} onClick={(e) => e.stopPropagation()} className={cx("flex max-h-[90vh] w-full flex-col rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200 outline-none", wide ? "max-w-4xl" : "max-w-xl")}>
+      <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(e) => e.stopPropagation()} className={cx("flex max-h-[90vh] w-full flex-col rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200 outline-none", wide ? "max-w-4xl" : "max-w-xl")}>
         <header className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
-          <h2 className="text-lg font-semibold">{title}</h2>
+          <h2 id={titleId} className="text-lg font-semibold">{title}</h2>
           <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><Icon name="X" size={18} /></button>
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>

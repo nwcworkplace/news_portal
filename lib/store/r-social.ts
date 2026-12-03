@@ -1,3 +1,4 @@
+import { DISTRICT_SLUGS, DIVISION_SLUGS } from "@/lib/social/area";
 import { CAPTION_STYLES, CARD_LAYOUTS, CARD_SIZES, DELAYS, LINK_PLACEMENTS, PLATFORM_LABELS } from "@/lib/social/platforms";
 import { L, LR, area, bool, color, dt, multi, num, rel, res, rows, sel, tags, text, url } from "./registry";
 
@@ -6,26 +7,32 @@ const SECTIONS = ["national", "politics", "economy", "international", "country",
 export const socialResources = [
   res({
     key: "social-accounts", label: "Social accounts", singular: "Social account", group: "Social media", icon: "Plug", phase: "P1", ids: "AUT-18 · §16",
-    description: "Facebook Pages, Instagram, X, LinkedIn, Threads, Telegram and Pinterest accounts. Connect as many as you need, even several of the same network; each has its own auto-share rules.",
+    description: "Facebook Pages, YouTube channels, Instagram, X, LinkedIn, Threads, Telegram and Pinterest accounts. Connect as many as you need, even several of the same network (a national Page and district Pages); each has its own auto-share rules and area.",
     title: "name", status: "status",
     fields: [
       text("name", "Account name", LR), sel("platform", "Network", PLATFORM_LABELS, LR), text("handle", "Handle / page", L), text("externalId", "Page / channel / board ID"),
-      sel("edition", "Edition", ["Bangla", "English", "Both"], L), multi("sections", "Sections (empty = all)", SECTIONS), bool("breakingOnly", "Breaking news only"),
+      sel("edition", "Edition", ["Bangla", "English", "Both"], L), multi("sections", "Sections (empty = all)", SECTIONS),
+      multi("divisions", "Divisions (empty = whole country)", DIVISION_SLUGS), multi("districts", "Districts (empty = whole country)", DISTRICT_SLUGS), bool("breakingOnly", "Breaking news only"),
       bool("autoShare", "Auto-share on publish", L), rel("template", "Photocard template", "card-templates", L), sel("captionStyle", "Caption style", CAPTION_STYLES),
       tags("hashtags", "Hashtags"), sel("delay", "When to post", Object.keys(DELAYS)), sel("linkPlacement", "Story link", LINK_PLACEMENTS), num("dailyCap", "Max posts per day"),
       bool("postVideos", "Post the video when a story has one"), sel("privacy", "YouTube privacy", ["public", "unlisted", "private"]),
       sel("status", "Status", ["Connected", "Demo", "Needs reconnect", "Paused"], L), num("posts", "Posts", L), dt("lastPost", "Last post", L),
     ],
     actions: [{ label: "Pause", set: { status: "Paused", autoShare: false }, when: ["Connected", "Demo"], tone: "danger" }, { label: "Resume", set: { status: "Connected", autoShare: true }, when: ["Paused"], tone: "primary" }],
-    seed: rows(["id", "name", "platform", "handle", "externalId", "edition", "sections", "breakingOnly", "autoShare", "template", "captionStyle", "hashtags", "delay", "linkPlacement", "dailyCap", "status", "posts", "lastPost"], [
-      ["sa-fb-bn", "ট্রু নিউজ (Facebook)", "Facebook Page", "facebook.com/truenewsbd", "", "Bangla", [], false, true, "ct-classic", "Standard news", ["#TrueNews", "#বাংলাদেশ"], "Immediately", "First comment", 40, "Demo", 128, "2026-12-01T10:20"],
-      ["sa-fb-en", "True News English (Facebook)", "Facebook Page", "facebook.com/truenewsen", "", "English", [], false, true, "ct-minimal", "Standard news", ["#TrueNews", "#Bangladesh"], "After 5 minutes", "In caption", 25, "Demo", 54, "2026-12-01T09:05"],
-      ["sa-fb-sports", "ট্রু নিউজ খেলা (Facebook)", "Facebook Page", "facebook.com/truenewssports", "", "Bangla", ["sports"], false, true, "ct-bold", "Short & punchy", ["#খেলা", "#ক্রিকেট"], "Immediately", "First comment", 20, "Demo", 31, "2026-11-30T20:15"],
-      ["sa-ig", "@truenews.bd (Instagram)", "Instagram", "@truenews.bd", "", "Bangla", [], false, true, "ct-portrait", "Short & punchy", ["#TrueNews", "#বাংলাদেশ", "#খবর"], "After 15 minutes", "No link", 15, "Demo", 76, "2026-12-01T08:40"],
-      ["sa-x", "@TrueNewsBD (X)", "X (Twitter)", "@TrueNewsBD", "", "Both", [], false, true, "ct-landscape", "Short & punchy", ["#Bangladesh"], "Immediately", "In caption", 60, "Demo", 210, "2026-12-01T10:22"],
-      ["sa-li", "True News (LinkedIn)", "LinkedIn Page", "linkedin.com/company/truenews", "", "English", ["economy", "technology", "education"], false, true, "ct-split", "Explainer", ["#Bangladesh", "#Economy"], "After 1 hour", "In caption", 5, "Demo", 12, "2026-11-30T16:00"],
-      ["sa-yt", "ট্রু নিউজ (YouTube)", "YouTube channel", "youtube.com/@truenewsbd", "", "Both", [], false, true, "ct-landscape", "Standard news", ["#TrueNews", "#BangladeshNews"], "Immediately", "In caption", 20, "Demo", 0, ""],
-      ["sa-tg", "ট্রু নিউজ টেলিগ্রাম", "Telegram channel", "@truenewsbd", "@truenewsbd", "Bangla", [], true, true, "ct-breaking", "Breaking", [], "Immediately", "In caption", 30, "Demo", 44, "2026-12-01T07:45"],
+    seed: rows(["id", "name", "platform", "handle", "externalId", "edition", "sections", "divisions", "districts", "breakingOnly", "autoShare", "template", "captionStyle", "hashtags", "delay", "linkPlacement", "dailyCap", "status", "posts", "lastPost"], [
+      // Five Facebook Pages: the national Bangla and English Pages, sports, a Barishal division Page and a Chattogram district Page (local Pages only get their area's news).
+      ["sa-fb-bn", "ট্রু নিউজ (Facebook)", "Facebook Page", "facebook.com/truenewsbd", "", "Bangla", [], [], [], false, true, "ct-truenews", "Standard news", ["#TrueNews", "#বাংলাদেশ"], "Immediately", "First comment", 40, "Demo", 128, "2026-12-01T10:20"],
+      ["sa-fb-en", "True News English (Facebook)", "Facebook Page", "facebook.com/truenewsen", "", "English", [], [], [], false, true, "ct-minimal", "Standard news", ["#TrueNews", "#Bangladesh"], "After 5 minutes", "In caption", 25, "Demo", 54, "2026-12-01T09:05"],
+      ["sa-fb-sports", "ট্রু নিউজ খেলা (Facebook)", "Facebook Page", "facebook.com/truenewssports", "", "Bangla", ["sports"], [], [], false, true, "ct-truenews", "Short & punchy", ["#খেলা", "#ক্রিকেট"], "Immediately", "First comment", 20, "Demo", 31, "2026-11-30T20:15"],
+      ["sa-fb-barishal", "ট্রু নিউজ বরিশাল (Facebook)", "Facebook Page", "facebook.com/truenewsbarishal", "", "Bangla", [], ["barishal"], [], false, true, "ct-truenews", "Standard news", ["#বরিশাল", "#TrueNews"], "Immediately", "First comment", 20, "Demo", 18, "2026-12-01T07:55"],
+      ["sa-fb-ctg", "ট্রু নিউজ চট্টগ্রাম (Facebook)", "Facebook Page", "facebook.com/truenewsctg", "", "Bangla", [], [], ["chattogram"], false, true, "ct-truenews", "Standard news", ["#চট্টগ্রাম", "#TrueNews"], "Immediately", "First comment", 20, "Demo", 9, "2026-11-30T18:30"],
+      ["sa-ig", "@truenews.bd (Instagram)", "Instagram", "@truenews.bd", "", "Bangla", [], [], [], false, true, "ct-truenews", "Short & punchy", ["#TrueNews", "#বাংলাদেশ", "#খবর"], "After 15 minutes", "No link", 15, "Demo", 76, "2026-12-01T08:40"],
+      ["sa-x", "@TrueNewsBD (X)", "X (Twitter)", "@TrueNewsBD", "", "Both", [], [], [], false, true, "ct-landscape", "Short & punchy", ["#Bangladesh"], "Immediately", "In caption", 60, "Demo", 210, "2026-12-01T10:22"],
+      ["sa-li", "True News (LinkedIn)", "LinkedIn Page", "linkedin.com/company/truenews", "", "English", ["economy", "technology", "education"], [], [], false, true, "ct-split", "Explainer", ["#Bangladesh", "#Economy"], "After 1 hour", "In caption", 5, "Demo", 12, "2026-11-30T16:00"],
+      // Two YouTube channels: Bangla and English.
+      ["sa-yt", "ট্রু নিউজ (YouTube)", "YouTube channel", "youtube.com/@truenewsbd", "", "Bangla", [], [], [], false, true, "ct-landscape", "Standard news", ["#TrueNews", "#BangladeshNews"], "Immediately", "In caption", 20, "Demo", 0, ""],
+      ["sa-yt-en", "True News English (YouTube)", "YouTube channel", "youtube.com/@truenewsenglish", "", "English", [], [], [], false, true, "ct-landscape", "Standard news", ["#TrueNews", "#Bangladesh"], "Immediately", "In caption", 10, "Demo", 0, ""],
+      ["sa-tg", "ট্রু নিউজ টেলিগ্রাম", "Telegram channel", "@truenewsbd", "@truenewsbd", "Bangla", [], [], [], true, true, "ct-breaking", "Breaking", [], "Immediately", "In caption", 30, "Demo", 44, "2026-12-01T07:45"],
     ]),
   }),
   res({
@@ -40,7 +47,8 @@ export const socialResources = [
       bool("isDefault", "Default template", L),
     ],
     seed: rows(["id", "name", "size", "layout", "primary", "accent", "ink", "paper", "fontScale", "overlay", "logo", "showCategory", "showDate", "showWebsite", "footer", "badge", "isDefault"], [
-      ["ct-classic", "Classic red (square)", "Square 1080×1080", "Classic", "#D40000", "#FFD400", "#111111", "#FFFFFF", 100, 0, "Top left", true, true, true, "truenews.press", "", true],
+      ["ct-truenews", "True News (house photocard)", "Portrait 1080×1350", "True News", "#D7141A", "#FFFFFF", "#FFFFFF", "#D7141A", 100, 0, "Bottom left", true, true, true, "www.truenews.press", "", true],
+      ["ct-classic", "Classic red (square)", "Square 1080×1080", "Classic", "#D40000", "#FFD400", "#111111", "#FFFFFF", 100, 0, "Top left", true, true, true, "truenews.press", "", false],
       ["ct-breaking", "Breaking news", "Square 1080×1080", "Breaking", "#D40000", "#FFFFFF", "#FFFFFF", "#111111", 110, 55, "Top left", false, true, true, "truenews.press", "ব্রেকিং", false],
       ["ct-portrait", "Instagram portrait", "Portrait 1080×1350", "Bold band", "#D40000", "#FFD400", "#FFFFFF", "#D40000", 105, 10, "Top right", true, true, true, "বিস্তারিত: truenews.press", "", false],
       ["ct-minimal", "Minimal white", "Square 1080×1080", "Minimal", "#D40000", "#1D4ED8", "#111111", "#FFFFFF", 95, 0, "Bottom left", true, true, true, "truenews.press", "", false],

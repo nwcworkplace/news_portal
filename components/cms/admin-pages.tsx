@@ -8,6 +8,8 @@ import { putFile } from "@/lib/blobstore";
 import { DEFAULT_SITE, FEATURES, readSite, saveSite, type SiteSettings as SiteSettingsT } from "@/lib/site-settings";
 import { StoredImage } from "./ai-kit";
 import { RichText } from "./rich-text";
+import { contextLines, GenerateWithAi, LabelWithAi, type GenSpec } from "./ai-field";
+import { paragraphsToHtml } from "@/lib/sanitize";
 import { setSession, useSession } from "@/lib/store/session";
 import { Icon } from "./icons";
 import { useAiStatus } from "./shell";
@@ -67,9 +69,17 @@ export function SiteSettings() {
   useEffect(() => setS(readSite()), []);
   const set = (p: Partial<SiteSettingsT>) => { setS({ ...s, ...p }); setDirty(true); };
   const save = () => { saveSite(s); setDirty(false); toast("Settings saved"); };
-  const text = (k: keyof SiteSettingsT, label: string, hint?: string) => <Field label={label} hint={hint}><input className={inputCls} value={String(s[k] ?? "")} onChange={(e) => set({ [k]: e.target.value } as Partial<SiteSettingsT>)} /></Field>;
-  const area = (k: keyof SiteSettingsT, label: string, hint?: string, mono = false) => <Field label={label} hint={hint}><textarea rows={4} className={cx(inputCls, mono && "font-mono text-xs")} value={String(s[k] ?? "")} onChange={(e) => set({ [k]: e.target.value } as Partial<SiteSettingsT>)} /></Field>;
-  const rich = (k: keyof SiteSettingsT, label: string) => <div><p className="mb-1.5 text-sm font-medium text-slate-700">{label}</p><RichText value={String(s[k] ?? "")} onChange={(h) => set({ [k]: h } as Partial<SiteSettingsT>)} minHeight={160} /></div>;
+  /** What the AI knows about the site when it writes settings text. */
+  const siteCtx = (k: keyof SiteSettingsT, label: string) => () => contextLines([["Site name (Bangla)", s.siteNameBn], ["Site name (English)", s.siteNameEn], ["Tagline", s.tagline], ["Domain", s.domain], ["Editor", s.editor], ["Publisher", s.publisher], ["Address", s.address], ["Phone", s.phone], ["Email", s.email], ["What the site covers", s.metaDescription], [`${label} (current text)`, s[k]]]);
+  const ai = (k: keyof SiteSettingsT, label: string, spec?: Omit<GenSpec, "label">, html = false) => spec && (
+    spec.list
+      ? <GenerateWithAi spec={{ ...spec, label }} context={siteCtx(k, label)} value={String(s[k] ?? "").split(",").map((x) => x.trim()).filter(Boolean)} onResult={(v) => set({ [k]: v.join(", ") } as Partial<SiteSettingsT>)} />
+      : <GenerateWithAi spec={{ ...spec, label }} context={siteCtx(k, label)} value={String(s[k] ?? "")} onResult={(v) => set({ [k]: html && v && !/<[a-z]/i.test(v) ? paragraphsToHtml(v.split(/\n{2,}/).map((x) => x.trim()).filter(Boolean)) : v } as Partial<SiteSettingsT>)} />
+  );
+  const text = (k: keyof SiteSettingsT, label: string, hint?: string, spec?: Omit<GenSpec, "label">) => <Field label={label} hint={hint} action={ai(k, label, spec)}><input className={inputCls} value={String(s[k] ?? "")} onChange={(e) => set({ [k]: e.target.value } as Partial<SiteSettingsT>)} /></Field>;
+  const area = (k: keyof SiteSettingsT, label: string, hint?: string, mono = false, spec?: Omit<GenSpec, "label">) => <Field label={label} hint={hint} action={ai(k, label, spec)}><textarea rows={4} className={cx(inputCls, mono && "font-mono text-xs")} value={String(s[k] ?? "")} onChange={(e) => set({ [k]: e.target.value } as Partial<SiteSettingsT>)} /></Field>;
+  const PAGE = " Short paragraphs separated by blank lines. Put any detail the newsroom must add (names, numbers, prices, dates) in [brackets].";
+  const rich = (k: keyof SiteSettingsT, label: string, guide: string) => <div><LabelWithAi label={label}>{ai(k, label, { guide: guide + PAGE }, true)}</LabelWithAi><RichText value={String(s[k] ?? "")} onChange={(h) => set({ [k]: h } as Partial<SiteSettingsT>)} minHeight={160} /></div>;
   return (
     <div>
       <PageHeader title="Settings" icon="Settings2" sub="Identity, pages, search and social settings, and website features." actions={<Button tone="primary" icon="Save" disabled={!dirty} onClick={save}>Save settings</Button>} />
@@ -79,7 +89,7 @@ export function SiteSettings() {
         <div className="grid gap-5 xl:grid-cols-2">
           <Card title="Identity and contact">
             <div className="grid gap-3 sm:grid-cols-2">
-              {text("siteNameBn", "Name (Bangla)")}{text("siteNameEn", "Name (English)")}{text("tagline", "Tagline")}{text("email", "Newsroom email")}{text("phone", "Mobile / phone")}{text("address", "Address")}{text("editor", "Editor")}{text("publisher", "Publisher")}
+              {text("siteNameBn", "Name (Bangla)")}{text("siteNameEn", "Name (English)")}{text("tagline", "Tagline", undefined, { guide: "a short tagline for the news site, under 40 characters." })}{text("email", "Newsroom email")}{text("phone", "Mobile / phone")}{text("address", "Address")}{text("editor", "Editor")}{text("publisher", "Publisher")}
               <Field label="Brand colour"><span className="flex gap-2"><input type="color" aria-label="Brand colour" className="h-9 w-10 rounded border border-slate-200" value={s.brandColor} onChange={(e) => set({ brandColor: e.target.value })} /><input className={cx(inputCls, "font-mono text-xs")} value={s.brandColor} onChange={(e) => set({ brandColor: e.target.value })} /></span></Field>
               <Field label="Hover colour"><span className="flex gap-2"><input type="color" aria-label="Hover colour" className="h-9 w-10 rounded border border-slate-200" value={s.hoverColor} onChange={(e) => set({ hoverColor: e.target.value })} /><input className={cx(inputCls, "font-mono text-xs")} value={s.hoverColor} onChange={(e) => set({ hoverColor: e.target.value })} /></span></Field>
             </div>
@@ -93,7 +103,7 @@ export function SiteSettings() {
             </div>
           </Card>
           <Card title="Pages" className="xl:col-span-2">
-            <div className="grid gap-4">{rich("aboutUs", "About us")}{rich("contactUs", "Contact us")}{rich("terms", "Terms & conditions")}{rich("privacy", "Privacy policy")}{rich("adTariff", "Advertisement price (tariff)")}{rich("commentPolicy", "Comment policy")}{rich("footerInfo", "Footer information")}</div>
+            <div className="grid gap-4">{rich("aboutUs", "About us", "an About us page: who we are, what we cover and our editorial standards.")}{rich("contactUs", "Contact us", "a Contact us page saying how to reach the newsroom, using only the contact details given.")}{rich("terms", "Terms & conditions", "terms and conditions for using a news website, as short numbered points, to be checked by a lawyer.")}{rich("privacy", "Privacy policy", "a privacy policy for a news website (cookies, accounts, newsletters, analytics, readers' rights), to be checked by a lawyer.")}{rich("adTariff", "Advertisement price (tariff)", "an advertisement price page listing the ad positions, with every price left in [brackets]; never invent prices.")}{rich("commentPolicy", "Comment policy", "a comment policy: what is welcome, what is removed (abuse, hate, threats, spam, personal data) and how moderation works.")}{rich("footerInfo", "Footer information", "one or two footer lines with the editor, publisher and address, using only the details given.")}</div>
           </Card>
         </div>
       )}
@@ -101,7 +111,7 @@ export function SiteSettings() {
         <div className="grid gap-5 xl:grid-cols-2">
           <Card title="Search engines">
             <div className="grid gap-3">
-              {text("metaTitle", "Meta title", `${s.metaTitle.length}/60`)}{text("domain", "Domain")}{area("metaDescription", "Meta description", `${s.metaDescription.length}/160`)}{area("metaKeywords", "Keywords", "Separate with commas.")}
+              {text("metaTitle", "Meta title", `${s.metaTitle.length}/60`, { guide: "the homepage SEO title under 60 characters: the site name and what it offers." })}{text("domain", "Domain")}{area("metaDescription", "Meta description", `${s.metaDescription.length}/160`, false, { guide: "the homepage meta description, under 160 characters." })}{area("metaKeywords", "Keywords", "Separate with commas.", false, { guide: "8–12 search keywords for the news site, in Bangla and English.", list: true })}
               {text("googleVerification", "Google Search Console verification")}{text("bingVerification", "Bing verification")}{text("ga4Id", "Google Analytics 4 measurement ID", "e.g. G-XXXXXXX")}
             </div>
           </Card>
