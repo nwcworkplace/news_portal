@@ -263,7 +263,7 @@ export function SocialHub() {
             {(posts.rows ?? []).slice().sort((x, y) => String(y.createdAt).localeCompare(String(x.createdAt))).slice(0, 5).map((x) => {
               const acc = rows.find((a) => a.id === x.account);
               return (
-                <li key={x.id} className="flex items-center gap-3">
+                <li key={x.id} className="flex min-w-0 items-center gap-3">
                   {x.cardRef ? <StoredImage refId={String(x.cardRef)} alt="" className="h-12 w-12 shrink-0" /> : <PlatformBadge p={platformOf(x.platform)} size={48} />}
                   <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{String(x.title)}</p><p className="truncate text-xs text-slate-500">{String(acc?.name ?? x.platform)} · {fmtDT(x.postedAt || x.scheduledAt || x.createdAt)}</p></div>
                   <Pill tone={toneFor(String(x.status))}>{String(x.status)}</Pill>
