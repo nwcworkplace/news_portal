@@ -1,4 +1,4 @@
-import { L, LR, area, dt, num, rel, res, rows, sel, text, url } from "./registry";
+import { L, LR, area, dt, num, rel, res, rows, sel, tags, text, url } from "./registry";
 
 // Messages from reporters (WhatsApp, Messenger, web form) and what the AI made of them.
 export const inboxResources = [
@@ -10,7 +10,7 @@ export const inboxResources = [
       text("summary", "Message", LR), sel("channel", "Channel", ["WhatsApp", "Messenger", "Telegram", "Web", "Simulated"], L), text("from", "From (number / ID)"), text("fromName", "Sender name"), rel("reporter", "Reporter", "authors", L),
       area("text", "Full message"), area("media", "Media (JSON)"), dt("receivedAt", "Received", L), sel("mode", "Mode", ["Manual", "Auto"], L),
       sel("status", "Status", ["Received", "Processing", "Ready for approval", "Published", "Needs info", "Rejected", "Failed"], L),
-      text("story", "Story ID"), url("videoUrl", "Edited video (online)"), text("videoRef", "Edited video (this browser)"), area("transcript", "Transcript"), area("log", "Processing log"), text("provider", "AI used"), text("tipId", "Message ID"), num("mediaCount", "Media files", L),
+      text("story", "Latest story ID"), tags("storyIds", "All AI stories from this message"), area("parts", "Messages in this thread (JSON)"), tags("tipIds", "Message IDs"), dt("lastAt", "Last message at"), area("instructions", "Editor instructions (last run)"), url("videoUrl", "Edited video (online)"), text("videoRef", "Edited video (this browser)"), area("transcript", "Transcript"), area("log", "Processing log"), text("provider", "AI used"), text("tipId", "Message ID"), num("mediaCount", "Media files", L),
     ],
     actions: [{ label: "Reject", set: { status: "Rejected" }, when: ["Received", "Ready for approval", "Needs info", "Failed"], tone: "danger" }, { label: "Process again", set: { status: "Received" }, when: ["Failed", "Rejected", "Needs info"], tone: "primary" }],
     seed: rows(["summary", "channel", "from", "fromName", "reporter", "text", "media", "receivedAt", "mode", "status", "tipId", "mediaCount"], [

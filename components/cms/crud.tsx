@@ -8,7 +8,7 @@ import { can, getResource, type Field as F, type Rec, type Resource } from "@/li
 import { titleOf, useCollection } from "@/lib/store/client";
 import { useSession } from "@/lib/store/session";
 import { Icon } from "./icons";
-import { Button, Card, Drawer, Empty, Field, PageHeader, Pill, cx, fmtDT, inputCls, toast, toneFor } from "./ui";
+import { Button, Card, confirmBox, cx, Drawer, Empty, Field, fmtDT, inputCls, PageHeader, Pill, toast, toneFor } from "./ui";
 
 const PAGE = 25;
 
@@ -185,7 +185,7 @@ export function ResourceList({ rkey, actions }: { rkey: string; actions?: React.
           <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 bg-primary-soft/40 px-3 py-2 text-sm">
             <b>{sel.length} selected</b>
             {statusField?.type === "select" && canEdit && <select aria-label="Set status" className="rounded-lg border border-slate-200 px-2 py-1 text-sm" value="" onChange={async (e) => { for (const id of sel) await update(id, { [r.status!]: e.target.value }); toast(`Updated ${sel.length} records`); setSel([]); }}><option value="">Set {statusField.label.toLowerCase()}…</option>{statusField.options!.map((o) => <option key={o}>{o}</option>)}</select>}
-            {canDelete && <Button size="sm" tone="danger" icon="Trash2" onClick={async () => { if (!confirm(`Delete ${sel.length} records?`)) return; for (const id of sel) await remove(id); toast(`Deleted ${sel.length} records`); setSel([]); }}>Delete</Button>}
+            {canDelete && <Button size="sm" tone="danger" icon="Trash2" onClick={async () => { if (!(await confirmBox(`Delete ${sel.length} records?`, { ok: "Delete", danger: true }))) return; for (const id of sel) await remove(id); toast(`Deleted ${sel.length} records`); setSel([]); }}>Delete</Button>}
             <Button size="sm" tone="ghost" onClick={() => setSel([])}>Clear</Button>
           </div>
         )}
@@ -261,7 +261,7 @@ export function RecordView({ rkey, id }: { rkey: string; id: string }) {
         actions={<>
           {canEdit && r.actions?.filter((a) => !a.when || a.when.includes(String(rec[r.status ?? ""]))).map((a) => <Button key={a.label} tone={a.tone === "danger" ? "danger" : a.tone === "primary" ? "primary" : "secondary"} onClick={async () => { await update(id, a.set); toast(a.label); }}>{a.label}</Button>)}
           {canEdit && <Button icon="PenLine" onClick={() => setEdit(true)}>Edit</Button>}
-          {can(session.role, "delete", r) && <Button tone="danger" icon="Trash2" onClick={async () => { if (!confirm(`Delete "${title}"?`)) return; await remove(id); toast("Deleted"); router.push(`/admin/${rkey}`); }}>Delete</Button>}
+          {can(session.role, "delete", r) && <Button tone="danger" icon="Trash2" onClick={async () => { if (!(await confirmBox(`Delete "${title}"?`, { ok: "Delete", danger: true }))) return; await remove(id); toast("Deleted"); router.push(`/admin/${rkey}`); }}>Delete</Button>}
         </>} />
       <div className="grid gap-5 xl:grid-cols-[1fr_22rem]">
         <Card title="Details" action={<Button size="sm" tone="ghost" icon="Code2" onClick={() => setJson((x) => !x)}>{json ? "Fields" : "API JSON"}</Button>}>

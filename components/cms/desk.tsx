@@ -13,10 +13,10 @@ import { SECTION_NAMES, cardDataFor, pickTemplate, sponsorFor } from "@/lib/soci
 import type { Rec } from "@/lib/store";
 import { data, useCollection } from "@/lib/store/client";
 import { useSession } from "@/lib/store/session";
-import { PLACEMENTS } from "@/lib/store/r-newsroom";
+import { ARTICLE_VIA, PLACEMENTS } from "@/lib/store/r-newsroom";
 import { StoredImage, saveStory } from "./ai-kit";
 import { Icon } from "./icons";
-import { Button, Card, Drawer, Empty, Field, Notice, PageHeader, Pill, Stat, cx, fmtDT, inputCls, toast, toneFor } from "./ui";
+import { Button, Card, confirmBox, cx, Drawer, Empty, Field, fmtDT, inputCls, Notice, PageHeader, Pill, Stat, toast, toneFor } from "./ui";
 
 export const PUB = /Published|Updated|Corrected/;
 const REVIEW = ["Draft", "Submitted", "Under review", "Fact checking", "Legal review", "Revision required", "Approved", "Assigned"];
@@ -96,6 +96,7 @@ export function PostList({ view = "all" }: { view?: View }) {
   const [to, setTo] = useState("");
   const [cat, setCat] = useState("");
   const [ed, setEd] = useState("");
+  const [via, setVia] = useState("");
   const [q, setQ] = useState("");
   const [size, setSize] = useState(25);
   const [page, setPage] = useState(0);
@@ -108,10 +109,11 @@ export function PostList({ view = "all" }: { view?: View }) {
       .filter((a) => (view === "drafts" ? REVIEW.includes(String(a.status)) : view === "all" ? PUB.test(String(a.status)) || a.status === "Scheduled" : PUB.test(String(a.status)) && a.type === (view === "photo" ? "photo" : "video")))
       .filter((a) => !cat || a.section === cat || (Array.isArray(a.categories) && (a.categories as string[]).includes(cat)))
       .filter((a) => !ed || a.edition === ed)
+      .filter((a) => !via || String(a.via || "Staff") === via)
       .filter((a) => (!from || day(when(a)) >= from) && (!to || day(when(a)) <= to))
       .filter((a) => !s || String(a.title).toLowerCase().includes(s) || newsId(a) === s || String(a.id).toLowerCase() === s)
       .sort((x, y) => when(y).localeCompare(when(x)));
-  }, [arts.rows, view, cat, ed, from, to, q]);
+  }, [arts.rows, view, cat, ed, via, from, to, q]);
   const shown = rows.slice(page * size, page * size + size);
   const [title, sub] = VIEW_TITLE[view];
 
@@ -139,6 +141,7 @@ export function PostList({ view = "all" }: { view?: View }) {
           <Field label="To"><input type="date" className={inputCls} value={to} onChange={(e) => { setTo(e.target.value); setPage(0); }} /></Field>
           <Field label="Category"><select className={inputCls} value={cat} onChange={(e) => { setCat(e.target.value); setPage(0); }}><option value="">All categories</option>{SECTIONS.map((s) => <option key={s} value={s}>{secName(s)}</option>)}</select></Field>
           <Field label="Edition"><select className={inputCls} value={ed} onChange={(e) => setEd(e.target.value)}><option value="">Both</option><option value="bn">বাংলা</option><option value="en">English</option></select></Field>
+          <Field label="Came from"><select className={inputCls} value={via} onChange={(e) => { setVia(e.target.value); setPage(0); }}><option value="">All sources</option>{ARTICLE_VIA.map((v) => <option key={v} value={v}>{v}</option>)}</select></Field>
           <div className="min-w-[14rem] flex-1"><Field label="Headline or news ID"><input className={inputCls} value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} placeholder="Search…" /></Field></div>
           <Field label="Rows"><select className={inputCls} value={size} onChange={(e) => { setSize(Number(e.target.value)); setPage(0); }}>{[10, 25, 50, 100].map((n) => <option key={n} value={n}>{n}</option>)}</select></Field>
           <Button icon="Download" onClick={() => csv(rows, view === "drafts" ? "drafts" : "posts")}>Report (CSV)</Button>
@@ -161,7 +164,7 @@ export function PostList({ view = "all" }: { view?: View }) {
                       <td className="max-w-[22rem] px-2 py-3">
                         <Link href={`/admin/stories/${a.id}`} className={cx("font-medium hover:text-primary", a.edition === "bn" && "font-bn")}>{a.shoulder ? <span className="text-red-600">{String(a.shoulder)} • </span> : null}{String(a.title)}</Link>
                         {a.hanger ? <span className="text-violet-700"> • {String(a.hanger)}</span> : null}
-                        <p className="mt-1 text-xs text-slate-500">ID {newsId(a)} · {a.edition === "en" ? "English" : "বাংলা"}{a.priority === "Breaking" ? " · Breaking" : ""}{a.liveStory ? " · Live" : ""}{a.featured ? " · Featured" : ""}{a.editorsPick ? " · Editor's pick" : ""}</p>
+                        <p className="mt-1 text-xs text-slate-500">ID {newsId(a)} · {a.edition === "en" ? "English" : "বাংলা"} · <span className={cx("font-medium", !!a.via && a.via !== "Staff" && "text-violet-700")}>{String(a.via || "Staff")}</span>{a.tipId ? <> · <Link href={`/admin/desk/inbox?tip=${encodeURIComponent(String(a.tipId))}`} className="text-primary hover:underline">reporter message</Link></> : null}{a.priority === "Breaking" ? " · Breaking" : ""}{a.liveStory ? " · Live" : ""}{a.featured ? " · Featured" : ""}{a.editorsPick ? " · Editor's pick" : ""}</p>
                         {locked && <p className="mt-1 text-xs font-semibold text-emerald-700">Editing: {String(a.lockedBy)} · {fmtDT(a.lockedAt)}</p>}
                       </td>
                       <td className="px-2 py-3">{a.placement && a.placement !== "None" ? <span className="rounded bg-red-600 px-2 py-0.5 text-xs font-bold text-white">{PLACE_SHORT[String(a.placement)] ?? String(a.placement)}</span> : <span className="text-slate-300">—</span>}</td>
@@ -479,10 +482,10 @@ export function PullNews() {
       let rec: Rec;
       if (mode === "translate") {
         const t = await aiText("translate", { language: bn ? "bn" : "en", target: bn ? "en" : "bn", text: brief }, { title: `Translate pulled: ${String(p.title).slice(0, 50)}` });
-        rec = await saveStory({ title: t.output.headline, summary: t.output.standfirst, body: t.output.body, edition: bn ? "en" : "bn", section: "international", sources: sourceLine, status: "Draft", origin: "ai" });
+        rec = await saveStory({ title: t.output.headline, summary: t.output.standfirst, body: t.output.body, edition: bn ? "en" : "bn", section: "international", sources: sourceLine, status: "Draft", origin: "ai", via: "Pull news" });
       } else {
         const a = await aiText("article", { language: bn ? "bn" : "en", brief: `Write an original short news story based only on these facts and credit the source. ${brief}`, sources: sourceLine, length: "short" }, { title: `Draft from pulled: ${String(p.title).slice(0, 50)}` });
-        rec = await saveStory({ title: a.output.headline, kicker: a.output.kicker, summary: a.output.standfirst, body: a.output.body, edition: bn ? "bn" : "en", section: a.output.section, tags: a.output.tags, sources: sourceLine, flags: a.output.sensitivity, status: "Draft", origin: "ai" });
+        rec = await saveStory({ title: a.output.headline, kicker: a.output.kicker, summary: a.output.standfirst, body: a.output.body, edition: bn ? "bn" : "en", section: a.output.section, tags: a.output.tags, sources: sourceLine, flags: a.output.sensitivity, status: "Draft", origin: "ai", via: "Pull news" });
       }
       await pulled.update(p.id, { status: mode === "translate" ? "Translated" : "Drafted", draft: rec.id });
       toast("Draft created: an editor must check it before publishing");
@@ -612,7 +615,7 @@ export function SpecialTags() {
                 <Pill tone={toneFor(String(t.status))}>{String(t.status)}</Pill>
                 <Button size="sm" tone="primary" icon="ListChecks" onClick={() => setManage(t)}>Manage stories</Button>
                 <Button size="sm" tone="ghost" icon={t.status === "Active" ? "Pause" : "Play"} onClick={() => tagsC.update(t.id, { status: t.status === "Active" ? "Inactive" : "Active" })}>{t.status === "Active" ? "Deactivate" : "Activate"}</Button>
-                <Button size="sm" tone="ghost" icon="Trash2" aria-label="Delete" onClick={() => confirm(`Delete “${t.title}”?`) && tagsC.remove(t.id)} />
+                <Button size="sm" tone="ghost" icon="Trash2" aria-label="Delete" onClick={async () => (await confirmBox(`Delete “${t.title}”?`, { ok: "Delete", danger: true })) && tagsC.remove(t.id)} />
               </li>
             );
           })}

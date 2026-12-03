@@ -11,7 +11,7 @@ import { RichText } from "./rich-text";
 import { setSession, useSession } from "@/lib/store/session";
 import { Icon } from "./icons";
 import { useAiStatus } from "./shell";
-import { Button, Card, Field, Notice, PageHeader, Pill, Tabs, cx, inputCls, toast } from "./ui";
+import { Button, Card, confirmBox, cx, Field, inputCls, Notice, PageHeader, Pill, Tabs, toast } from "./ui";
 
 export function RolesMatrix() {
   const groups = GROUP_ORDER.map((g) => resources.find((r) => r.group === g)).filter(Boolean) as Resource[];
@@ -138,7 +138,7 @@ function FeaturesTab({ s, set }: { s: SiteSettingsT; set: (p: Partial<SiteSettin
       </Card>
       <Card title="Demo data">
         <p className="text-sm text-slate-600">Everything you created in this browser (stories, posts, settings) can be cleared to start again with the sample data.</p>
-        <Button className="mt-3" tone="danger" icon="RefreshCw" onClick={() => { if (confirm("Reset all demo data in this browser?")) { resetDemoData(); toast("Demo data reset"); } }}>Reset demo data</Button>
+        <Button className="mt-3" tone="danger" icon="RefreshCw" onClick={async () => { if (await confirmBox("Reset all demo data in this browser?", { ok: "Reset", danger: true })) { resetDemoData(); toast("Demo data reset"); } }}>Reset demo data</Button>
       </Card>
     </div>
   );

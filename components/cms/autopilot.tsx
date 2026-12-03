@@ -42,12 +42,12 @@ async function writeAndFile(brief: string, opts: { lang: "bn" | "en"; section: s
   const art = r.output;
   const d = publishDecision({ section: art.section, topic: opts.topic, sensitivity: art.sensitivity, confidence: art.confidence, settings: opts.settings });
   const pic = await pictureFor(art, opts.lang, opts.image, opts.settings);
-  await saveStory({ title: art.headline, kicker: art.kicker, summary: art.standfirst, body: art.body, edition: opts.lang, section: art.section, tags: art.tags, district: art.district, seoTitle: art.seoTitle, metaDescription: art.metaDescription, slug: art.slug, ...pic, sources: opts.sources, flags: art.sensitivity, status: d.auto ? "Published" : "Submitted", origin: "ai" });
+  await saveStory({ title: art.headline, kicker: art.kicker, summary: art.standfirst, body: art.body, edition: opts.lang, section: art.section, tags: art.tags, district: art.district, seoTitle: art.seoTitle, metaDescription: art.metaDescription, slug: art.slug, ...pic, sources: opts.sources, flags: art.sensitivity, status: d.auto ? "Published" : "Submitted", origin: "ai", via: "Autopilot" });
   log(`${d.auto ? "✓ Published" : "⏸ Sent for review"}: ${art.headline} — ${d.reason}`);
   return d.auto ? "published" : "held";
 }
 
-async function runPipeline(p: Rec, settings: AiSettings, log: Log): Promise<Result> {
+export async function runPipeline(p: Rec, settings: AiSettings, log: Log): Promise<Result> {
   const res: Result = { drafts: 0, published: 0, held: 0, summary: "" };
   const steps = (p.steps as string[]) ?? [];
   const articles = await data.list("articles");
@@ -82,7 +82,7 @@ async function runPipeline(p: Rec, settings: AiSettings, log: Log): Promise<Resu
       const todo = articles.filter((a) => a.edition === "bn" && a.origin && isPub(a) && !articles.some((b) => b.counterpart === a.id)).slice(0, 2);
       for (const a of todo) {
         const t = await aiText("translate", { language: "bn", target: "en", text: text(a) }, { title: `Translate: ${a.title}` });
-        await saveStory({ title: t.output.headline, summary: t.output.standfirst, body: t.output.body, edition: "en", section: String(a.section), imageRef: String(a.imageRef ?? ""), status: "Submitted", origin: "ai", counterpart: a.id });
+        await saveStory({ title: t.output.headline, summary: t.output.standfirst, body: t.output.body, edition: "en", section: String(a.section), imageRef: String(a.imageRef ?? ""), status: "Submitted", origin: "ai", via: "Autopilot", counterpart: a.id });
         res.drafts++; res.held++;
         log(`⏸ English version for review: ${t.output.headline}`);
       }

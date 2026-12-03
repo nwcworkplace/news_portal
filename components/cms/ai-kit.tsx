@@ -38,6 +38,12 @@ export function StoredImage({ refId, alt, className }: { refId?: string | null; 
   return <img src={url} alt={alt} className={`rounded-xl object-cover ${className ?? ""}`} />;
 }
 
+export function StoredVideo({ refId, className }: { refId?: string | null; className?: string }) {
+  const url = useFileUrl(refId);
+  if (!url) return null;
+  return <video src={url} controls playsInline className={`w-full rounded-xl bg-black ${className ?? ""}`} />;
+}
+
 export function StoredAudio({ refId }: { refId?: string | null }) {
   const url = useFileUrl(refId);
   if (!url) return null;
@@ -48,6 +54,8 @@ export type StoryDraft = {
   title: string; kicker?: string; summary?: string; body: string[]; edition: "bn" | "en"; section: string; tags?: string[]; district?: string;
   seoTitle?: string; metaDescription?: string; slug?: string; imageRef?: string; imageAlt?: string; imageCredit?: string; audioRef?: string; sources?: string; flags?: string[];
   status?: string; origin?: string; counterpart?: string;
+  /** Where the post came from: Staff, AI Writer, Autopilot, Reporter inbox, Pull news, Translation. */
+  via?: string;
 };
 
 /** Saves a story into Articles (the editor, queue and public site all read from there). */
@@ -57,7 +65,7 @@ export async function saveStory(d: StoryDraft) {
     title: d.title, edition: d.edition, section: d.section || "national", type: "news", author: `${s.name}${d.origin === "ai" ? " (AI-assisted)" : ""}`, district: d.district ?? "",
     status: d.status ?? "Draft", priority: "Normal", flags: d.flags ?? [], publishAt: d.status === "Published" ? new Date().toISOString().slice(0, 16) : "",
     kicker: d.kicker ?? "", summary: d.summary ?? "", body: d.body.join("\n\n"), tags: d.tags ?? [], seoTitle: d.seoTitle ?? "", metaDescription: d.metaDescription ?? "", slug: d.slug ?? "",
-    imageRef: d.imageRef ?? "", imageAlt: d.imageAlt ?? "", imageCredit: d.imageCredit ?? "", audioRef: d.audioRef ?? "", videoRef: "", sources: d.sources ?? "", aiAssisted: d.origin === "ai", origin: d.origin ?? "newsroom", views: 0, counterpart: d.counterpart ?? "",
+    imageRef: d.imageRef ?? "", imageAlt: d.imageAlt ?? "", imageCredit: d.imageCredit ?? "", audioRef: d.audioRef ?? "", videoRef: "", sources: d.sources ?? "", aiAssisted: d.origin === "ai", origin: d.origin ?? "newsroom", via: d.via ?? (d.origin === "reporter" ? "Reporter inbox" : d.origin === "ai" ? "AI Writer" : "Staff"), views: 0, counterpart: d.counterpart ?? "",
   });
 }
 
