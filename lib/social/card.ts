@@ -14,11 +14,13 @@ export type CardTemplate = {
 
 /** Sponsor strip (995×100) printed under the card. */
 export type CardSponsor = { image?: string | null; text?: string; title?: string };
-export type CardData = { headline: string; category?: string; date?: string; photo?: string | null; lang: "bn" | "en"; breaking?: boolean; sponsor?: CardSponsor | null };
+export type CardData = { headline: string; category?: string; date?: string; photo?: string | null; lang: "bn" | "en"; breaking?: boolean; sponsor?: CardSponsor | null;
+  /** One or two sentences under the headline (True News layout). */
+  summary?: string };
 
 export const DEFAULT_TEMPLATE: CardTemplate = {
-  size: "Square 1080×1080", layout: "Classic", primary: "#D40000", accent: "#FFD400", ink: "#111111", paper: "#FFFFFF",
-  fontScale: 100, overlay: 0, logo: "Top left", showCategory: true, showDate: true, showWebsite: true, footer: "truenews.press", badge: "",
+  size: "Portrait 1080×1350", layout: "True News", primary: "#D7141A", accent: "#FFFFFF", ink: "#FFFFFF", paper: "#D7141A",
+  fontScale: 100, overlay: 0, logo: "Bottom left", showCategory: true, showDate: true, showWebsite: true, footer: "www.truenews.press", badge: "",
 };
 
 export function toTemplate(r: Record<string, unknown> | undefined | null): CardTemplate {
@@ -215,6 +217,145 @@ function footer(ctx: CanvasRenderingContext2D, t: CardTemplate, d: CardData, x: 
   }
 }
 
+/** White True News wordmark (no box) with the web address under it, as in the house photocard. */
+function wordmark(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, color = "#fff") {
+  ctx.fillStyle = color;
+  ctx.textBaseline = "alphabetic";
+  ctx.textAlign = "left";
+  ctx.font = `300 ${78 * s}px Outfit, Arial, sans-serif`;
+  ctx.fillText("True", x - 4 * s, y + 62 * s);
+  ctx.font = `800 ${80 * s}px Outfit, Arial, sans-serif`;
+  ctx.fillText("News.", x - 4 * s, y + 124 * s);
+  ctx.font = `600 ${21 * s}px Inter, Arial, sans-serif`;
+  ctx.fillText("truenews.press", x + 30 * s, y + 152 * s);
+}
+
+/** Faint globe lines on the red panel (latitudes and longitudes), clipped to the panel. */
+function globe(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, s: number) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  const cx = x + w * 0.5;
+  const cy = y + h * 0.62;
+  const R = Math.max(w, h) * 0.72;
+  ctx.strokeStyle = "rgba(255,255,255,.075)";
+  ctx.lineWidth = 2.2 * s;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.stroke();
+  for (const lat of [-60, -35, -12, 12, 35, 60]) {
+    const ly = cy + R * Math.sin((lat * Math.PI) / 180);
+    const rx = R * Math.cos((lat * Math.PI) / 180);
+    ctx.beginPath();
+    ctx.ellipse(cx, ly, rx, rx * 0.14, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  for (const lon of [20, 45, 70]) {
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, R * Math.sin((lon * Math.PI) / 180), R, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - R);
+  ctx.lineTo(cx, cy + R);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** Wraps text to at most `max` lines, ending the last one with "…" when it is cut. */
+function clampLines(ctx: CanvasRenderingContext2D, text: string, maxW: number, max: number) {
+  const lines = wrap(ctx, text, maxW);
+  if (lines.length <= max) return lines;
+  const out = lines.slice(0, max);
+  let last = out[max - 1];
+  while (last.length > 1 && ctx.measureText(`${last}…`).width > maxW) last = last.slice(0, -1).trimEnd();
+  out[max - 1] = `${last}…`;
+  return out;
+}
+
+/**
+ * The house True News photocard: photo on top, red panel with faint globe lines, a white rounded frame
+ * around the story, an underlined section, a large headline and the standfirst, then a footer band
+ * with the wordmark, the website and the date.
+ */
+function drawTrueNews(ctx: CanvasRenderingContext2D, t: CardTemplate, d: CardData, img: HTMLImageElement | null, W: number, H: number, badge: string) {
+  const wide = W / H > 1.4;
+  const s = (wide ? H / 1000 : W / 1280);
+  const k = (t.fontScale || 100) / 100;
+  const red = t.primary || "#D7141A";
+  const ink = readable(t.ink || "#FFFFFF", red, 4.5);
+  const footH = (wide ? 150 : 222) * s;
+  const lineY = H - footH;
+  // Photo and panel
+  const photoW = wide ? W * 0.46 : W;
+  const photoH = wide ? lineY : H > W * 1.5 ? H * 0.46 : H > W ? H * 0.455 : H * 0.4;
+  ctx.fillStyle = red;
+  ctx.fillRect(0, 0, W, H);
+  globe(ctx, wide ? photoW : 0, wide ? 0 : photoH, wide ? W - photoW : W, (wide ? lineY : lineY - photoH), s);
+  cover(ctx, img, 0, 0, photoW, photoH, ["#1f2937", red]);
+  shade(ctx, 0, 0, photoW, photoH, t.overlay, 0.5);
+  // Frame
+  const fx = wide ? photoW * 0.06 : 97 * s;
+  const fy = (wide ? 40 : 85) * s;
+  const fw = W - fx * 2;
+  const fh = lineY - (wide ? 45 : 125) * s - fy;
+  ctx.strokeStyle = "rgba(255,255,255,.95)";
+  ctx.lineWidth = 3 * s;
+  roundRect(ctx, fx, fy, fw, fh, 46 * s);
+  ctx.stroke();
+  // Text
+  const tx = wide ? photoW + 50 * s : 135 * s;
+  const tw = (wide ? W - fx - 40 * s : fx + fw - 40 * s) - tx;
+  let y = (wide ? fy + 40 * s : photoH + 22 * s);
+  const bottom = fy + fh - (wide ? 35 : 22) * s;
+  if (t.showCategory && d.category) {
+    const px = 34 * s;
+    ctx.font = smallFont(d.lang, px, 600);
+    ctx.fillStyle = ink;
+    ctx.textBaseline = "top";
+    ctx.fillText(d.category, tx, y);
+    const cw = ctx.measureText(d.category).width;
+    ctx.fillRect(tx, y + px * 1.32, cw, Math.max(2, 2.6 * s));
+    y += px * 1.75;
+  }
+  // Standfirst: up to 3 lines (2 on short cards), measured first so the headline gets the rest.
+  const sumPx = (wide ? 30 : 38) * s;
+  const sumLh = sumPx * 1.36;
+  ctx.font = smallFont(d.lang, sumPx, 500);
+  const sum = d.summary?.trim() ? clampLines(ctx, d.summary.trim(), tw, H > W ? 3 : 2) : [];
+  const sumH = sum.length ? sum.length * sumLh + 12 * s : 0;
+  const f = fitText(ctx, d.headline, d.lang, tw, bottom - y - sumH, (wide ? 64 : 92) * s * k, 1.24);
+  drawLines(ctx, f, tx, y, ink);
+  y += f.lines.length * f.lh + 12 * s;
+  if (sum.length) {
+    ctx.font = smallFont(d.lang, sumPx, 500);
+    ctx.fillStyle = ink === "#FFFFFF" || ink === "#ffffff" ? "rgba(255,255,255,.96)" : ink;
+    ctx.textBaseline = "top";
+    sum.forEach((l, i) => ctx.fillText(l, tx, y + i * sumLh));
+  }
+  if (badge) chip(ctx, badge, fx + 38 * s, fy + 34 * s, 30 * s, "#111111", "#FFFFFF", d.lang);
+  // Footer band
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, lineY, W, Math.max(3, 5 * s));
+  const fs = wide ? s * 0.72 : s;
+  if (t.logo !== "Hidden") wordmark(ctx, (wide ? 60 : 120) * s, lineY + (footH - 152 * fs) / 2 - 6 * fs, fs);
+  const rx = W - (wide ? 60 : 105) * s;
+  ctx.textAlign = "right";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#FFFFFF";
+  const mid = lineY + footH / 2;
+  if (t.showWebsite && t.footer) {
+    ctx.font = `700 ${30 * fs}px Inter, Arial, sans-serif`;
+    ctx.fillText(t.footer, rx, mid + (t.showDate && d.date ? 0 : 10 * fs));
+  }
+  if (t.showDate && d.date) {
+    ctx.font = smallFont(d.lang, 25 * fs, 500);
+    ctx.fillText(`${d.lang === "bn" ? "তারিখ" : "Date"}: ${d.date}`, rx, mid + 36 * fs);
+  }
+  ctx.textAlign = "left";
+}
+
 /* ---------- layouts ---------- */
 
 async function renderBase(tplIn: Partial<CardTemplate>, d: CardData): Promise<HTMLCanvasElement> {
@@ -237,6 +378,9 @@ async function renderBase(tplIn: Partial<CardTemplate>, d: CardData): Promise<HT
   ctx.fillRect(0, 0, W, H);
 
   switch (t.layout) {
+    case "True News":
+      drawTrueNews(ctx, t, d, img, W, H, badge);
+      break;
     case "Breaking": {
       cover(ctx, img, 0, 0, W, H, fb);
       shade(ctx, 0, 0, W, H, Math.max(45, t.overlay), 0.2);

@@ -29,6 +29,39 @@ function hash(t: string) {
   for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
   return h;
 }
+/** Demo stand-in for one field ("Generate with AI"): built from the context lines the admin sends. */
+function demoField(i: TextInputT) {
+  const lang = i.language;
+  // Settings lines (section, district, edition…) are facts for a real AI, not text to copy.
+  const lines = i.text.split("\n").filter((l) => !/^(Section|District|Edition|Content type|Type|Priority|Status|Language|Domain|Email|Phone)\s*:/i.test(l)).map((l) => l.replace(/^[A-Za-z][\w /&()'’-]{0,40}:\s*/, "").trim()).filter(Boolean);
+  const ctx = lines.join(" ").trim() || B(lang, "নতুন উন্নয়ন প্রকল্পের কাজ শুরু হয়েছে।", "Work has begun on a new development project.");
+  const ss = sentences(ctx);
+  const lead = ss[0] ?? ctx;
+  const head = clip(lead.replace(/[.।?!]$/, ""), 68);
+  const m = i.mode.toLowerCase();
+  const max = Number(/under (\d+) characters/.exec(i.extra)?.[1]) || 0;
+  const fit = (t: string, n: number) => clip(t, max || n);
+  if (/items in values/.test(i.extra)) {
+    const words = head.split(/[\s,;:।]+/).filter((w) => w.length > 3).slice(0, 3);
+    const base = B(lang, "বাংলাদেশ,সর্বশেষ খবর,ট্রু নিউজ,স্থানীয় খবর", "bangladesh,latest news,true news,local news").split(",");
+    return { value: "", values: [...new Set([...words, ...base])].slice(0, 7) };
+  }
+  let value: string;
+  if (m.includes("slug")) value = slugify(head);
+  else if (/alt|photo caption|image/.test(m)) value = B(lang, `প্রতীকী ছবি: ${firstWords(lead, 6)}`, `Illustration: ${firstWords(lead, 6)}`);
+  else if (m.includes("question")) value = B(lang, `${firstWords(lead, 8)} — আপনি কি একমত?`, `Do you agree: ${firstWords(lead, 8)}?`);
+  else if (/seo title|meta title/.test(m)) value = clip(head, 58);
+  else if (/meta description|seo description/.test(m)) value = clip(ss.slice(0, 2).join(" ") || ctx, 150);
+  else if (/shoulder|kicker/.test(m)) value = B(lang, "সর্বশেষ", "Latest");
+  else if (m.includes("hanger")) value = fit(firstWords(ss[1] ?? lead, 6), 60);
+  else if (/about|contact|terms|privacy|policy|tariff|footer/.test(m))
+    value = [B(lang, "ট্রু নিউজ বাংলা ও ইংরেজিতে বাংলাদেশ ও বিশ্বের যাচাই করা খবর প্রকাশ করে।", "True News publishes verified news from Bangladesh and the world in Bangla and English."), B(lang, `[${i.mode}: এখানে প্রতিষ্ঠানের নিজস্ব তথ্য, নাম, ঠিকানা ও নিয়ম যোগ করুন।]`, `[${i.mode}: add the newsroom's own details, names, address and rules here.]`), NOTE[lang]].join("\n\n");
+  else if (/body|content|script/.test(m)) value = [lead, ...(ss.slice(1, 4).length ? ss.slice(1, 4) : [B(lang, "বিস্তারিত যাচাই চলছে।", "Details are being verified.")]), NOTE[lang]].join("\n\n");
+  else if (/title|headline|name|subject|tagline|button|cta|card/.test(m)) value = fit(head, 68);
+  else value = fit(ss.slice(0, 2).join(" ") || ctx, 220);
+  return { value, values: [] };
+}
+
 const NOTE = { bn: "(ডেমো লেখা — এআই সংযুক্ত হলে আসল লেখা তৈরি হবে।)", en: "(Demo text — connect an AI provider for real writing.)" };
 
 export function demoText<T extends TaskName>(task: T, i: TextInputT): TaskOutput<T> {
@@ -117,6 +150,7 @@ export function demoText<T extends TaskName>(task: T, i: TextInputT): TaskOutput
       thumbnailText: clip(head, 30),
     },
     image_prompt: { prompt: `${i.extra || "Editorial illustration"}: ${firstWords(lead, 16)}. Symbolic, no text, no real people, no logos.`, alt: B(lang, `প্রতীকী ছবি: ${firstWords(lead, 6)}`, `Illustration: ${firstWords(lead, 6)}`) },
+    field: demoField(i),
     ad_copy: { variants: [[B(lang, "আজই শুরু করুন", "Start today"), B(lang, "সহজে, নিরাপদে", "Simple and safe")], [B(lang, "বিশেষ অফার", "Special offer"), B(lang, "সীমিত সময়ের জন্য", "For a limited time")], [B(lang, "আরও জানুন", "Learn more"), B(lang, "আপনার জন্য তৈরি", "Made for you")]].map(([h, b]) => ({ headline: clip(`${h} — ${firstWords(src, 3)}`, 38), body: clip(`${b}. ${firstWords(src, 8)}`, 88), cta: B(lang, "জানুন", "Learn more") })) },
   };
   return out[task] as TaskOutput<T>;

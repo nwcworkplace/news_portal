@@ -8,14 +8,68 @@ import type { Rec } from "@/lib/store";
 import { data, useCollection } from "@/lib/store/client";
 import { renderCard, toTemplate, type CardData, type CardTemplate } from "@/lib/social/card";
 import { SECTION_NAMES, cardDataFor, matchingAccounts, pickTemplate, postNow, shareStory, socialStatus, startSocialAutopilot, writeCaptions, type Captions, type SocialStatus, type StorySocial } from "@/lib/social/client";
+import { areaLabel, guessArea, isLocal } from "@/lib/social/area";
+import { divisions as DIVISIONS } from "@/lib/data";
 import { CAPTION_STYLES, CARD_LAYOUTS, CARD_SIZES, DELAYS, LINK_PLACEMENTS, PLATFORM_LIST, platformOf, type Platform, type PlatformId } from "@/lib/social/platforms";
 import { StoredImage } from "./ai-kit";
 import { Icon } from "./icons";
 import { Button, Card, confirmBox, cx, Drawer, Empty, Field, fmtDT, inputCls, Notice, PageHeader, Pill, Stat, Tabs, toast, toneFor } from "./ui";
+import { contextLines, GenerateWithAi, specOf } from "./ai-field";
 
 const SECTIONS = Object.keys(SECTION_NAMES).filter((s) => s !== "law-crime");
 
 /* ---------- small pieces ---------- */
+
+/** "Page", "channel", "board" or "account", the word each network uses. */
+export function noun(p?: Platform, n = 1) {
+  const w = p?.id === "facebook" || p?.id === "linkedin" ? "Page" : p?.id === "youtube" || p?.id === "telegram" ? "channel" : p?.id === "pinterest" ? "board" : "account";
+  return n === 1 ? w : `${w}s`;
+}
+
+type Area = { divisions: string[]; districts: string[] };
+const listOf = (v: unknown) => (Array.isArray(v) ? (v as unknown[]).map(String).filter(Boolean) : []);
+const areaOf = (a: Record<string, unknown>): Area => ({ divisions: listOf(a.divisions), districts: listOf(a.districts) });
+
+/** Language of a Page from its name: Bangla letters → Bangla, "English" → English, otherwise both. */
+function guessEdition(name: string) {
+  if (/[\u0980-\u09FF]/.test(name)) return "Bangla";
+  return /english|\ben\b/i.test(name) ? "English" : "Both";
+}
+
+/** The part of the country an account covers: the whole country, divisions, or districts. */
+function AreaPicker({ value, onChange, label = "Area this account covers" }: { value: Area; onChange: (v: Area) => void; label?: string }) {
+  const [mode, setMode] = useState<"country" | "division" | "district">(value.districts.length ? "district" : value.divisions.length ? "division" : "country");
+  const pick = (m: typeof mode) => { setMode(m); onChange({ divisions: [], districts: [] }); };
+  const districtName = (slug: string) => DIVISIONS.flatMap((d) => d.districts).find((x) => x.slug === slug)?.name.en ?? slug;
+  return (
+    <div className="grid gap-2">
+      <Field label={label} hint={mode === "country" ? "Gets every story that matches the other rules." : "Only stories from this area are posted (set the division and district on the story)."}>
+        <select className={inputCls} value={mode} onChange={(e) => pick(e.target.value as typeof mode)}>
+          <option value="country">Whole country (national Page)</option>
+          <option value="division">Divisions</option>
+          <option value="district">Districts</option>
+        </select>
+      </Field>
+      {mode === "division" && (
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Divisions">
+          {DIVISIONS.map((d) => {
+            const on = value.divisions.includes(d.slug);
+            return <button key={d.slug} type="button" aria-pressed={on} onClick={() => onChange({ divisions: on ? value.divisions.filter((x) => x !== d.slug) : [...value.divisions, d.slug], districts: [] })} className={cx("rounded-full border px-2.5 py-1 text-xs", on ? "border-primary bg-primary-soft text-primary-ink" : "border-slate-200 text-slate-600")}>{d.name.en}</button>;
+          })}
+        </div>
+      )}
+      {mode === "district" && (
+        <div className="grid gap-2">
+          <select aria-label="Add a district" className={inputCls} value="" onChange={(e) => { const v = e.target.value; if (v && !value.districts.includes(v)) onChange({ divisions: [], districts: [...value.districts, v] }); }}>
+            <option value="">Add a district…</option>
+            {DIVISIONS.map((d) => <optgroup key={d.slug} label={`${d.name.en} division`}>{d.districts.map((x) => <option key={x.slug} value={x.slug} disabled={value.districts.includes(x.slug)}>{x.name.en} · {x.name.bn}</option>)}</optgroup>)}
+          </select>
+          {value.districts.length > 0 && <div className="flex flex-wrap gap-1.5">{value.districts.map((x) => <span key={x} className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-xs text-primary-ink">{districtName(x)}<button type="button" aria-label={`Remove ${districtName(x)}`} onClick={() => onChange({ divisions: [], districts: value.districts.filter((y) => y !== x) })}><Icon name="X" size={12} /></button></span>)}</div>}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function PlatformBadge({ p, size = 28 }: { p?: Platform; size?: number }) {
   if (!p) return null;
@@ -67,7 +121,7 @@ function useSocialStatus() {
   return s;
 }
 
-const SAMPLE: Record<string, unknown> = { id: "sample", title: "উপকূলে ঘূর্ণিঝড় সতর্কসংকেত, খোলা হচ্ছে আশ্রয়কেন্দ্র", section: "national", edition: "bn", priority: "Normal", summary: "", tags: ["ঘূর্ণিঝড়"], publishAt: "2026-12-01T07:40" };
+const SAMPLE: Record<string, unknown> = { id: "sample", title: "উপকূলে ঘূর্ণিঝড় সতর্কসংকেত, খোলা হচ্ছে আশ্রয়কেন্দ্র", section: "national", edition: "bn", priority: "Normal", summary: "উপকূলের ১২ জেলায় ৭ নম্বর বিপৎসংকেত দেখাতে বলা হয়েছে। ঝুঁকিপূর্ণ এলাকার মানুষকে আজ সন্ধ্যার মধ্যে আশ্রয়কেন্দ্রে নেওয়ার কাজ চলছে।", tags: ["ঘূর্ণিঝড়"], publishAt: "2026-12-01T07:40" };
 
 /** Runs auto-share and the scheduled-post queue while the admin is open. */
 export function SocialAutopilotRunner() {
@@ -86,6 +140,7 @@ export function SocialHub() {
   const [connect, setConnect] = useState<Platform | null>(null);
   const [edit, setEdit] = useState<Rec | null>(null);
   const [flash, setFlash] = useState<{ tone: "good" | "bad"; text: string } | null>(null);
+  const [found, setFound] = useState<Found[] | null>(null);
   const handled = useRef(false);
 
   // Coming back from "Connect with …": the sealed connections are in the URL fragment.
@@ -100,21 +155,19 @@ export function SocialHub() {
     if (err) return setFlash({ tone: "bad", text: err });
     const raw = params.get("connected");
     if (!raw) return;
-    (async () => {
-      try {
-        const list = JSON.parse(atob(raw.replace(/-/g, "+").replace(/_/g, "/"))) as { platform: PlatformId; name: string; handle: string; externalId: string; tokenSealed: string }[];
-        for (const a of list) await saveConnection(a, accounts.rows ?? []);
-        setFlash({ tone: "good", text: `${list.length} account${list.length > 1 ? "s" : ""} connected: ${list.map((a) => a.name).join(", ")}. Auto-share is on; adjust the rules below.` });
-      } catch {
-        setFlash({ tone: "bad", text: "Could not read the connection. Try again." });
-      }
-    })();
+    try {
+      // Every Page / channel the sign-in can post to: the editor ticks the ones to add in a pop-up.
+      setFound(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(raw.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)))) as Found[]);
+    } catch {
+      setFlash({ tone: "bad", text: "Could not read the connection. Try again." });
+    }
   }, [accounts.rows]);
 
   const rows = accounts.rows ?? [];
   const today = new Date().toISOString().slice(0, 10);
   const postsToday = (posts.rows ?? []).filter((p) => String(p.postedAt || p.createdAt).slice(0, 10) === today && ["Posted", "Simulated"].includes(String(p.status))).length;
   const failed = (posts.rows ?? []).filter((p) => p.status === "Failed").length;
+  const groups = [...PLATFORM_LIST.map((p) => ({ p: p as Platform | undefined, items: rows.filter((a) => platformOf(a.platform)?.id === p.id) })), { p: undefined, items: rows.filter((a) => !platformOf(a.platform)) }].filter((g) => g.items.length);
   const latest = (articles.rows ?? []).filter((a) => a.status === "Published").sort((a, b) => String(b.publishAt || b.updatedAt).localeCompare(String(a.publishAt || a.updatedAt)))[0];
 
   return (
@@ -135,7 +188,7 @@ export function SocialHub() {
       </div>
 
       <Card title="Connect an account" className="mb-5">
-        <p className="mb-3 text-sm text-slate-600">Connect as many accounts as you like, including several Pages on the same network. Each one gets its own rules.</p>
+        <p className="mb-3 text-sm text-slate-600">Connect as many accounts as you like on every network: for example 5 Facebook Pages (your national Page and district Pages) and 2 YouTube channels. Each one has its own rules and area, and new stories post to every matching account automatically.</p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
           {PLATFORM_LIST.map((p) => {
             const n = rows.filter((a) => a.platform === p.label).length;
@@ -143,7 +196,8 @@ export function SocialHub() {
               <button key={p.id} type="button" onClick={() => setConnect(p)} className="flex flex-col items-start gap-2 rounded-xl border border-slate-200 bg-white p-3 text-left hover:border-primary hover:bg-primary-soft/40">
                 <PlatformBadge p={p} size={32} />
                 <span className="text-sm font-semibold">{p.label}</span>
-                <span className="text-xs text-slate-500">{n ? `${n} connected` : "Not connected"}{status?.platforms[p.id]?.oauth ? " · sign-in ready" : ""}</span>
+                <span className="text-xs text-slate-500">{n ? `${n} ${noun(p, n)} connected` : "Not connected"}{status?.platforms[p.id]?.oauth ? " · sign-in ready" : ""}</span>
+                <span className="mt-auto inline-flex items-center gap-1 text-xs font-medium text-primary"><Icon name="Plus" size={12} />{n ? `Add another ${noun(p)}` : `Connect a ${noun(p)}`}</span>
               </button>
             );
           })}
@@ -152,8 +206,18 @@ export function SocialHub() {
 
       <Card title="Accounts and auto-share rules" pad={false}>
         {accounts.rows === null ? <p className="p-5 text-sm text-slate-500">Loading…</p> : rows.length === 0 ? <div className="p-5"><Empty icon="Plug" title="No accounts yet">Connect your first Page or channel above.</Empty></div> : (
-          <ul className="divide-y divide-slate-100">
-            {rows.map((a) => {
+          <div className="divide-y divide-slate-200">
+            {groups.map(({ p, items }) => (
+              <section key={p?.id ?? "other"} aria-label={`${p?.label ?? "Other"} accounts`}>
+                <div className="flex flex-wrap items-center gap-2 bg-slate-50 px-5 py-2.5">
+                  <PlatformBadge p={p} size={22} />
+                  <h3 className="text-sm font-semibold">{p?.label ?? "Other"}</h3>
+                  <Pill>{items.length} {noun(p, items.length)}</Pill>
+                  <span className="text-xs text-slate-500">{items.filter((a) => a.autoShare && a.status !== "Paused").length} auto-sharing{items.some(isLocal) ? ` · ${items.filter(isLocal).length} local` : ""}</span>
+                  {p && <Button size="sm" tone="ghost" icon="Plus" className="ml-auto" onClick={() => setConnect(p)}>Add another {noun(p)}</Button>}
+                </div>
+                <ul className="divide-y divide-slate-100">
+            {items.map((a) => {
               const p = platformOf(a.platform);
               const tpl = pickTemplate(templates.rows ?? [], a.template);
               const secs = Array.isArray(a.sections) && (a.sections as string[]).length ? (a.sections as string[]).map((s) => SECTION_NAMES[s]?.en ?? s).join(", ") : "All sections";
@@ -161,7 +225,7 @@ export function SocialHub() {
                 <li key={a.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
                   <PlatformBadge p={p} size={36} />
                   <div className="min-w-[14rem] flex-1">
-                    <p className="font-semibold">{String(a.name)}</p>
+                    <p className="flex flex-wrap items-center gap-2 font-semibold">{String(a.name)}<Pill tone={isLocal(a) ? "info" : "neutral"} className="font-normal"><Icon name="MapPin" size={12} />{areaLabel(a)}</Pill></p>
                     <p className="text-xs text-slate-500">{String(a.handle || p?.label)} · {String(a.edition)} · {secs}{a.breakingOnly ? " · breaking only" : ""}</p>
                     <p className="mt-0.5 text-xs text-slate-500">Card: {String(tpl?.name ?? "default")} · {String(a.delay || "Immediately")} · captions: {String(a.captionStyle || "Standard news")} · link: {String(a.linkPlacement || "In caption")}</p>
                   </div>
@@ -173,16 +237,19 @@ export function SocialHub() {
                 </li>
               );
             })}
-          </ul>
+                </ul>
+              </section>
+            ))}
+          </div>
         )}
       </Card>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-2">
+      <div className="mt-5 grid gap-5 lg:grid-cols-2 [&>*]:min-w-0">
         <Card title="How auto-share works">
           <ol className="grid gap-3 text-sm text-slate-700">
             {[
               ["Rocket", "A story is published", "From the editor, the approval queue, AI Writer or Autopilot."],
-              ["Filter", "Accounts are matched", "By edition, section, breaking-only and daily limits, or the accounts chosen in the story editor."],
+              ["Filter", "Accounts are matched", "By edition, section, area (district and division Pages only get their area's stories), breaking-only and daily limits, or the accounts chosen in the story editor."],
               ["Sparkles", "AI writes the captions", "One per network (Facebook, Instagram, X, LinkedIn, Threads, Telegram, Pinterest) in your caption style, plus hashtags."],
               ["Palette", "The photocard is drawn", "Story photo, headline, section, date and logo on the account's template."],
               ["Send", "Posted or scheduled", "Straight away or after the account's delay. Failures are logged and can be retried."],
@@ -196,7 +263,7 @@ export function SocialHub() {
             {(posts.rows ?? []).slice().sort((x, y) => String(y.createdAt).localeCompare(String(x.createdAt))).slice(0, 5).map((x) => {
               const acc = rows.find((a) => a.id === x.account);
               return (
-                <li key={x.id} className="flex items-center gap-3">
+                <li key={x.id} className="flex min-w-0 items-center gap-3">
                   {x.cardRef ? <StoredImage refId={String(x.cardRef)} alt="" className="h-12 w-12 shrink-0" /> : <PlatformBadge p={platformOf(x.platform)} size={48} />}
                   <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{String(x.title)}</p><p className="truncate text-xs text-slate-500">{String(acc?.name ?? x.platform)} · {fmtDT(x.postedAt || x.scheduledAt || x.createdAt)}</p></div>
                   <Pill tone={toneFor(String(x.status))}>{String(x.status)}</Pill>
@@ -209,20 +276,79 @@ export function SocialHub() {
       </div>
 
       <ConnectDrawer p={connect} status={status} onClose={() => setConnect(null)} existing={rows} />
+      {found && <ChoosePages found={found} existing={rows} onClose={() => setFound(null)} onDone={(names) => { setFound(null); setFlash({ tone: "good", text: `${names.length} connected: ${names.join(", ")}. Auto-share is on; adjust the rules below.` }); }} />}
       <RulesDrawer acc={edit} templates={templates.rows ?? []} onClose={() => setEdit(null)} onSave={async (patch) => { if (edit) await accounts.update(edit.id, patch); setEdit(null); toast("Rules saved"); }} onRemove={async () => { if (edit && (await confirmBox(`Remove ${edit.name}? Its saved connection is deleted.`, { ok: "Remove account", danger: true }))) { await accounts.remove(edit.id); setEdit(null); toast("Account removed"); } }} />
     </div>
   );
 }
 
-async function saveConnection(a: { platform: PlatformId; name: string; handle: string; externalId: string; tokenSealed: string }, existing: Rec[]) {
+type Found = { platform: PlatformId; name: string; handle: string; externalId: string; tokenSealed: string };
+
+async function saveConnection(a: Found, existing: Rec[], extra: Record<string, unknown> = {}) {
   const p = platformOf(a.platform)!;
   const same = existing.find((x) => x.platform === p.label && x.externalId && x.externalId === a.externalId);
-  if (same) return data.update("social-accounts", same.id, { tokenSealed: a.tokenSealed, status: "Connected", name: same.name || a.name, handle: a.handle });
+  if (same) return data.update("social-accounts", same.id, { tokenSealed: a.tokenSealed, status: "Connected", name: same.name || a.name, handle: a.handle, ...extra });
   const fallbackTemplate = p.id === "instagram" ? "ct-portrait" : p.id === "x" || p.id === "linkedin" ? "ct-landscape" : "ct-classic";
   return data.create("social-accounts", {
-    name: a.name, platform: p.label, handle: a.handle, externalId: a.externalId, tokenSealed: a.tokenSealed, edition: "Both", sections: [], breakingOnly: false, autoShare: true,
-    template: fallbackTemplate, captionStyle: "Standard news", hashtags: ["#TrueNews"], delay: "Immediately", linkPlacement: p.clickableLinks ? (p.id === "facebook" ? "First comment" : "In caption") : "No link", dailyCap: 40, status: "Connected", posts: 0, lastPost: "",
+    name: a.name, platform: p.label, handle: a.handle, externalId: a.externalId, tokenSealed: a.tokenSealed, edition: "Both", sections: [], divisions: [], districts: [], breakingOnly: false, autoShare: true,
+    template: fallbackTemplate, captionStyle: "Standard news", hashtags: ["#TrueNews"], delay: "Immediately", linkPlacement: p.clickableLinks ? (p.id === "facebook" ? "First comment" : "In caption") : "No link", dailyCap: 40, status: "Connected", posts: 0, lastPost: "", ...extra,
   });
+}
+
+/** After sign-in: every Page / channel found, to tick and give an area before they are added. */
+function ChoosePages({ found, existing, onClose, onDone }: { found: Found[]; existing: Rec[]; onClose: () => void; onDone: (names: string[]) => void }) {
+  type Row = Found & { pick: boolean; again: boolean; area: Area; edition: string };
+  const [rows, setRows] = useState<Row[]>(() => found.map((f) => {
+    const same = existing.find((x) => platformOf(x.platform)?.id === f.platform && x.externalId && x.externalId === f.externalId);
+    return { ...f, pick: true, again: !!same, area: same ? areaOf(same) : guessArea(f.name), edition: same ? String(same.edition || "Both") : guessEdition(f.name) };
+  }));
+  const [busy, setBusy] = useState(false);
+  const upd = (i: number, patch: Partial<Row>) => setRows((r) => r.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  const picked = rows.filter((r) => r.pick);
+  const nets = [...new Set(rows.map((r) => r.platform))];
+  const save = async () => {
+    setBusy(true);
+    for (const r of picked) await saveConnection(r, existing, { divisions: r.area.divisions, districts: r.area.districts, edition: r.edition });
+    setBusy(false);
+    toast(`${picked.length} connected`);
+    onDone(picked.map((r) => r.name));
+  };
+  return (
+    <Drawer open onClose={onClose} wide title={<span className="flex items-center gap-2"><Icon name="Plug" size={18} />Choose what to connect</span>}
+      footer={<div className="flex flex-wrap items-center justify-end gap-2"><Button tone="ghost" onClick={onClose}>Cancel</Button><Button tone="primary" icon="Plug" busy={busy} disabled={!picked.length} onClick={save}>Connect {picked.length} selected</Button></div>}>
+      <div className="grid gap-4">
+        <p className="text-sm text-slate-600">We found {rows.length} {rows.length === 1 ? "account" : "Pages and accounts"} you manage. Tick the ones True News should post to and say what each covers: your national Page takes every story, a district Page only gets news from its district.</p>
+        {nets.map((net) => {
+          const p = platformOf(net);
+          const idx = rows.map((r, i) => (r.platform === net ? i : -1)).filter((i) => i >= 0);
+          const all = idx.every((i) => rows[i].pick);
+          return (
+            <section key={net} className="rounded-xl border border-slate-200">
+              <header className="flex items-center gap-2 border-b border-slate-100 px-4 py-2.5">
+                <PlatformBadge p={p} size={22} /><h3 className="text-sm font-semibold">{p?.label}</h3><Pill>{idx.length} {noun(p, idx.length)}</Pill>
+                <button type="button" className="ml-auto text-xs text-primary hover:underline" onClick={() => idx.forEach((i) => upd(i, { pick: !all }))}>{all ? "Select none" : "Select all"}</button>
+              </header>
+              <ul className="divide-y divide-slate-100">
+                {idx.map((i) => {
+                  const r = rows[i];
+                  return (
+                    <li key={`${r.platform}-${r.externalId}`} className="grid items-start gap-3 px-4 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,15rem)_8rem]">
+                      <label className="flex min-w-0 items-start gap-2.5">
+                        <input type="checkbox" className="mt-1 accent-primary" checked={r.pick} onChange={(e) => upd(i, { pick: e.target.checked })} aria-label={`Connect ${r.name}`} />
+                        <span className="min-w-0"><span className="block truncate font-medium">{r.name}</span><span className="block truncate text-xs text-slate-500">{r.handle}</span>{r.again && <Pill tone="info" className="mt-1">already connected: sign-in refreshed</Pill>}</span>
+                      </label>
+                      {r.pick && <AreaPicker label="Covers" value={r.area} onChange={(v) => upd(i, { area: v })} />}
+                      {r.pick && <Field label="Language"><select className={inputCls} value={r.edition} onChange={(e) => upd(i, { edition: e.target.value })}>{["Bangla", "English", "Both"].map((o) => <option key={o}>{o}</option>)}</select></Field>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+    </Drawer>
+  );
 }
 
 function ConnectDrawer({ p, status, onClose, existing }: { p: Platform | null; status: SocialStatus | null; onClose: () => void; existing: Rec[] }) {
@@ -231,13 +357,18 @@ function ConnectDrawer({ p, status, onClose, existing }: { p: Platform | null; s
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [advanced, setAdvanced] = useState(false);
-  useEffect(() => { setToken(""); setExtId(""); setErr(""); setAdvanced(false); }, [p]);
+  const [demoName, setDemoName] = useState("");
+  const [demoArea, setDemoArea] = useState<Area>({ divisions: [], districts: [] });
+  const [demoKey, setDemoKey] = useState(0);
+  useEffect(() => { setToken(""); setExtId(""); setErr(""); setAdvanced(false); setDemoName(""); setDemoArea({ divisions: [], districts: [] }); setDemoKey((k) => k + 1); }, [p]);
   if (!p) return null;
   const st = status?.platforms[p.id];
   const live = !!status?.live;
+  const mine = existing.filter((a) => platformOf(a.platform)?.id === p.id);
   const addDemo = async () => {
-    await data.create("social-accounts", { name: `${p.label} (demo ${existing.filter((a) => a.platform === p.label).length + 1})`, platform: p.label, handle: "", externalId: "", edition: "Both", sections: [], breakingOnly: false, autoShare: true, template: p.id === "instagram" ? "ct-portrait" : "ct-classic", captionStyle: "Standard news", hashtags: ["#TrueNews"], delay: "Immediately", linkPlacement: p.clickableLinks ? "In caption" : "No link", dailyCap: 40, status: "Demo", posts: 0, lastPost: "" });
-    toast(`Demo ${p.label} account added`);
+    const name = demoName.trim() || `${p.label} (demo ${mine.length + 1})`;
+    await data.create("social-accounts", { name, platform: p.label, handle: "", externalId: "", edition: guessEdition(name), sections: [], divisions: demoArea.divisions, districts: demoArea.districts, breakingOnly: false, autoShare: true, template: p.id === "x" || p.id === "linkedin" || p.id === "youtube" ? "ct-landscape" : "ct-truenews", captionStyle: "Standard news", hashtags: ["#TrueNews"], delay: "Immediately", linkPlacement: p.clickableLinks ? (p.id === "facebook" ? "First comment" : "In caption") : "No link", dailyCap: 40, status: "Demo", posts: 0, lastPost: "" });
+    toast(`Demo ${noun(p)} added: ${name}`);
     onClose();
   };
   const withToken = async () => {
@@ -261,7 +392,12 @@ function ConnectDrawer({ p, status, onClose, existing }: { p: Platform | null; s
       <div className="grid gap-4">
         {p.connect === "oauth" && (
           <div className="grid gap-3">
-            <p className="text-sm text-slate-600">Sign in with {p.label.split(" ")[0]} and choose which {p.id === "facebook" || p.id === "instagram" ? "Pages (and their Instagram accounts)" : p.id === "linkedin" ? "company Pages" : "account"} True News may post to. You can repeat this to add more.</p>
+            <p className="text-sm text-slate-600">{p.id === "facebook" || p.id === "instagram"
+              ? "Sign in with Facebook once: every Page you manage is listed (with the Instagram accounts linked to them) and you tick the ones to add, such as your national Page and each district Page. Sign in again later to add Pages you create."
+              : p.id === "youtube"
+                ? "Sign in with Google and choose the channel. To add another channel (for example your English channel), click Continue with YouTube again and pick the other channel or brand account."
+                : p.id === "linkedin" ? "Sign in with LinkedIn: every company Page you administer is listed and you tick the ones to add." : `Sign in with ${p.label.split(" ")[0]} to add an account. Repeat to add more accounts.`}</p>
+            {mine.length > 0 && <p className="text-xs text-slate-500">Already connected ({mine.length}): {mine.map((a) => String(a.name)).join(", ")}</p>}
             {st?.oauth && live ? (
               <a href={`/api/social/connect/${p.id}`} className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white" style={{ background: p.color }}><Icon name="Plug" size={16} />Continue with {p.label.split(" ")[0]}</a>
             ) : (
@@ -286,8 +422,12 @@ function ConnectDrawer({ p, status, onClose, existing }: { p: Platform | null; s
         )}
         <div className="rounded-xl bg-slate-50 p-4 text-sm">
           <p className="font-semibold">Just trying it out?</p>
-          <p className="mt-1 text-slate-600">Add a demo account: everything works (captions, photocards, queue) and posts are simulated instead of sent.</p>
-          <Button size="sm" className="mt-3" icon="Plus" onClick={addDemo}>Add a demo {p.label} account</Button>
+          <p className="mt-1 text-slate-600">Add a demo {noun(p)}: everything works (captions, photocards, queue) and posts are simulated instead of sent.</p>
+          <div className="mt-3 grid gap-3">
+            <Field label={`${noun(p)} name`}><input className={inputCls} value={demoName} placeholder={p.id === "facebook" ? "e.g. ট্রু নিউজ পটুয়াখালী" : `${p.label} (demo ${mine.length + 1})`} onChange={(e) => { setDemoName(e.target.value); const g = guessArea(e.target.value); if (g.districts.length || g.divisions.length) { setDemoArea(g); setDemoKey((k) => k + 1); } }} /></Field>
+            <AreaPicker key={demoKey} value={demoArea} onChange={setDemoArea} />
+          </div>
+          <Button size="sm" className="mt-3" icon="Plus" onClick={addDemo}>Add a demo {p.label.replace(/ (Page|channel)$/, "")} {noun(p)}</Button>
         </div>
         <ul className="grid gap-1 text-xs text-slate-500">
           <li>• Caption limit {p.maxCaption.toLocaleString()} characters{p.clickableLinks ? "" : "; links are not clickable, so the caption points readers to truenews.press"}.</li>
@@ -330,11 +470,12 @@ function RulesDrawer({ acc, templates, onClose, onSave, onRemove }: { acc: Rec |
               ))}
             </div>
           </fieldset>
+          <AreaPicker key={String(f.id ?? "")} value={areaOf(f)} onChange={(v) => setF((x) => ({ ...x, ...v }))} />
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary" checked={!!f.breakingOnly} onChange={(e) => set("breakingOnly", e.target.checked)} />Only breaking news</label>
           {p?.video && <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary" checked={f.postVideos !== false} onChange={(e) => set("postVideos", e.target.checked)} />{p.videoOnly ? "Upload the story's video (reporter clip or story video)" : "Post the story's video instead of the photocard when there is one"}</label>}
           {p?.id === "youtube" && <Field label="YouTube privacy"><select className={inputCls} value={String(f.privacy ?? "public")} onChange={(e) => set("privacy", e.target.value)}><option value="public">Public</option><option value="unlisted">Unlisted</option><option value="private">Private</option></select></Field>}
           <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
-            <Button tone="primary" icon="Save" onClick={() => onSave({ name: f.name, postVideos: f.postVideos, privacy: f.privacy, autoShare: f.autoShare, edition: f.edition, delay: f.delay, captionStyle: f.captionStyle, linkPlacement: f.linkPlacement, dailyCap: f.dailyCap, hashtags: f.hashtags, sections: f.sections, breakingOnly: f.breakingOnly, template: f.template, status: f.status === "Paused" && f.autoShare ? (acc.tokenSealed ? "Connected" : "Demo") : f.status })}>Save rules</Button>
+            <Button tone="primary" icon="Save" onClick={() => onSave({ name: f.name, postVideos: f.postVideos, privacy: f.privacy, autoShare: f.autoShare, edition: f.edition, delay: f.delay, captionStyle: f.captionStyle, linkPlacement: f.linkPlacement, dailyCap: f.dailyCap, hashtags: f.hashtags, sections: f.sections, divisions: listOf(f.divisions), districts: listOf(f.districts), breakingOnly: f.breakingOnly, template: f.template, status: f.status === "Paused" && f.autoShare ? (acc.tokenSealed ? "Connected" : "Demo") : f.status })}>Save rules</Button>
             <Button tone="ghost" icon="Trash2" onClick={onRemove}>Remove account</Button>
           </div>
         </div>
@@ -504,8 +645,8 @@ function PostEditor({ post, templates, story, onClose, onSave }: { post: Rec | n
     <Drawer open onClose={onClose} title="Adjust post" wide>
       <div className="grid gap-4 md:grid-cols-[1fr_18rem]">
         <div className="grid content-start gap-3">
-          <Field label={`Caption (${caption.length}/${p?.maxCaption ?? "—"})`}><textarea rows={8} className={inputCls} value={caption} onChange={(e) => setCaption(e.target.value)} /></Field>
-          <Field label="Card headline"><input className={inputCls} value={headline} onChange={(e) => setHeadline(e.target.value)} /></Field>
+          <Field label={`Caption (${caption.length}/${p?.maxCaption ?? "—"})`} action={<GenerateWithAi spec={{ label: "Caption", guide: `a ${p?.label ?? "social media"} caption under ${Math.min(Number(p?.maxCaption) || 400, 600)} characters: the key fact, factual, no engagement bait, no link.` }} context={() => contextLines([["Story headline", base.title], ["Story", story ? [story.summary, story.body].filter(Boolean).join("\n\n") : ""], ["Current caption", caption]])} value={caption} onResult={setCaption} />}><textarea rows={8} className={inputCls} value={caption} onChange={(e) => setCaption(e.target.value)} /></Field>
+          <Field label="Card headline" action={<GenerateWithAi spec={specOf("photocardCaption", { label: "Card headline" })} context={() => contextLines([["Story headline", base.title], ["Story", story ? String(story.summary ?? "") : ""]])} value={headline} onResult={setHeadline} />}><input className={inputCls} value={headline} onChange={(e) => setHeadline(e.target.value)} /></Field>
           <Field label="Template"><select className={inputCls} value={tplId} onChange={(e) => setTplId(e.target.value)}>{templates.map((t) => <option key={t.id} value={t.id}>{String(t.name)}</option>)}</select></Field>
           <Button tone="primary" icon="Save" busy={busy} onClick={async () => { setBusy(true); const { cardDataUrl } = await import("@/lib/social/card"); const { putFile } = await import("@/lib/blobstore"); const ref = await putFile(await cardDataUrl(toTemplate(tpl), card)); setBusy(false); onSave({ caption, template: tpl?.id ?? "", cardRef: ref, status: "Scheduled", error: "" }); }}>Save and queue</Button>
         </div>
@@ -517,14 +658,14 @@ function PostEditor({ post, templates, story, onClose, onSave }: { post: Rec | n
 
 /* ================= Story editor panel ================= */
 
-type DraftLike = { id?: string; title: string; summary: string; body: string; edition: "bn" | "en"; section: string; priority: string; imageRef: string; tags: string[]; publishAt?: string };
+type DraftLike = { id?: string; title: string; summary: string; body: string; edition: "bn" | "en"; section: string; priority: string; imageRef: string; tags: string[]; publishAt?: string; division?: string; district?: string };
 
 export function SocialPanel({ story, value, onChange, published }: { story: DraftLike; value: StorySocial; onChange: (v: StorySocial) => void; published: boolean }) {
   const accounts = useCollection("social-accounts");
   const templates = useCollection("card-templates");
   const posts = useCollection("social-posts");
   const [open, setOpen] = useState(false);
-  const usable = (accounts.rows ?? []).filter((a) => a.status !== "Paused");
+  const usable = (accounts.rows ?? []).filter((a) => a.status !== "Paused").sort((x, y) => PLATFORM_LIST.findIndex((p) => p.label === x.platform) - PLATFORM_LIST.findIndex((p) => p.label === y.platform));
   const auto = matchingAccounts(story, accounts.rows ?? [], posts.rows ?? []).map((a) => a.id);
   const chosen = value.accounts ?? auto;
   const mine = (posts.rows ?? []).filter((p) => story.id && p.story === story.id);
@@ -537,9 +678,9 @@ export function SocialPanel({ story, value, onChange, published }: { story: Draf
         {value.enabled !== false && (
           <>
             {usable.length === 0 ? <p className="text-slate-500"><Link href="/admin/social" className="text-primary underline">Connect an account</Link> to start.</p> : (
-              <ul className="grid gap-1.5">
+              <ul className="grid min-w-0 gap-1.5">
                 {usable.map((a) => (
-                  <li key={a.id}><label className="flex items-center gap-2"><input type="checkbox" className="accent-primary" checked={chosen.includes(a.id)} onChange={(e) => toggle(a.id, e.target.checked)} /><PlatformBadge p={platformOf(a.platform)} size={20} /><span className="truncate">{String(a.name)}</span>{a.status === "Demo" && <Pill className="ml-auto">demo</Pill>}</label></li>
+                  <li key={a.id} className="min-w-0"><label className="flex min-w-0 items-center gap-2"><input type="checkbox" className="shrink-0 accent-primary" checked={chosen.includes(a.id)} onChange={(e) => toggle(a.id, e.target.checked)} /><PlatformBadge p={platformOf(a.platform)} size={20} /><span className="min-w-0 flex-1"><span className="block truncate">{String(a.name)}</span>{isLocal(a) && <span className="block truncate text-[11px] text-slate-500" title="Only gets stories from this area">{areaLabel(a)}</span>}</span>{a.status === "Demo" && <Pill className="shrink-0">demo</Pill>}</label></li>
                 ))}
               </ul>
             )}
@@ -584,7 +725,7 @@ function SharePreview({ open, onClose, story, value, onChange, accounts, templat
     <Drawer open={open} onClose={onClose} title="Photocards & captions" wide>
       <div className="grid gap-4">
         <div className="flex flex-wrap items-end gap-3">
-          <div className="min-w-[16rem] flex-1"><Field label="Card headline" hint="Shorter than the web headline works best on cards."><input className={inputCls} value={value.cardHeadline ?? story.title} onChange={(e) => onChange({ ...value, cardHeadline: e.target.value })} /></Field></div>
+          <div className="min-w-[16rem] flex-1"><Field label="Card headline" hint="Shorter than the web headline works best on cards." action={<GenerateWithAi spec={specOf("photocardCaption", { label: "Card headline", lang: story.edition })} context={() => contextLines([["Story headline", story.title], ["Standfirst", story.summary], ["Body", story.body]])} value={value.cardHeadline ?? ""} onResult={(v) => onChange({ ...value, cardHeadline: v })} />}><input className={inputCls} value={value.cardHeadline ?? story.title} onChange={(e) => onChange({ ...value, cardHeadline: e.target.value })} /></Field></div>
           <Button tone="ai" icon="Sparkles" busy={busy} onClick={() => { onChange({ ...value, captions: undefined }); gen(); }}>Rewrite with AI</Button>
         </div>
         {err && <Notice tone="bad">{err}</Notice>}

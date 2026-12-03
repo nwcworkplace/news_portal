@@ -10,6 +10,7 @@ import { photoFor } from "@/lib/photos";
 import type { Rec } from "@/lib/store";
 import { data } from "@/lib/store/client";
 import { cardDataUrl, toTemplate, type CardData, type CardSponsor } from "./card";
+import { areaMatches } from "./area";
 import { DELAYS, fitCaption, platformOf, type PlatformId } from "./platforms";
 
 export type SocialStatus = { canSeal: boolean; blob: boolean; live: boolean; reason: string; platforms: Record<PlatformId, { oauth: boolean; token: boolean; publicImage: boolean }> };
@@ -52,6 +53,7 @@ export function matchingAccounts(story: Record<string, unknown>, accounts: Rec[]
     const secs = Array.isArray(a.sections) ? (a.sections as string[]) : [];
     if (secs.length && !secs.includes(String(story.section))) return false;
     if (a.breakingOnly && story.priority !== "Breaking") return false;
+    if (!areaMatches(a, story)) return false;
     const cap = Number(a.dailyCap) || 0;
     if (cap && posts.filter((p) => p.account === a.id && String(p.createdAt).slice(0, 10) === today()).length >= cap) return false;
     return true;
@@ -87,7 +89,14 @@ export function cardDataFor(story: Record<string, unknown>, headline?: string): 
     photo,
     lang,
     breaking: story.priority === "Breaking",
+    summary: cardSummary(story),
   };
+}
+
+/** The standfirst for the card, or the body's first sentence when there is none. */
+function cardSummary(story: Record<string, unknown>) {
+  const t = String(story.summary ?? "").trim() || (String(story.body ?? "").replace(/<[^>]+>/g, " ").trim().split(/(?<=[.!?।])\s+/)[0] ?? "");
+  return t.length > 260 ? `${t.slice(0, 259).trimEnd()}…` : t;
 }
 
 const storyText = (s: Record<string, unknown>) => [s.title, s.summary, s.body].filter(Boolean).join("\n\n");

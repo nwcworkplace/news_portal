@@ -12,6 +12,7 @@ import { MetaLine, StoredAudio, StoredImage, StoredVideo, takeHandoff, useAiSett
 import { Icon } from "./icons";
 import { PhotoPicker } from "./photo-picker";
 import { Button, Card, Empty, Field, Notice, PageHeader, Pill, cx, inputCls, toast } from "./ui";
+import { contextLines, GenerateWithAi, specOf } from "./ai-field";
 
 type Size = "1536x1024" | "1024x1024" | "1024x1536";
 const STYLES = ["Editorial illustration, flat colours, clean shapes", "Infographic style, simple icons and charts", "Watercolour illustration, soft colours", "Flat vector map style", "Isometric 3D illustration", "Paper-cut collage"];
@@ -120,9 +121,8 @@ export function ImageStudio() {
         <Card title="Describe the image">
           <div className="grid gap-4">
             <StoryPicker value={story?.id ?? ""} onChange={setStory} label="Start from a story (optional)" />
-            {story && <Button size="sm" tone="ai" icon="Sparkles" busy={busy === "prompt"} onClick={async () => { setBusy("prompt"); setErr(""); try { const r = await aiText("image_prompt", { language: (story.edition as "bn") ?? "bn", text: storyText(story), extra: style }); setPrompt(r.output.prompt); setAlt(r.output.alt); } catch (e) { setErr(e instanceof AiCallError ? e.message : "Failed"); } setBusy(""); }}>Write the prompt from this story</Button>}
-            <Field label="Prompt"><textarea rows={5} className={inputCls} value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="e.g. Cyclone shelters along the coast at dusk, families walking with belongings, symbolic illustration" /></Field>
-            <Field label="Alt text (for screen readers)"><input className={inputCls} value={alt} onChange={(e) => setAlt(e.target.value)} /></Field>
+            <Field label="Prompt" action={<GenerateWithAi spec={{ label: "Image prompt", guide: "an image prompt.", lang: story ? (story.edition === "en" ? "en" : "bn") : undefined }} context={() => contextLines([["Story", story ? storyText(story) : ""], ["Current prompt", prompt]])} value={{ prompt, alt }} generate={async (ctx, l) => { const r = await aiText("image_prompt", { language: l, text: ctx, extra: style }); return { prompt: r.output.prompt, alt: r.output.alt }; }} onResult={(v) => { setPrompt(v.prompt); setAlt(v.alt); }} />}><textarea rows={5} className={inputCls} value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="e.g. Cyclone shelters along the coast at dusk, families walking with belongings, symbolic illustration" /></Field>
+            <Field label="Alt text (for screen readers)" action={<GenerateWithAi spec={specOf("alt", { lang: story ? (story.edition === "en" ? "en" : "bn") : undefined })} context={() => contextLines([["Image prompt", prompt], ["Story headline", story?.title]])} value={alt} onResult={setAlt} />}><input className={inputCls} value={alt} onChange={(e) => setAlt(e.target.value)} /></Field>
             <Field label="Style"><select className={inputCls} value={style} onChange={(e) => setStyle(e.target.value)}>{STYLES.map((s) => <option key={s}>{s}</option>)}</select></Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Shape"><select className={inputCls} value={size} onChange={(e) => setSize(e.target.value as Size)}><option value="1536x1024">Landscape (featured)</option><option value="1024x1024">Square (social)</option><option value="1024x1536">Portrait (stories)</option></select></Field>
@@ -211,7 +211,7 @@ export function VoiceStudio() {
         <Card title="Text to speech">
           <div className="grid gap-4">
             <StoryPicker value={story?.id ?? ""} onChange={(r) => { setStory(r); if (r) { setText(storyText(r)); setLang(r.edition === "en" ? "en" : "bn"); } }} />
-            <Field label="Text"><textarea rows={8} className={cx(inputCls, "font-bn")} value={text} onChange={(e) => setText(e.target.value)} /></Field>
+            <Field label="Text" action={<GenerateWithAi spec={{ label: "Script to read aloud", guide: "the story as a script to read aloud: 120–200 words, short sentences, no headings, lists or links.", lang }} context={() => contextLines([["Story", story ? storyText(story) : ""], ["Current text", text]])} value={text} onResult={setText} />}><textarea rows={8} className={cx(inputCls, "font-bn")} value={text} onChange={(e) => setText(e.target.value)} /></Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Language"><select className={inputCls} value={lang} onChange={(e) => setLang(e.target.value as "bn")}><option value="bn">বাংলা</option><option value="en">English</option></select></Field>
               <Field label="Voice service"><select className={inputCls} value={settings.voiceProvider} onChange={(e) => setSettings({ ...settings, voiceProvider: e.target.value as "openai" })}><option value="openai">OpenAI</option><option value="elevenlabs">ElevenLabs</option><option value="browser">Browser (free, demo)</option></select></Field>

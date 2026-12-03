@@ -22,6 +22,7 @@ import { StartPanel } from "./composer";
 import { SourceMessage } from "./inbox";
 import type { StorySocial } from "@/lib/social/client";
 import { Button, Card, Field, Notice, PageHeader, Pill, cx, fmtDT, inputCls, toast, toneFor } from "./ui";
+import { contextLines, GenerateWithAi, LabelWithAi, specOf } from "./ai-field";
 
 export type Draft = {
   title: string; kicker: string; summary: string; body: string; edition: "bn" | "en"; section: string; author: string; district: string; tags: string[]; flags: string[];
@@ -103,6 +104,16 @@ export function StoryEditor({ id }: { id?: string }) {
   const status = String(rec?.status ?? "Draft");
   const paras = d.body.split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
   const text = [d.title, d.summary, ...paras].join("\n\n");
+  /** The post's own content: what every "Generate with AI" button works from. */
+  const storyCtx = () => {
+    const content = contextLines([["Headline", d.title], ["Shoulder", d.kicker], ["Hanger", d.hanger], ["Standfirst", d.summary], ["Body", d.body], ["Tags", d.tags], ["Sources", d.sources]]);
+    // Section and district are settings, not an idea: send them only with real content.
+    return content && `${content}\n${contextLines([["Section", d.section], ["District", d.district]])}`;
+  };
+  /** A "Generate with AI" button for one text field of the post. Reader-facing text marks the post AI-assisted. */
+  const gen = (key: "title" | "kicker" | "hanger" | "summary" | "imageAlt" | "photocardCaption" | "tags" | "seoTitle" | "metaDescription" | "slug", label?: string) => (
+    <GenerateWithAi spec={specOf(key, { label, lang })} context={storyCtx} value={d[key] as never} onResult={(v) => set({ [key]: v, ...(["title", "kicker", "hanger", "summary"].includes(key) ? { aiAssisted: true } : {}) } as Partial<Draft>)} />
+  );
 
   const checklist = [
     { ok: d.title.trim().length >= 10 && d.title.length <= headMax, label: `Headline 10–${headMax} characters` },
@@ -178,18 +189,18 @@ export function StoryEditor({ id }: { id?: string }) {
             <div className="grid gap-4">
               {lockedByOther && <Notice tone="warn">{String(rec?.lockedBy)} is editing this story (since {fmtDT(rec?.lockedAt)}). Your changes may overwrite theirs.</Notice>}
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Shoulder (above the headline)"><input className={cx(inputCls, lang === "bn" && "font-bn")} value={d.kicker} onChange={(e) => set({ kicker: e.target.value })} placeholder="e.g. সর্বশেষ" /></Field>
-                <Field label="Hanger (after the headline)"><input className={cx(inputCls, lang === "bn" && "font-bn")} value={d.hanger} onChange={(e) => set({ hanger: e.target.value })} /></Field>
+                <Field label="Shoulder (above the headline)" action={gen("kicker", "Shoulder")}><input className={cx(inputCls, lang === "bn" && "font-bn")} value={d.kicker} onChange={(e) => set({ kicker: e.target.value })} placeholder="e.g. সর্বশেষ" /></Field>
+                <Field label="Hanger (after the headline)" action={gen("hanger")}><input className={cx(inputCls, lang === "bn" && "font-bn")} value={d.hanger} onChange={(e) => set({ hanger: e.target.value })} /></Field>
               </div>
-              <Field label="Main headline" required hint={<span>{d.title.length}/{headMax} <button type="button" className="ml-1 text-primary hover:underline" onClick={() => setLongHead(!longHead)}>{longHead ? "Normal limit" : "Increase limit"}</button></span>}><input className={cx(inputCls, "text-xl font-bold", lang === "bn" && "font-bn", d.title.length > headMax && "border-red-400")} value={d.title} onChange={(e) => set({ title: e.target.value })} /></Field>
+              <Field label="Main headline" required action={gen("title", "Headline")} hint={<span>{d.title.length}/{headMax} <button type="button" className="ml-1 text-primary hover:underline" onClick={() => setLongHead(!longHead)}>{longHead ? "Normal limit" : "Increase limit"}</button></span>}><input className={cx(inputCls, "text-xl font-bold", lang === "bn" && "font-bn", d.title.length > headMax && "border-red-400")} value={d.title} onChange={(e) => set({ title: e.target.value })} /></Field>
               {ideas.length > 0 && <div className="flex flex-wrap gap-2">{ideas.map((h) => <button key={h} type="button" onClick={() => set({ title: h })} className="rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-left text-xs text-violet-800 hover:border-violet-400">{h}</button>)}</div>}
-              <Field label="Standfirst"><textarea rows={2} className={cx(inputCls, lang === "bn" && "font-bn")} value={d.summary} onChange={(e) => set({ summary: e.target.value })} /></Field>
+              <Field label="Standfirst" action={gen("summary", "Standfirst")}><textarea rows={2} className={cx(inputCls, lang === "bn" && "font-bn")} value={d.summary} onChange={(e) => set({ summary: e.target.value })} /></Field>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Author / reporter" hint="Press Enter after each name."><ChipInput label="Authors and reporters" value={d.reporters} onChange={(v) => set({ reporters: v })} /></Field>
                 <Field label="Source line" hint="e.g. নিজস্ব প্রতিবেদক, ঢাকা"><input className={cx(inputCls, lang === "bn" && "font-bn")} value={d.sourceLine} onChange={(e) => set({ sourceLine: e.target.value })} list="tn-authors" /></Field>
                 <datalist id="tn-authors">{(authorsC.rows ?? []).map((a) => <option key={a.id} value={String(a.name)} />)}</datalist>
               </div>
-              <div><p className="mb-1.5 text-sm font-medium text-slate-700">Body</p><RichText value={d.bodyHtml} onChange={(h) => set({ bodyHtml: h })} lang={lang} placeholder="Write the story…" /></div>
+              <div><LabelWithAi label="Body"><GenerateWithAi spec={specOf("body", { lang })} context={storyCtx} value={d.bodyHtml} onResult={(v) => set(/<[a-z]/i.test(v) || !v ? { bodyHtml: v, aiAssisted: true } : { body: v, aiAssisted: true })} /></LabelWithAi><RichText value={d.bodyHtml} onChange={(h) => set({ bodyHtml: h })} lang={lang} placeholder="Write the story…" /></div>
               <Field label="Sources (one per line)"><textarea rows={2} className={inputCls} value={d.sources} onChange={(e) => set({ sources: e.target.value })} /></Field>
             </div>
           </Card>
@@ -197,12 +208,14 @@ export function StoryEditor({ id }: { id?: string }) {
             <Card title="Featured image">
               <div className="grid gap-3">
                 <StoredImage refId={d.imageRef} alt={d.imageAlt} className="aspect-[3/2] w-full" />
-                <Field label="Alt text"><input className={inputCls} value={d.imageAlt} onChange={(e) => set({ imageAlt: e.target.value })} /></Field>
+                <Field label="Alt text" action={gen("imageAlt")}><input className={inputCls} value={d.imageAlt} onChange={(e) => set({ imageAlt: e.target.value })} /></Field>
                 <Field label="Credit" hint="Shown under the photo, e.g. “ছবি: নিজস্ব আলোকচিত্রী”."><input className={inputCls} value={d.imageCredit} onChange={(e) => set({ imageCredit: e.target.value })} /></Field>
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" tone="primary" icon="Images" onClick={() => setPicker(true)}>Free photos</Button>
                   <Button size="sm" tone="ai" icon="Wand2" busy={busy === "photo"} disabled={!d.title.trim()} title="AI finds a matching free photo" onClick={() => ai("photo", async () => { const t = await aiText("tags", { language: lang, text: text || d.title }); const p = await autoPhoto({ query: [...t.output.tags.filter((x) => /^[\x00-\x7F]+$/.test(x)).slice(0, 3)].join(" "), title: d.title, section: d.section, tags: [...d.tags, ...t.output.tags], summary: d.summary, lang }); if (p) set(p); else toast("No matching photo found", "warn"); setMeta(t.meta); })}>Auto-pick photo</Button>
-                  <Button size="sm" tone="ai" icon="ImagePlus" busy={busy === "image"} disabled={!text.trim()} onClick={() => ai("image", async () => { const p = await aiText("image_prompt", { language: lang, text, extra: settings.imageStyle }); const img = await aiImage(p.output.prompt, "1536x1024", `Image: ${d.title}`); set({ imageRef: await putFile(img.dataUrl), imageAlt: p.output.alt, imageCredit: lang === "bn" ? "এআই দিয়ে তৈরি প্রতীকী ছবি" : "AI-generated illustration", aiAssisted: true }); setMeta(img.meta); })}>AI illustration</Button>
+                  <GenerateWithAi spec={{ label: "Image", guide: "an editorial illustration.", lang }} context={storyCtx} value={{ imageRef: d.imageRef, imageAlt: d.imageAlt, imageCredit: d.imageCredit }}
+                    generate={async (ctx, l) => { const p = await aiText("image_prompt", { language: l, text: ctx, extra: settings.imageStyle }); const img = await aiImage(p.output.prompt, "1536x1024", `Image: ${d.title || ctx.slice(0, 60)}`); setMeta(img.meta); return { imageRef: await putFile(img.dataUrl), imageAlt: p.output.alt, imageCredit: l === "bn" ? "এআই দিয়ে তৈরি প্রতীকী ছবি" : "AI-generated illustration" }; }}
+                    onResult={(p) => set({ ...p, ...(p.imageRef && p.imageRef !== d.imageRef ? { aiAssisted: true } : {}) })} />
                   <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"><Icon name="Upload" size={14} />Upload<input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) set({ imageRef: await putFile(f), imageCredit: "" }); }} /></label>
                   {d.imageRef && <Button size="sm" tone="ghost" icon="Trash2" onClick={() => set({ imageRef: "", imageCredit: "" })}>Remove</Button>}
                 </div>
@@ -215,7 +228,7 @@ export function StoryEditor({ id }: { id?: string }) {
               <div className="grid gap-3">
                 {d.audioRef ? <StoredAudio refId={d.audioRef} /> : <p className="text-sm text-slate-500">Readers get a “Listen” button when the story has audio.</p>}
                 <div className="flex flex-wrap gap-2">
-                  <Button size="sm" tone="ai" icon="Mic" busy={busy === "voice"} disabled={!text.trim()} onClick={() => ai("voice", async () => { const v = await aiVoice(text, lang, `Audio: ${d.title}`); setMeta(v.meta); if (v.blob) set({ audioRef: await putFile(v.blob) }); else toast("Demo mode: connect a voice service to create an audio file", "warn"); })}>Generate audio</Button>
+                  <Button size="sm" tone="ai" icon="Mic" busy={busy === "voice"} disabled={!text.trim()} aria-label="Generate with AI: audio" title="Read the story aloud with an AI voice" className="rounded-full" onClick={() => ai("voice", async () => { const v = await aiVoice(text, lang, `Audio: ${d.title}`); setMeta(v.meta); if (v.blob) set({ audioRef: await putFile(v.blob) }); else toast("Demo mode: connect a voice service to create an audio file", "warn"); })}>Generate with AI</Button>
                   {d.audioRef && <Button size="sm" tone="ghost" icon="Trash2" onClick={() => set({ audioRef: "" })}>Remove</Button>}
                 </div>
                 <Button size="sm" icon="Mic" onClick={() => openStudio("/admin/ai/voice")}>Correct in Voice Studio</Button>
@@ -242,11 +255,11 @@ export function StoryEditor({ id }: { id?: string }) {
           )}
         </div>
 
-        <div className="grid content-start gap-5">
+        <div className="grid min-w-0 content-start gap-5 [&>*]:min-w-0 [&_select]:min-w-0">
           {rec?.tipId ? <SourceMessage tipId={String(rec.tipId)} onGenerated={(sid) => router.push(`/admin/stories/${sid}`)} /> : null}
           <Card title={<span className="flex items-center gap-2"><Icon name="Sparkles" size={16} className="text-violet-600" />AI assistant</span>}>
             <div className="grid gap-2">
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2 [&>button]:min-w-0">
                 <Button size="sm" busy={busy === "headlines"} disabled={!text.trim()} onClick={() => ai("headlines", async () => { const r = await aiText("headlines", { language: lang, text }); setIdeas(r.output.headlines.map((h) => h.text)); setMeta(r.meta); })}>Headline ideas</Button>
                 <Button size="sm" busy={busy === "summary"} disabled={!paras.length} onClick={() => ai("summary", async () => { const r = await aiText("summary", { language: lang, text }); set({ summary: r.output.summary, aiAssisted: true }); setMeta(r.meta); })}>Write standfirst</Button>
                 <Button size="sm" busy={busy === "seo"} disabled={!text.trim()} onClick={() => ai("seo", async () => { const r = await aiText("seo", { language: lang, text }); set({ seoTitle: r.output.seoTitle, metaDescription: r.output.metaDescription, slug: r.output.slug }); setMeta(r.meta); })}>SEO fields</Button>
@@ -293,11 +306,11 @@ export function StoryEditor({ id }: { id?: string }) {
               </div>
               {d.liveStory && <p className="text-xs text-slate-500">Add timed updates under <Link href="/admin/live-updates" className="text-primary underline">Live updates</Link>; choose this story as the live story.</p>}
               <Field label="Incident"><select className={inputCls} value={d.incident} onChange={(e) => set({ incident: e.target.value })}><option value="">None</option>{(incidentsC.rows ?? []).map((x) => <option key={x.id} value={x.id}>{String(x.name)}</option>)}</select></Field>
-              <Field label="Photocard caption" hint="Short headline for the social photocard (optional)."><input className={cx(inputCls, lang === "bn" && "font-bn")} value={d.photocardCaption} onChange={(e) => set({ photocardCaption: e.target.value })} /></Field>
+              <Field label="Photocard caption" action={gen("photocardCaption")} hint="Short headline for the social photocard (optional)."><input className={cx(inputCls, lang === "bn" && "font-bn")} value={d.photocardCaption} onChange={(e) => set({ photocardCaption: e.target.value })} /></Field>
               <Field label="Photocard sponsor strip"><select className={inputCls} value={d.sponsor} onChange={(e) => set({ sponsor: e.target.value })}><option value="">Active sponsor (automatic)</option>{(sponsorsC.rows ?? []).map((x) => <option key={x.id} value={x.id}>{String(x.title)}{x.status !== "Active" ? " (inactive)" : ""}</option>)}</select></Field>
               <Field label="Byline"><input className={inputCls} value={d.author} onChange={(e) => set({ author: e.target.value })} /></Field>
               <Field label="Publish at (leave empty for now)"><input type="datetime-local" className={inputCls} value={d.publishAt} onChange={(e) => set({ publishAt: e.target.value })} /></Field>
-              <Field label="Tags"><input className={inputCls} value={d.tags.join(", ")} onChange={(e) => set({ tags: e.target.value.split(",").map((x) => x.trim()).filter(Boolean) })} /></Field>
+              <Field label="Tags" action={gen("tags")}><input className={inputCls} value={d.tags.join(", ")} onChange={(e) => set({ tags: e.target.value.split(",").map((x) => x.trim()).filter(Boolean) })} /></Field>
               <div>
                 <p className="mb-1.5 text-sm font-medium text-slate-700">Sensitivity</p>
                 <div className="flex flex-wrap gap-1.5">{SENSITIVITY.map((f) => <button key={f} type="button" onClick={() => set({ flags: d.flags.includes(f) ? d.flags.filter((x) => x !== f) : [...d.flags, f] })} className={cx("rounded-full border px-2.5 py-1 text-xs", d.flags.includes(f) ? "border-red-300 bg-red-50 text-red-700" : "border-slate-200 text-slate-600")}>{f}</button>)}</div>
@@ -306,12 +319,12 @@ export function StoryEditor({ id }: { id?: string }) {
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-primary" checked={d.aiAssisted} onChange={(e) => set({ aiAssisted: e.target.checked })} />AI-assisted (shown to readers)</label>
             </div>
           </Card>
-          <SocialPanel story={{ id, title: d.title, summary: d.summary, body: d.body, edition: d.edition, section: d.section, priority: d.priority, imageRef: d.imageRef, tags: d.tags, publishAt: d.publishAt }} value={social} onChange={setSocial} published={status === "Published"} />
+          <SocialPanel story={{ id, title: d.title, summary: d.summary, body: d.body, edition: d.edition, section: d.section, priority: d.priority, imageRef: d.imageRef, tags: d.tags, publishAt: d.publishAt, division: d.division, district: d.district }} value={social} onChange={setSocial} published={status === "Published"} />
           <Card title="SEO">
-            <div className="grid gap-3">
-              <Field label="SEO title" hint={`${d.seoTitle.length}/60`}><input className={inputCls} value={d.seoTitle} onChange={(e) => set({ seoTitle: e.target.value })} /></Field>
-              <Field label="Meta description" hint={`${d.metaDescription.length}/155`}><textarea rows={2} className={inputCls} value={d.metaDescription} onChange={(e) => set({ metaDescription: e.target.value })} /></Field>
-              <Field label="URL slug"><input className={cx(inputCls, "font-mono text-xs")} value={d.slug} onChange={(e) => set({ slug: e.target.value })} /></Field>
+            <div className="grid gap-3 [&>*]:min-w-0">
+              <Field label="SEO title" action={gen("seoTitle")} hint={`${d.seoTitle.length}/60`}><input className={inputCls} value={d.seoTitle} onChange={(e) => set({ seoTitle: e.target.value })} /></Field>
+              <Field label="Meta description" action={gen("metaDescription")} hint={`${d.metaDescription.length}/155`}><textarea rows={2} className={inputCls} value={d.metaDescription} onChange={(e) => set({ metaDescription: e.target.value })} /></Field>
+              <Field label="URL slug" action={gen("slug")}><input className={cx(inputCls, "font-mono text-xs")} value={d.slug} onChange={(e) => set({ slug: e.target.value })} /></Field>
               <div className="rounded-xl border border-slate-200 p-3 text-sm"><p className="truncate text-[#1a0dab]">{d.seoTitle || d.title || "Headline"}</p><p className="truncate text-xs text-emerald-700">truenews.press › {d.section} › {d.slug || "story"}</p><p className="line-clamp-2 text-xs text-slate-600">{d.metaDescription || d.summary}</p></div>
             </div>
           </Card>

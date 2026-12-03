@@ -738,6 +738,14 @@ export function MetaTags() {
     const [seo, tg] = await Promise.all([aiText("seo", { language: lang, text }, { title: `SEO: ${String(a.title).slice(0, 50)}` }), aiText("tags", { language: lang, text }, { title: `Tags: ${String(a.title).slice(0, 50)}` })]);
     await data.update("articles", a.id, { metaDescription: a.metaDescription || seo.output.metaDescription, seoTitle: a.seoTitle || seo.output.seoTitle, metaKeywords: (Array.isArray(a.metaKeywords) && (a.metaKeywords as string[]).length) ? a.metaKeywords : seo.output.keywords, tags: (Array.isArray(a.tags) && (a.tags as string[]).length) ? a.tags : tg.output.tags });
   };
+  /** Rewrites one post's meta description and adds AI keywords and tags to the ones it already has. */
+  const regen = async (a: Rec) => {
+    const lang = a.edition === "en" ? "en" : "bn";
+    const text = [a.title, a.summary, a.body].filter(Boolean).join("\n\n");
+    const [seo, tg] = await Promise.all([aiText("seo", { language: lang, text }, { title: `SEO: ${String(a.title).slice(0, 50)}` }), aiText("tags", { language: lang, text }, { title: `Tags: ${String(a.title).slice(0, 50)}` })]);
+    const merge = (old: unknown, add: string[]) => { const o = Array.isArray(old) ? (old as string[]) : []; return [...o, ...add.filter((x) => !o.some((y) => y.toLowerCase() === x.toLowerCase()))]; };
+    await data.update("articles", a.id, { metaDescription: seo.output.metaDescription, seoTitle: a.seoTitle || seo.output.seoTitle, metaKeywords: merge(a.metaKeywords, seo.output.keywords), tags: merge(a.tags, tg.output.tags) });
+  };
   const fillAll = async () => {
     setBusy("all");
     try { for (const a of list.filter((x) => !x.metaDescription || !(Array.isArray(x.metaKeywords) && (x.metaKeywords as string[]).length))) await fill(a); toast("Missing meta tags written by AI"); } catch (e) { toast(e instanceof AiCallError ? e.message : "AI request failed", "bad"); }
@@ -745,7 +753,7 @@ export function MetaTags() {
   };
   return (
     <div>
-      <PageHeader title="Post meta tags" icon="Tags" sub="Meta description, meta keywords and news tags for every published story, edited in one place. AI fills in what is missing." actions={<Button tone="ai" icon="Sparkles" busy={busy === "all"} onClick={fillAll}>AI: fill all missing</Button>} />
+      <PageHeader title="Post meta tags" icon="Tags" sub="Meta description, meta keywords and news tags for every published story, edited in one place. Generate with AI writes them from the story." actions={<Button tone="ai" icon="Sparkles" className="rounded-full" busy={busy === "all"} onClick={fillAll}>Generate all missing with AI</Button>} />
       <Card pad={false}>
         <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4">
           <select aria-label="Category" className={cx(inputCls, "w-auto")} value={cat} onChange={(e) => setCat(e.target.value)}><option value="">All categories</option>{SECTIONS.map((s) => <option key={s} value={s}>{secName(s)}</option>)}</select>
@@ -754,15 +762,15 @@ export function MetaTags() {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[62rem] text-sm">
-            <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500"><tr><th className="w-64 px-4 py-2.5">Post</th><th className="px-2 py-2.5">Meta description</th><th className="px-2 py-2.5">Meta keywords</th><th className="px-2 py-2.5">News tags</th><th className="w-24 px-2 py-2.5" /></tr></thead>
+            <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500"><tr><th className="w-64 px-4 py-2.5">Post</th><th className="px-2 py-2.5">Meta description</th><th className="px-2 py-2.5">Meta keywords</th><th className="px-2 py-2.5">News tags</th><th className="w-40 px-2 py-2.5" /></tr></thead>
             <tbody className="divide-y divide-slate-100">
               {list.map((a) => (
                 <tr key={a.id} className="align-top">
                   <td className="px-4 py-3"><Link href={`/admin/stories/${a.id}`} className={cx("font-medium text-primary-ink hover:underline", a.edition === "bn" && "font-bn")}>{String(a.title)}</Link><p className="mt-1 text-xs text-slate-500">{fmtDT(when(a))} · {String(a.author ?? "")}</p></td>
-                  <td className="px-2 py-3"><textarea aria-label="Meta description" rows={4} className={cx(inputCls, "text-xs")} defaultValue={String(a.metaDescription ?? "")} onBlur={(e) => e.target.value !== String(a.metaDescription ?? "") && data.update("articles", a.id, { metaDescription: e.target.value })} /><p className="mt-0.5 text-[0.7rem] text-slate-500">{String(a.metaDescription ?? "").length}/155</p></td>
+                  <td className="px-2 py-3"><textarea key={String(a.metaDescription ?? "")} aria-label="Meta description" rows={4} className={cx(inputCls, "text-xs")} defaultValue={String(a.metaDescription ?? "")} onBlur={(e) => e.target.value !== String(a.metaDescription ?? "") && data.update("articles", a.id, { metaDescription: e.target.value })} /><p className="mt-0.5 text-[0.7rem] text-slate-500">{String(a.metaDescription ?? "").length}/155</p></td>
                   <td className="px-2 py-3"><ChipInput label="Meta keywords" value={Array.isArray(a.metaKeywords) ? (a.metaKeywords as string[]) : []} onChange={(v) => data.update("articles", a.id, { metaKeywords: v })} /></td>
                   <td className="px-2 py-3"><ChipInput label="News tags" value={Array.isArray(a.tags) ? (a.tags as string[]) : []} onChange={(v) => data.update("articles", a.id, { tags: v })} /></td>
-                  <td className="px-2 py-3"><Button size="sm" tone="ai" icon="Sparkles" busy={busy === a.id} onClick={async () => { setBusy(a.id); try { await fill(a); toast("Filled by AI"); } catch (e) { toast(e instanceof AiCallError ? e.message : "AI failed", "bad"); } setBusy(""); }}>AI</Button></td>
+                  <td className="px-2 py-3"><Button size="sm" tone="ai" icon="Sparkles" className="whitespace-nowrap rounded-full" aria-label={`Generate with AI: meta tags for ${String(a.title).slice(0, 60)}`} title="Write the meta description, keywords and news tags with AI" busy={busy === a.id} onClick={async () => { setBusy(a.id); try { await regen(a); toast("Meta tags generated by AI: check them"); } catch (e) { toast(e instanceof AiCallError ? e.message : "AI failed", "bad"); } setBusy(""); }}>Generate with AI</Button></td>
                 </tr>
               ))}
             </tbody>
