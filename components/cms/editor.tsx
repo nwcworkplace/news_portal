@@ -321,7 +321,7 @@ export function StoryEditor({ id }: { id?: string }) {
           </Card>
           <SocialPanel story={{ id, title: d.title, summary: d.summary, body: d.body, edition: d.edition, section: d.section, priority: d.priority, imageRef: d.imageRef, tags: d.tags, publishAt: d.publishAt, division: d.division, district: d.district }} value={social} onChange={setSocial} published={status === "Published"} />
           <Card title="SEO">
-            <div className="grid gap-3">
+            <div className="grid gap-3 [&>*]:min-w-0">
               <Field label="SEO title" action={gen("seoTitle")} hint={`${d.seoTitle.length}/60`}><input className={inputCls} value={d.seoTitle} onChange={(e) => set({ seoTitle: e.target.value })} /></Field>
               <Field label="Meta description" action={gen("metaDescription")} hint={`${d.metaDescription.length}/155`}><textarea rows={2} className={inputCls} value={d.metaDescription} onChange={(e) => set({ metaDescription: e.target.value })} /></Field>
               <Field label="URL slug" action={gen("slug")}><input className={cx(inputCls, "font-mono text-xs")} value={d.slug} onChange={(e) => set({ slug: e.target.value })} /></Field>
